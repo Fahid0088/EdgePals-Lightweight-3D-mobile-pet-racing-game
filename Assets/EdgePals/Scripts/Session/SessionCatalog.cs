@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using EdgePals.Data;
+using UnityEngine;
+
+namespace EdgePals.Session
+{
+    /// <summary>
+    /// Everything the session layer can start: the game modes, the five Grand Prix cups, the
+    /// Single Race track list, the Endless track, and the AI profile per difficulty. Referenced
+    /// by the GameConfig (bootstrap) and by the race scene's RaceSessionBinder.
+    /// </summary>
+    [CreateAssetMenu(menuName = "EdgePals/Session/Session Catalog", fileName = "SessionCatalog")]
+    public sealed class SessionCatalog : ScriptableObject
+    {
+        [Tooltip("Cup, Single Race and Endless, in menu order.")]
+        [SerializeField]
+        private List<GameModeDefinition> modes = new List<GameModeDefinition>();
+
+        [Tooltip("The Grand Prix cups, in unlock order.")]
+        [SerializeField]
+        private List<CupDefinition> cups = new List<CupDefinition>();
+
+        [Tooltip("Every track for Single Race.")]
+        [SerializeField]
+        private TrackCatalog tracks;
+
+        [Tooltip("The default Single Race track.")]
+        [SerializeField]
+        private TrackDefinition defaultSingleTrack;
+
+        [Tooltip("The Endless Adventure track (world rotation and ramp settings).")]
+        [SerializeField]
+        private TrackDefinition endlessTrack;
+
+        [Tooltip("Rival profiles for Easy, Normal and Skilled, in that order.")]
+        [SerializeField]
+        private AiProfile[] aiProfiles = new AiProfile[3];
+
+        public IReadOnlyList<GameModeDefinition> Modes => modes;
+        public IReadOnlyList<CupDefinition> Cups => cups;
+        public TrackCatalog Tracks => tracks;
+        public TrackDefinition DefaultSingleTrack => defaultSingleTrack;
+        public TrackDefinition EndlessTrack => endlessTrack;
+
+        public AiProfile ProfileFor(AiSkillTier tier)
+        {
+            int index = (int)tier;
+            return aiProfiles != null && index >= 0 && index < aiProfiles.Length ? aiProfiles[index] : null;
+        }
+
+        public CupDefinition FindCup(string cupId)
+        {
+            for (int i = 0; i < cups.Count; i++)
+            {
+                if (cups[i] != null && cups[i].CupId == cupId)
+                {
+                    return cups[i];
+                }
+            }
+
+            return null;
+        }
+
+#if UNITY_EDITOR
+        public void EditorSet(List<GameModeDefinition> allModes, List<CupDefinition> allCups, TrackCatalog trackCatalog,
+            TrackDefinition single, TrackDefinition endless, AiProfile[] profiles)
+        {
+            modes = allModes;
+            cups = allCups;
+            tracks = trackCatalog;
+            defaultSingleTrack = single;
+            endlessTrack = endless;
+            aiProfiles = profiles;
+        }
+#endif
+    }
+}

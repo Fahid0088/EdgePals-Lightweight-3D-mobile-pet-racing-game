@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42ec98f22670c50439d29859e4a61601, type: 3}
+  m_Name: World_Desert
+  m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.Worlds.WorldTheme
+  worldId: desert
+  nameKey: world.desert.name
+  displayName: Golden Desert
+  icon: {fileID: 0}
+  palette: {fileID: 11400000, guid: 143477907aeafa4439bbe4a3a578efa5, type: 2}
+  propSet: {fileID: 11400000, guid: ccb19caaa0841a446b4ac8673fdc5189, type: 2}
+  segmentLibrary: {fileID: 11400000, guid: 3bd21bb387104264eb745aa5ca8d96ff, type: 2}
+  obstacleSkins:
+  - kind: 0
+    prefab: {fileID: 5758533505333656077, guid: d0ccd45f284a44b4fb1455a85f37d53f, type: 3}
+  - kind: 1
+    prefab: {fileID: 7325497065184831516, guid: 4ebcc1e61e58fc943aff3bff329bd10f, type: 3}
+  - kind: 2
+    prefab: {fileID: 7056729829304571196, guid: 0720d7f92a0157744b6269d619c84b52, type: 3}
+  - kind: 3
+    prefab: {fileID: 5268791265741253854, guid: dffb166d5b322034f874487e759e9c32, type: 3}
+  collectibleSkins: []
+  backdropPrefab: {fileID: 3033331972412192565, guid: 3b118d2867b93fb41a204d7627adb9ce, type: 3}
+  weatherPrefab: {fileID: 457729447248712695, guid: 32b5f0ffbbea17c4fa344875be72f492, type: 3}
+  signaturePrefab: {fileID: 0}
+  signatureLegPosition: 0.5
+  entryGateways:
+  - {fileID: 11400000, guid: 5f6f2de1e338a024a96e69b94ee7c9c6, type: 2}
+  musicStemId: music_desert
+  ambientSfxId: amb_desert_breeze

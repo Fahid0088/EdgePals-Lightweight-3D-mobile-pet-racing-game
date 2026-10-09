@@ -1,0 +1,548 @@
+# EdgePals - Game Design Document
+
+> **Read this first in every session.** It is the single source of truth for *what the
+> game should become* and *how far it has got*. `CLAUDE.md` holds the working rules,
+> `DEVELOPMENT.md` explains how the existing code works. When a module is finished,
+> update section 2 (Status) and section 16 (Decision log) before stopping.
+
+Last updated: 2026-10-05
+
+---
+
+## 1. Vision
+
+A bright, cute, lightweight 3D pet racing game for children aged 7-12. Four pets race
+across a toy-like world that **changes as they run**: a sunny meadow turns into a river with
+waterfalls, then snowy peaks, a golden desert with toy pyramids, and a warm glowing volcano.
+Pets dodge, jump, slide, grab Paw Coins and Stars, and use friendly power-ups.
+
+Design pillars:
+
+1. **Cute first.** Every screen should make a child smile. Rounded shapes, soft colours,
+   happy pets, bouncy reactions.
+2. **Fair and learnable.** Every track is validated to be completable. Same seed = same race.
+   Winning comes from playing better, never from paying or luck.
+3. **Light and smooth.** Stable 30 FPS on a Vivo Y20 (4 GB, low-end Adreno), 60 on stronger
+   phones. Small download. Looks come from art direction and cheap shaders, not polygons.
+4. **Safe.** No violence, no scary imagery, no gambling, no loot boxes, no chat, no dark
+   patterns, few or no ads (see `CLAUDE.md`).
+5. **Edge-ready.** The game is also the workload for the Edge Computing semester project.
+   Gameplay stays deterministic and is cleanly separated from the simulated edge layer.
+
+---
+
+## 2. Status - what is done and what remains
+
+Legend: `[x]` done, `[~]` partly done, `[ ]` not started.
+
+### Done (Modules 1-4)
+
+- [x] **M1 Foundation**: bootstrap, service locator, game state, async scene loading,
+  settings (PlayerPrefs), crash-safe JSON save, logging, pooling, project setup tool.
+- [x] **M2 Pet controller**: auto-run, 3 lanes, swipe/keyboard/mouse input, jump (solved
+  gravity), slide, input buffering, animation reactions.
+- [x] **M3 Track and obstacles**: seeded track assembly, streaming + pooling, 4 obstacle
+  kinds (fence, flower arch, crate, bouncy toy), Paw Coins and Stars, checkpoints, finish
+  line, fairness validator (runs at race start, also on device).
+- [x] **M4 Race and AI**: countdown, 3 AI rivals (Easy/Normal/Skilled), live standings,
+  sub-frame photo finish, friendly catch-up (rivals only), results table, restart.
+- [x] **Content generated** (2026-10-04): 5 scenes, configs, prefabs, Sunny Meadow track.
+  `Tools > EdgePals > Build Everything (Modules 1-4)` regenerates everything.
+
+### Current state of the look
+
+P02 gave Race01 the Sunny Toybox look with generated art only: toon shading, curved world,
+gradient sky, fog, hills, clouds, dressed meadow, rounded obstacles, paw coins, glowing stars.
+P04 replaced the placeholder puppies with Biscuit, Luna, Clover and Pepper: custom Shiba-style
+chibi pets with fur shells, expressive faces, springy ears and tails, and their own handling.
+P05 added five power-ups in see-through bubbles and a signature move per pet, with their
+effects (shield bubble, rainbow trail, speed lines, magnet arc, paw springs, coin tint).
+Test keys until the HUD exists: 1-5 give a power-up, 6 charges the signature, E/Enter or a
+double tap fires it.
+P06 made races travel between worlds: Race01 now plays **Sunny Splash** (Meadow, a bridge into
+the Splashy River with waterfalls and a run behind a waterfall curtain, a flower gate back to
+the Meadow for the finish). Sky, fog, light, scenery and weather blend over ~3 s at each gateway.
+P07 added Frosty Peaks, Golden Desert and Glow Volcano, and 17 tracks covering every cup round
+plus the Grand Tour through all five worlds (Race01 can race any of them; P08 adds the menus).
+P08 added the game structure: five Grand Prix cups of three rounds (points carry over,
+podium, trophies), Single Race, and Endless Adventure (3 hearts, rotating worlds, rising
+speed), plus scoring with combos. Until the menus exist: F5 starts a cup (Shift+F5 picks the
+next cup), F6 an Endless run, F7 a single race; Enter, Space or a tap skips a results card.
+There is no UI - countdown, positions and results print to the Console only.
+
+### Remaining - executed through master prompts
+
+The build order is the master prompts in `_TempPlanning/MasterPrompts/` (start with
+`00_README.md`; design reasoning in `00_MASTER_PLAN.md`; rules in `00_GLOBAL_RULES.md`).
+Run one prompt per session, in order. Mark each one here when it is done.
+
+- [x] P01 Housekeeping and foundations (cleanup, quality tiers, RaceEvents hub, racer ids, debug overlay) - done 2026-10-05
+- [x] P02 Visual foundation (toon shaders, curved world, palette, sky, fog, blob shadows) - was M5 - done 2026-10-05
+- [x] P03 Free asset download and import pipeline - was M6 - done 2026-10-06 (Kenney Nature Kit, Kenney Platformer Kit, KayKit Forest)
+- [x] P04 Cute fluffy pets (fur shells, expressions, own stats) - was M7 - done 2026-10-06
+- [x] P05 Power-ups and signature moves - was M8 - done 2026-10-06
+- [x] P06 World system + smooth transitions + River world - was M9 - done 2026-10-07
+- [x] P07 Snow, Desert and Volcano worlds - was M10 - done 2026-10-07
+- [x] P08 Game modes: Grand Prix cups (3 rounds), Single Race, Endless; scoring - was M11 - done 2026-10-08
+- [ ] P09 Race HUD (score, speed, coins, power-up timer, position, combo, round)
+- [ ] P10 Menus, pet select, wardrobe, settings, parent gate, localization - was M12
+- [ ] P11 Online multiplayer (room codes, quick race, bots fill) - NEW
+- [ ] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13
+- [ ] P13 Audio - was M14
+- [ ] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15
+- [ ] P15 Juice, tutorial, onboarding - was M16
+- [ ] P16 Performance pass + Android build (Vivo Y20) - was M17
+- [ ] P17 Release preparation (Google Play Families) - was M18
+
+Section 15's M-numbered table below is the original roadmap; the P-prompts supersede it
+where they differ.
+
+### Known issues / housekeeping
+
+- Android Build Support module is **not installed** in Unity 6000.3.23f1. Editor play works;
+  device builds need it (Unity Hub > Installs > Add Modules).
+- In-editor GC measurements include ~390 B/frame of Editor/test-runner overhead (measured
+  before GO with nothing moving); race code adds no measurable steady allocation. Confirm the
+  true 0 B/frame on a development build in P16.
+- The three rivals are recoloured copies of the player puppy until M6/M7.
+
+---
+
+## 3. Audience and safety rules
+
+- Primary: children 7-12. Also understandable for families and younger siblings.
+- Minimal reading: icons plus 1-3 word labels. All text localizable from day one.
+- Never rely on colour alone - every state also has an icon, shape or animation.
+- Large touch targets (minimum ~12 mm), large rounded buttons.
+- Fire/volcano and Egypt themes must stay **friendly**: warm glow, smiling sphinx, bouncing
+  rocks. No danger, burning, mummies, curses, skulls or scary sounds.
+- No attacking or hindering other racers. Power-ups only help your own pet.
+- No randomized paid rewards. Power-up contents are visible before pickup (not a lottery).
+- Google Play **Families** policy compliance is a release requirement (M18).
+
+---
+
+## 4. Core loop
+
+```
+Choose Pet -> Start Race -> Run through 2-3 worlds -> Dodge / Jump / Slide
+-> Collect Paw Coins and Stars -> Use power-ups -> Finish
+-> Earn rewards -> Customize pet -> Unlock pets / tracks / outfits -> Race again
+```
+
+---
+
+## 5. Visual direction - "Sunny Toybox Adventure"
+
+### Why most mobile games look good while staying light
+
+They use **strong art direction + cheap rendering tricks**, not detail. EdgePals will do
+the same:
+
+| Technique | Effect | Cost |
+|---|---|---|
+| Custom toon shader (2-band soft light + rim light) | Instantly "cartoon" and cute, unifies assets from different packs | Very low |
+| Gradient palette texture (one small atlas per world) | Every prop samples one 256-512 px texture; perfect batching | Very low |
+| Curved-world vertex bend | Track bends away at the horizon; hides streaming edge, looks playful | Very low |
+| Distance fog matched to sky colour | Depth and softness, hides pop-in | Very low |
+| Gradient sky (shader, no skybox cubemap) | Pretty sky that can blend between worlds | Very low |
+| Blob shadows under pets on the Low tier | Grounds characters without real-time shadow maps | Very low |
+| Scrolling-UV water, waterfall, lava | Lively animated surfaces with no simulation | Low |
+| Small camera-attached weather particles | Snow, sand, leaves, embers - under 150 particles | Low |
+| Squash/stretch, dust puffs, sparkle pops | "Juice" that makes it feel alive | Low |
+
+### Palette
+
+Sky blue, mint, sunshine yellow, coral, lavender, warm caramel brown (from `CLAUDE.md`),
+plus a per-world accent palette (section 6). Saturated but controlled; avoid pure black and
+pure white in large areas.
+
+### Rendering rules
+
+- One shared toon shader family (opaque, foliage-sway, water, emissive-glow) written in
+  HLSL for URP. No extra packages.
+- World colours come from **global shader properties** (`Shader.SetGlobal*`), so changing
+  world blends one set of values instead of swapping materials.
+- SRP Batcher compatible materials; GPU instancing for repeated props.
+- Low tier: no real-time shadows, no post-processing, blob shadows, half-res particles.
+  High tier: one soft real-time shadow, optional light bloom.
+- Camera: slightly elevated behind-the-pet view, gentle FOV kick on speed boosts.
+
+---
+
+## 6. Worlds (biomes)
+
+Each world is a `WorldTheme` ScriptableObject: palette, sky gradient (top/horizon),
+fog colour and distance, sun colour and angle, ambient colour, weather effect, music
+stem, segment library (ground + props), and obstacle **skins**.
+
+**Gameplay rules are identical in every world.** Worlds re-skin the four validated obstacle
+kinds (Jump / Slide / ChangeLane / Timing) so the fairness validator keeps working unchanged.
+
+| # | World | Look | Obstacle skins (Jump / Slide / Lane / Timing) | Weather and signature feature |
+|---|---|---|---|---|
+| 1 | **Sunny Meadow** | Green hills, flowers, picket fences | Toy fence / flower arch / wooden crate / bouncy ball | Drifting petals, butterflies |
+| 2 | **Splashy River** | Riverside path, lily pads, waterfalls in background, wooden bridges | Log / hanging vines / mossy rock / rolling barrel | Spray mist near falls; run past/behind a waterfall |
+| 3 | **Frosty Peaks** | Snowy hills, pine trees, ice crystals, cosy cabins | Snow ridge / icicle arch / ice block / rolling snowball | Gentle snowfall, sparkle on snow |
+| 4 | **Golden Desert** (toy Ancient Egypt) | Sand dunes, toy pyramids, palm oasis, smiling sphinx statue | Sand pile / stone archway / sandstone block / tumbling pot | Light sand drift, heat shimmer (cheap) |
+| 5 | **Glow Volcano** | Warm orange rock, glowing rivers below the path, crystal lights | Rock step / glowing archway / basalt block / bouncing ember-rock | Floating warm sparks; lava glows but never threatens |
+| 6 | *(later)* Candy Clouds / Starry Night | Reward world | - | - |
+
+### Smooth world transitions
+
+```
+... world A segments ... | GATEWAY segment | ... world B segments ...
+                              (bridge / ice tunnel / sand gate / warm cave)
+```
+
+1. A **gateway segment** (no obstacles, a few coins) marks the border, e.g. a bridge into the
+   river, an ice tunnel into the snow, a sand gate into the desert, a cave into the volcano.
+2. While the leading camera crosses the gateway, a `WorldBlender` lerps the global
+   palette, sky, fog, sun and ambient from world A to world B over ~3 seconds
+   (smoothstep, distance-driven so it is frame-rate independent and deterministic).
+3. Weather particles cross-fade (A fades out, B fades in). Music cross-fades by stem.
+4. Segments already streamed keep their world; new segments spawn from world B's library.
+   No scene load, no hitch.
+
+As built (P06): distant scenery changes by the old world's backdrop sinking below the horizon
+while the new one rises; `WorldChanged` fires once per gateway, at its middle. Splashy River:
+riverside sand path with plank boardwalks, the river on the right with lily pads, ducks, frogs,
+reeds, rocks, a canoe and jetties, waterfall cliffs behind it, and one run *behind* a waterfall
+curtain under a rock overhang. Bridge gateway into the river (water-drop sign), flower gate back
+to the meadow (flower sign).
+
+---
+
+## 7. Races and tracks
+
+### Length and structure
+
+- Target race length: **~90 seconds** (was 67 s). About 1000 m at ~11 m/s average.
+- **3 worlds per race** (~30 s each) with 2 gateways. Long enough to enjoy each world,
+  short enough that the change stays exciting.
+- Difficulty ramps across the race: VeryEasy -> Easy -> Moderate -> Exciting, as today.
+
+### Track list
+
+As built (P07) - `Data/Tracks/TrackCatalog.asset`, one track per cup round (00_MASTER_PLAN.md
+section 3.1). Single-world and two-world tracks are 860 m, about 80 s; all seeded and validated.
+
+| Track asset | Name | Worlds | Used by |
+|---|---|---|---|
+| Track_Meadow_01 | Meadow Dash | Meadow | Sunny Cup R1 |
+| Track_Meadow_River_01 | Splash Ahead | Meadow -> River | Sunny Cup R2 |
+| Track_River_Meadow_01 | Home by the Meadow | River -> Meadow | Sunny Cup R3 |
+| Track_River_01 | Riverside Run | River | Splash Cup R1 |
+| Track_River_Snow_01 | Into the Frost | River -> Snow | Splash Cup R2 |
+| Track_Snow_Meadow_01 | Spring Thaw | Snow -> Meadow | Splash Cup R3 |
+| Track_Snow_01 | Frosty Trail | Snow | Frost Cup R1 |
+| Track_Snow_Desert_01 | Snow to Sand | Snow -> Desert | Frost Cup R2 |
+| Track_Desert_Snow_01 | Sand to Snow | Desert -> Snow | Frost Cup R3 |
+| Track_Desert_01 | Pyramid Path | Desert | Sand Cup R1 |
+| Track_Desert_Volcano_01 | Sunset Glow | Desert -> Volcano | Sand Cup R2 |
+| Track_Volcano_Desert_01 | Warm Winds | Volcano -> Desert | Sand Cup R3 |
+| Track_Volcano_01 | Glow Valley | Volcano | Fire and Ice Cup R1 |
+| Track_Volcano_Snow_01 | Fire and Ice | Volcano -> Snow | Fire and Ice Cup R2 |
+| Track_GrandTour_01 | Grand Tour | Meadow -> River -> Snow -> Desert -> Volcano (1640 m, ~152 s) | Fire and Ice Cup R3 |
+| Track02_SunnySplash | Sunny Splash | Meadow -> River -> Meadow (950 m, ~88 s) | Race01 default, Single Race |
+| Track01_SunnyMeadow | Sunny Meadow | Meadow (740 m) | Balance and test track |
+
+Every track keeps a fixed seed (deterministic) - children can learn it and the Edge
+experiments get a reproducible workload.
+
+---
+
+## 8. Pets
+
+### Roster
+
+The player picks one; the other three become the rivals (replacing today's recoloured
+copies). AI difficulty stays a separate `AiProfile`, so any pet can be Easy/Normal/Skilled.
+
+| Pet | Look | Style | Strength | Trade-off | Signature move |
+|---|---|---|---|---|---|
+| **Biscuit** (mascot) | Brown fluffy puppy, floppy ears | All-rounder | Balanced everything | None | **Happy Bark** - a bubble shield plus 5 bonus coins |
+| **Luna** | Lavender-grey cat, curly tail | Agile | Faster lane change, shortest stumble | Slightly slower acceleration | **Cat Dash** - 0.08 s lane hop + 0.4 s immunity |
+| **Clover** | Cream bunny, big ears | Jumper | Higher, floatier-looking jump, bigger jump input buffer | Slightly slower slide recovery | **Super Hop** - next jump clears crates |
+| **Pepper** | Spotty coral-and-white puppy | Sprinter | Highest top speed | Longer stumble recovery | **Mini Zoomies** - 1 s of Zoomies (immune) |
+
+Signature moves charge by collecting Paw Coins (20 coins; Mini Zoomies 40, see the decision
+log) and are triggered by a big on-screen button (P09), a double tap, or E/Enter. They follow
+the same fairness rules as power-ups.
+
+### Stat model - fair by construction
+
+Stats live in a `PetDefinition` ScriptableObject and modify `RunnerTuning`. The track
+validator proved fairness using `TrackConfig` values, so **pet stats may only ever make a
+pet faster to react than the validated numbers, never slower**:
+
+| Stat | Allowed range | Why |
+|---|---|---|
+| Top speed | 0.98x - 1.02x of base, always <= `TrackConfig.MaxForwardSpeed` | Row spacing is validated at max speed; module 4 measured that big pace gaps decide races, so differences stay small |
+| Acceleration / stumble recovery | +-20% | Changes feel, not validity |
+| Lane change duration | <= validated `LaneChangeDuration` | Quicker is always safe |
+| Jump airtime | exactly `JumpDuration` (gravity is solved); height may vary | Airtime is what the validator spaces rows with |
+| Slide duration | <= validated `SlideDuration` | Same reason |
+| Input buffers, coin pickup radius | free | Assistive only |
+
+Each pet should win roughly equally often in simulated races. Re-run the module 4 balance
+simulation after M7 and record results in the decision log.
+
+### Customization (M13)
+
+Cosmetic only - hats, collars, scarves, colour patterns, trails - bought with Paw Coins
+earned in play. No stat changes, no real money.
+
+---
+
+## 9. Power-ups
+
+Power-ups appear as floating **paw bubbles** placed as track data (seeded, deterministic).
+The icon inside is always visible - no random contents. They only help the collecting pet.
+AI rivals collect and use them too (per profile skill).
+
+| Power-up | Effect | Duration | Fairness rule |
+|---|---|---|---|
+| **Zoomies** | +18% speed, wind lines, FOV kick, obstacles bounce harmlessly away | 3 s, +1 s shielded slow-down | Speed exceeds validated max, so the pet is obstacle-immune for the whole boost |
+| **Bubble Shield** | Absorbs one stumble with a cute pop | Until used / 15 s | Only removes a penalty |
+| **Paw Magnet** | Pulls coins from all lanes | 6 s | Coins only |
+| **Spring Paws** | Next 3 jumps are higher and clear crates | 3 jumps or 10 s | Only adds escape routes |
+| **Double Coins** | Coins count x2 | 8 s | Coins only |
+
+Rules:
+- Max one active timed power-up plus one shield. A new pickup replaces the timer (a Zoomies
+  cut short still gets its shielded slow-down). Timers run on race time, so pause pauses them.
+- Power-up bubbles sit in validated safe lanes, never forcing a risky move: the lane must be
+  safe in the obstacle rows on both sides, at least half a reaction distance from either row.
+  The validator checks this at race start, like the track.
+- Every racer pops its own copy of a bubble or coin, so a rival never takes one away from the
+  child. Rivals' pickups are invisible to the child; they only charge that rival.
+- Rivals use their signature move as a rescue on a row they were about to fumble (Mini
+  Zoomies: at the next row), past a per-profile skill roll (Easy 0.45, Normal 0.7, Skilled 0.95).
+- Each pickup, start, end, shield pop, signature ready and signature use raises a **race
+  event** (an Edge task source, section 13).
+
+As built in P05 (Sunny Meadow, 740 m): 7 bubbles per race, none in the first two segments.
+Signature balance (model, 10k races): Biscuit 26.4%, Luna 22.6%, Clover 24.6%, Pepper 26.5%.
+
+---
+
+## 9b. Game modes, cups and scoring (as built in P08)
+
+**Grand Prix** - a cup is three rounds in different worlds. Points per round: 1st 10, 2nd 7,
+3rd 5, 4th 3, and +1 for collecting every star on the track. Between rounds a results card
+(podium + cumulative standings) shows for 5 s, or less if the child taps Continue. After round
+3: the cup podium and trophies by overall place - Gold, Silver, Bronze, and a participation
+ribbon for 4th (everyone gets something). Ties go to the better last-round finish. Rewards:
+the Paw Coins collected in the races plus a trophy bonus (Gold 50, Silver 30, Bronze 20,
+Ribbon 10) go into the save.
+
+| Cup | Round 1 | Round 2 | Round 3 | Unlocked by |
+|---|---|---|---|---|
+| Sunny Cup | Meadow Dash | Splash Ahead (Meadow -> River) | Home by the Meadow (River -> Meadow) | start |
+| Splash Cup | Riverside Run | Into the Frost (River -> Snow) | Spring Thaw (Snow -> Meadow) | Sunny Cup |
+| Frost Cup | Frosty Trail | Snow to Sand | Sand to Snow | Splash Cup |
+| Sand Cup | Pyramid Path | Sunset Glow (Desert -> Volcano) | Warm Winds (Volcano -> Desert) | Frost Cup |
+| Fire and Ice Cup | Glow Valley | Fire and Ice (Volcano -> Snow) | Grand Tour (all five, ~152 s) | Sand Cup |
+
+**Single Race** - one race on any track; points use the same table (for the results card).
+
+**Endless Adventure** - solo, no finish line. Worlds rotate about every 45 s through their
+gateways (Meadow -> River -> Snow -> Desert -> Volcano -> ...), the base speed rises 1% every
+20 s up to the validated top speed, and the segments come from validated pairs (the seam check
+of the track validator), seeded per run. 3 hearts: a stumble costs one, a Bubble Shield saves
+it. At 0 hearts the pet sits down for a rest (a cute "tired" pose) and the results show
+distance, score, coins and best combo. Ghost of personal best: P12 (needs saved runs).
+
+**Score** (never affects placing): 1 point per metre, Paw Coin 10, Star 100, power-up bubble
+25; style - clean obstacle pass 20, perfect jump/slide (started in the last 25% of its window,
+still clean) 40, near miss (lane change out of a blocked lane within 0.3 s of it) 30. Combo:
+every style event is a step - x2 at 3 steps, x3 at 7, x4 at 12, x5 at 20 - and a stumble
+resets it to x1. The combo multiplies style and coin points. The "Paw Level" mission bonus
+(P12) multiplies everything through `ScoreTracker.BonusMultiplier`.
+
+## 10. Progression and economy
+
+- **Paw Coins**: earned in races; spent on cosmetics.
+- **Stars**: 0-3 per track (finish, collect most stars, place top 2). Stars unlock tracks.
+- **Pets**: Biscuit free; others unlocked through play milestones (e.g. finish Track 1,
+  collect 15 stars). Never sold for real money in the base design.
+- No loot boxes, no timers that pressure, no "pay to continue".
+- Save: existing JSON `SaveData` (version bump + migration when fields are added).
+
+---
+
+## 11. UI / UX
+
+Screens: Main Menu, Pet Select, Track Select, Race HUD, Pause, Results, Shop/Wardrobe,
+Settings, Parent area (behind a simple adult gate).
+
+HUD: position badge (number + medal icon), progress bar with world icons, coin counter,
+power-up slot, signature-move button, pause. Big countdown "3-2-1-GO!".
+
+Rules: icon + short word, large rounded buttons, high contrast, localization table from the
+start (English first; Urdu and others later), safe-area aware for notches.
+
+---
+
+## 12. Audio
+
+Cheerful music per world as stems for cross-fading, soft SFX (coin plink, jump boing, slide
+swish, cute stumble "oof", power-up chimes). Compressed (Vorbis), streamed music, short
+SFX in memory. Volume settings already exist in `SettingsService`.
+
+---
+
+## 13. Edge Computing integration (semester)
+
+Strict separation into three layers (never present simulation as real remote processing):
+
+1. **REAL GAME** - raises plain C# events (no edge knowledge).
+2. **SIMULATED EDGE ENVIRONMENT** (`Scripts/Edge/`) - turns events into tasks and simulates
+   processing at Local / Edge Server 1 / Edge Server 2 / Cloud with configurable latency,
+   bandwidth, load and response time (ScriptableObject profiles).
+3. **EXPERIMENT DATA** - logs every task and decision to CSV for analysis.
+
+Task sources: position update, jump/action, obstacle collision validation, checkpoint sync,
+power-up event, race-state update, finish/result sync.
+
+Strategies: Cloud-Only, Nearest-Edge, Load-Based, Adaptive:
+
+```
+Score(j) = alpha*NormLatency(j) + beta*NormLoad(j) + gamma*(1 - NormBandwidth(j))
+lowest valid score wins
+```
+
+Determinism (fixed seeds for tracks, AI and power-up placement) means each strategy can be
+compared on an identical workload. An optional developer overlay shows the chosen node per
+task; it is clearly labelled "Simulated".
+
+---
+
+## 14. Assets - sourcing, licences, pipeline
+
+### Policy
+
+- **Free only, CC0 preferred.** Record every pack in `Assets/ThirdParty/LICENSES.md`
+  (name, author, URL, licence, date).
+- Claude downloads packs **after the user approves each download** (name, source, size).
+- No assets copied from other games; no copyrighted characters.
+
+### Candidate packs (verify licence on the page at download time)
+
+| Pack | Use | Source |
+|---|---|---|
+| Kenney Cube Pets (16 animated pets) | Pet candidates | https://opengameart.org/node/100211 / kenney.nl |
+| Kenney Nature Kit (330+ objects, waterfalls) | Meadow, River props | https://opengameart.org/content/nature-kit |
+| Quaternius LowPoly Animated Animals | Pet candidates (run/jump/idle) | https://quaternius.itch.io/lowpoly-animated-animals |
+| Quaternius Animated Animals (dog, cat...) | Pet candidates | https://opengameart.org/content/animated-animales-low-poly |
+| KayKit Platformer Pack (370 models, gradient atlas) | Obstacles, track pieces | https://kaylousberg.itch.io/kaykit-platformer |
+| KayKit Forest Nature Pack | Trees, rocks, colour variants | https://kaylousberg.itch.io/kaykit-forest |
+
+Gaps that free packs may not cover (desert/Egypt, volcano, snow props): build them from
+modular rounded primitives + the toon shader, or recolour nature-kit pieces per world.
+
+### Import pipeline (M6)
+
+1. Download into `Assets/ThirdParty/<Pack>/` (kept separate from our own art).
+2. Normalize: scale, pivot at feet, forward +Z, read/write off, mesh compression on.
+3. Remap materials to the EdgePals toon shader + world palette texture.
+4. Pets: map run / jump / slide / stumble / idle / celebrate clips to
+   `RunnerAnimationController`; missing clips filled by procedural squash/stretch.
+5. Strip unused files from the pack to keep the build small.
+
+---
+
+## 15. Roadmap (next modules, with acceptance criteria)
+
+| Module | Scope | Done when |
+|---|---|---|
+| **M5 Visual foundation** | Toon shader family, global palette system, gradient sky, fog, curved world, blob shadows, camera polish; redress Meadow with rounded procedural props | Race01 looks bright and cute with zero downloads; 60 FPS editor, no new GC allocs per frame |
+| **M6 Asset pipeline** | Download approved CC0 packs, import, normalize, licences file | Real pet and props visible in Race01; licences recorded |
+| **M7 Pet roster** | `PetDefinition` SO, 4 pets, stat model within validated limits, rivals use the other pets, re-run balance sim | Each pet feels different; validator still passes; balance results logged |
+| **M8 Power-ups** | 5 power-ups + signature moves, deterministic placement, AI usage | All fairness rules in section 9 hold; no allocations on pickup |
+| **M9 World system** | `WorldTheme`, `WorldBlender`, gateway segments, multi-world track plans, River world | Meadow -> River blends smoothly in ~3 s with no hitch |
+| **M10 More worlds** | Frosty Peaks, Golden Desert, Glow Volcano | Each world has palette, props, skins, weather |
+| **M11 Tracks** | 5 tracks, ~90 s races, unlock rules | All tracks validate; durations within target |
+| **M12 UI** | All screens in section 11, localization | Full flow Menu -> Pet -> Track -> Race -> Results without Console |
+| **M13 Progression** | Coins, stars, unlocks, wardrobe, save migration | Progress survives restart; corrupt save handled |
+| **M14 Audio** | Music stems, SFX, cross-fade | Volume settings work; no audio hitches |
+| **M15 Edge layer** | Section 13 | CSV logs for all four strategies on identical workloads |
+| **M16 Polish** | Juice, celebrations, tutorials | First-time child understands controls in one race |
+| **M17 Device pass** | Profile on Vivo Y20, tune tiers | Stable 30 FPS on Vivo Y20 |
+| **M18 Release prep** | Families policy, privacy, store listing, icon | Ready for Play Console internal test |
+
+**M15 is semester-critical** and has no art dependency; it can be pulled forward at any time
+if the semester deadline requires it.
+
+### Performance budget (per frame, Low tier / Vivo Y20)
+
+| Item | Budget |
+|---|---|
+| Frame rate | >= 30 FPS stable (60 on stronger phones) |
+| Triangles on screen | <= 80k |
+| Draw calls (batches) | <= 100 |
+| Texture memory | <= 64 MB; world atlases 256-512 px |
+| Particles alive | <= 150 |
+| Real-time lights / shadows | 1 directional; shadows off on Low |
+| Post-processing | Off on Low |
+| GC allocations during race | 0 per frame |
+| Install size | target < 80 MB |
+
+---
+
+## 16. Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-09 | Modules 1-4 built: foundation, pet controller, validated track, race + AI. |
+| 2026-10-04 | Added `Build Everything` editor command; fixed batch-mode dialogs and two editor bugs where `NewScene` unloaded already-loaded assets (Bootstrap GameConfig, Race01 track refs). |
+| 2026-10-04 | **Free assets only** (CC0 preferred). Claude downloads packs with per-download approval. |
+| 2026-10-04 | **3 worlds per race, ~90 s races**; a 150 s Grand Tour with all 5 worlds as a special unlock. |
+| 2026-10-04 | Worlds: Meadow, River and Waterfalls, Frosty Peaks, Golden Desert (toy Egypt), Glow Volcano. Gameplay identical across worlds; only skins change. |
+| 2026-10-04 | Each pet has its own stats and signature move, limited to the validated envelope (section 8). |
+| 2026-10-04 | Power-ups only help your own pet; contents visible; Zoomies grants obstacle immunity because it exceeds validated speed. |
+| 2026-10-04 | Next module: **M5 Visual foundation** (no downloads needed). |
+| 2026-10-05 | Game becomes **online multiplayer for kids** (up to 4 per room, word room codes, quick race, bots fill empty slots, no chat, generated nicknames, emotes only, parent gate). Offline always works. See `00_MASTER_PLAN.md` §7. |
+| 2026-10-05 | Modes: **Grand Prix cups of 3 rounds** (themes as rounds, points 10/7/5/3), Single Race, **Endless Adventure** (Subway-style hook, 3 hearts, worlds rotate). |
+| 2026-10-05 | Scoring + combo system and full HUD (score, speed, coins, stars, power-up timer, signature meter, position, round, progress). Score never affects placement. |
+| 2026-10-05 | Pets must be **fluffy**: fur shell shader (12/6/3 shells by tier) + tuft cards + big eyes, blink, spring ears/tails. Plan A CC0 base meshes; Plan B Blender-script or procedural pets. |
+| 2026-10-05 | Ethical hooks: sticker album, daily missions (no streaks), daily gift (fixed), pet levels (cosmetic), trophies, letter hunt, wardrobe. No loot boxes, timers, or purchases. |
+| 2026-10-05 | Work is now driven by master prompts P01-P17 in `_TempPlanning/MasterPrompts/`. |
+| 2026-10-05 | **P01 done.** Template content removed (SampleSceneProfile kept: URP assets use it); stray root files archived in `_TempPlanning/Archive/`. Quality levels are now Low/Medium/High (own URP assets, all on the SSAO-free mobile renderer); `DeviceTierService` picks by RAM, player override in PlayerPrefs. |
+| 2026-10-05 | `RaceEvents` hub: one stream of plain `RaceEventData` structs with `RacerId`, filled by `RaceEventRelay` from existing events (no gameplay rewrites). `ObstacleCleared` derived from validated rows; `PositionSample` at 10 Hz. Player is racer 0. |
+| 2026-10-05 | **P02 done.** Seven HLSL shaders (Toon, ToonFoliage, ToonWater, ToonGlow, SkyGradient, BlobShadow, Particle), curved world and fog in every shader, `WorldPalette` + `PaletteApplier` (live editing, `SetBlend` for P06). Meadow dressing generated in code; pets merged to 2 draws each. Estimated worst case 90 draws / 78k triangles. |
+| 2026-10-05 | Added a static start apron: the track streams from its first segment (20 m after the line), so the starting grid had no ground. |
+| 2026-10-05 | Fixed `RaceEventRelay`: rows count as cleared only after RowGroupingTolerance + margin (late stumbles on a row's last obstacle could race the check). |
+| 2026-10-06 | **P03.** Approved packs (all CC0): Kenney Nature Kit, Kenney Platformer Kit, KayKit Forest Nature Pack (free tier). Later-world packs (Holiday Kit, Pirate Kit, Cube Pets) deferred to P04/P07. Quaternius MegaKit rejected (99 MB, painted textures). |
+| 2026-10-06 | **P04 pets: custom, generated in code (plan B2), Shiba-inspired chibi style**, chosen by the user after evaluating Kenney Cube Pets (cube-shaped) and a Sketchfab shortlist (mixed styles, mostly unrigged, no bunny; fan art excluded). No downloads, no credits. |
+| 2026-10-06 | Pets are one rigidly skinned mesh each with fur shells baked in (2/3/6/12 by tier and role), so each pet is a single draw call. Stats are clamped to the validated envelope; all racers are capped at MaxForwardSpeed; short launch ramp from GO. |
+| 2026-10-06 | Pet balance (model, 10k races on the real track): Biscuit 24.8%, Luna 25.0%, Clover 27.7%, Pepper 22.5%. Speed edges kept to +/-0.5%; personality comes from handling (lane change, buffer, recovery, launch). |
+| 2026-10-06 | Fixed while building P04: RoundedBox X/Z swap on top/bottom faces (stray lines across the track from P02 fences), P02 material conversion turning pet materials black, Race01 rebuild skipped in fresh batch sessions, tail spring feedback loop when nothing animates it. |
+| 2026-10-06 | KayKit Forest (free tier, $0 on itch.io) imported: 17 props. Baked prop density lowered to 11 per side to keep the worst case at ~78k triangles. |
+| 2026-10-06 | Props are baked to vertex colours and recoloured onto the world palette, sharing two toon materials, instead of one material per pack atlas: one consistent style, no texture memory, fewest draws. Most props are merged into segment scenery at edit time; only hero props (flag, sign) spawn from the pool at runtime. |
+| 2026-10-08 | **P08 session layer:** `RaceSession` (plain data) held by a `SessionService` registered by the bootstrap (and created on demand when Race01 runs alone, so the debug commands work there too). Race01 reads track, seed, AI difficulty and mode from the session through a `RaceSessionBinder`; without a session it runs its defaults. Swapping the scene's pets for the chosen ones comes with pet selection (P10). |
+| 2026-10-08 | P08 Endless plans 20 minutes of track at load (about 460 segments, 24 gateways, validated end to end) instead of generating during the run: the run then streams like a race and allocates nothing. Every adjacent segment pair is checked with the track validator's own sequence check. |
+| 2026-10-08 | P08 scoring rule details: a style event's points use the combo multiplier reached *with* that event (the 3rd clean pass in a row is already x2); a perfect action is one started within the last 25% of the jump or slide duration before the row and still clean. |
+| 2026-10-07 | **P07 worlds generated in code, no downloads:** Frosty Peaks, Golden Desert and Glow Volcano are built like the pets and the river (one consistent style, no licence or approval steps). Kenney's Holiday Kit stays an option for later snow props. |
+| 2026-10-07 | P07: Glow Volcano's path is a raised causeway (`GroundProfile.ChannelBothSides`) with the lava in channels 1.1 m below and beside it - never on or level with the path. The crystal cave's rim crystals were turned upright after review (pointing inward they read like teeth); its sign is a crystal cluster, not a volcano. |
+| 2026-10-07 | P07: Race01 holds every world's backdrop, weather and start apron (`WorldCatalog`); `RaceDirector.SetTrack` picks the track before it is prepared, so one scene races any track (P08 menus use this). Idle weathers switch their renderers off once their last particles fade. |
+| 2026-10-07 | P07 budget: generated props were too heavy at first (Desert 111k, Snow 89k triangles on Low). Baked props per side 9 -> 6 and lighter prop meshes brought every world to <= 74k triangles, <= 93 draws, <= 110 particles. |
+| 2026-10-07 | **P06 world system.** `WorldTheme` per world (palette, props, segment library, obstacle/collectible skins, backdrop, weather, set piece, audio ids, entry gateways), `GatewayDefinition`, and world legs on `TrackDefinition` (an empty list keeps single-world tracks working - Track01 plans byte-identically). The blend is a pure function of the camera's track distance (smoothstep across the 30 m gateway), so it is deterministic and frame-rate independent. |
+| 2026-10-07 | P06: worlds re-skin, never re-author. River segments are copies of the meadow segments with the authoring data copied verbatim on every build; river obstacle skins are copies of the meadow obstacle prefabs with only the visual replaced. The validator therefore keeps proving the same layouts. |
+| 2026-10-07 | P06: backdrops change by sinking the old world's scenery below the horizon while the new one rises (opaque, no cross-fade cost); weather cross-fades by emission rate. Gateways carry only a 7-coin arc - both worlds' scenery is on screen there, and the first version (21 coins) broke the draw budget (109 draws). River rails are merged into the dressing mesh (4 draws per river segment instead of 5). |
+| 2026-10-07 | P06: Race01 plays Track02 Sunny Splash (950 m, ~88 s, 2 gateways); Track01 Sunny Meadow stays as the balance and test track. River props come from the already-approved Kenney Nature Kit (lily pads, tall rocks, canoe, log) plus generated ducks, frogs, reeds and a jetty - no new download. |
+| 2026-10-06 | **P05 signature costs tuned by the balance model:** Happy Bark, Cat Dash and Super Hop 20 coins; Mini Zoomies 40 coins and **1 s** instead of the brief's 1.5 s (at 1.5 s Pepper won 33-39% whatever the cost, because a speed gain is guaranteed and a rescue is not). Result: 26.4 / 22.6 / 24.6 / 26.5%. |
+| 2026-10-06 | P05: rivals fire rescue moves (Bark, Dash, Hop) on a row they were about to fumble rather than "at a hard row" - the track has only 4 rows with one safe lane, so the hard-row rule wasted three of the four moves. Pickups are per racer (bitmask), so rivals never take a coin or bubble away from the child. |
+| 2026-10-06 | P05 bubble placement: widest row gap per segment, >= 1.5 reaction distances, safe lane on both sides, >= 3 rows apart, one hashed seed per segment decision (consecutive xorshift draws were correlated and picked Double Coins 4 times out of 6). Bubble icons sway +/-35 degrees rather than spin, so flat icons are never seen edge-on. |
+| 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
+
+---
+
+## 17. Open questions
+
+- Semester deadline for the Edge experiments - decides whether M15 moves earlier.
+- Final pet art style: Kenney cube pets (very light, blocky) vs Quaternius animals (rounder).
+  Decide after both are imported and seen under the toon shader.
+- Localization languages beyond English.
+- Whether to add any ads at all for release (default: none).

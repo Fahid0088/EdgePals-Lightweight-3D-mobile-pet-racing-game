@@ -1,0 +1,148 @@
+using System;
+using EdgePals.Utilities;
+using UnityEngine;
+
+namespace EdgePals.Core
+{
+    /// <summary>
+    /// PlayerPrefs-backed implementation of <see cref="ISettingsService"/>.
+    /// Writes are buffered in memory; <see cref="Save"/> commits them.
+    /// </summary>
+    public sealed class SettingsService : ISettingsService
+    {
+        private const string MusicVolumeKey = "edgepals.settings.musicVolume";
+        private const string SfxVolumeKey = "edgepals.settings.sfxVolume";
+        private const string VibrationKey = "edgepals.settings.vibration";
+        private const string LanguageKey = "edgepals.settings.language";
+
+        private const float DefaultMusicVolume = 0.7f;
+        private const float DefaultSfxVolume = 1f;
+        private const bool DefaultVibration = true;
+        private const string DefaultLanguage = "en";
+
+        private float _musicVolume = DefaultMusicVolume;
+        private float _sfxVolume = DefaultSfxVolume;
+        private bool _vibrationEnabled = DefaultVibration;
+        private string _languageCode = DefaultLanguage;
+        private bool _isDirty;
+
+        public event Action SettingsChanged;
+
+        public float MusicVolume
+        {
+            get => _musicVolume;
+            set
+            {
+                float clamped = Mathf.Clamp01(value);
+                if (Mathf.Approximately(clamped, _musicVolume))
+                {
+                    return;
+                }
+
+                _musicVolume = clamped;
+                PlayerPrefs.SetFloat(MusicVolumeKey, _musicVolume);
+                MarkChanged();
+            }
+        }
+
+        public float SfxVolume
+        {
+            get => _sfxVolume;
+            set
+            {
+                float clamped = Mathf.Clamp01(value);
+                if (Mathf.Approximately(clamped, _sfxVolume))
+                {
+                    return;
+                }
+
+                _sfxVolume = clamped;
+                PlayerPrefs.SetFloat(SfxVolumeKey, _sfxVolume);
+                MarkChanged();
+            }
+        }
+
+        public bool VibrationEnabled
+        {
+            get => _vibrationEnabled;
+            set
+            {
+                if (value == _vibrationEnabled)
+                {
+                    return;
+                }
+
+                _vibrationEnabled = value;
+                PlayerPrefs.SetInt(VibrationKey, _vibrationEnabled ? 1 : 0);
+                MarkChanged();
+            }
+        }
+
+        public string LanguageCode
+        {
+            get => _languageCode;
+            set
+            {
+                string safe = string.IsNullOrWhiteSpace(value) ? DefaultLanguage : value.Trim();
+                if (string.Equals(safe, _languageCode, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                _languageCode = safe;
+                PlayerPrefs.SetString(LanguageKey, _languageCode);
+                MarkChanged();
+            }
+        }
+
+        public void Initialize()
+        {
+            _musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, DefaultMusicVolume));
+            _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultSfxVolume));
+            _vibrationEnabled = PlayerPrefs.GetInt(VibrationKey, DefaultVibration ? 1 : 0) == 1;
+            _languageCode = PlayerPrefs.GetString(LanguageKey, DefaultLanguage);
+
+            if (string.IsNullOrWhiteSpace(_languageCode))
+            {
+                _languageCode = DefaultLanguage;
+            }
+
+            _isDirty = false;
+            GameLog.Info(
+                $"Settings loaded (music {_musicVolume:0.00}, sfx {_sfxVolume:0.00}, " +
+                $"vibration {_vibrationEnabled}, language '{_languageCode}').");
+        }
+
+        public void Shutdown()
+        {
+            Save();
+            SettingsChanged = null;
+        }
+
+        public void Save()
+        {
+            if (!_isDirty)
+            {
+                return;
+            }
+
+            PlayerPrefs.Save();
+            _isDirty = false;
+        }
+
+        public void ResetToDefaults()
+        {
+            MusicVolume = DefaultMusicVolume;
+            SfxVolume = DefaultSfxVolume;
+            VibrationEnabled = DefaultVibration;
+            LanguageCode = DefaultLanguage;
+            Save();
+        }
+
+        private void MarkChanged()
+        {
+            _isDirty = true;
+            SettingsChanged?.Invoke();
+        }
+    }
+}

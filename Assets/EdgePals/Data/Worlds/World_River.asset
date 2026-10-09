@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42ec98f22670c50439d29859e4a61601, type: 3}
+  m_Name: World_River
+  m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.Worlds.WorldTheme
+  worldId: river
+  nameKey: world.river.name
+  displayName: Splashy River
+  icon: {fileID: 0}
+  palette: {fileID: 11400000, guid: 91382fda211242c4e95ac68a222d4a4a, type: 2}
+  propSet: {fileID: 11400000, guid: 9523362c5bd095b4c8a52cfc7c82c870, type: 2}
+  segmentLibrary: {fileID: 11400000, guid: c4b455444ebb92d459efc6288a062bdd, type: 2}
+  obstacleSkins:
+  - kind: 0
+    prefab: {fileID: 5758533505333656077, guid: 69d1afbc2bec40545877718fda9ecf4f, type: 3}
+  - kind: 1
+    prefab: {fileID: 7325497065184831516, guid: 95f8805b0f930644786c8c18e9e976b4, type: 3}
+  - kind: 2
+    prefab: {fileID: 7056729829304571196, guid: 1d6a15825ce5b3046b0eb9a7b8b73a2e, type: 3}
+  - kind: 3
+    prefab: {fileID: 5268791265741253854, guid: 73bf42efaf4925e47a991f2ef04799a0, type: 3}
+  collectibleSkins: []
+  backdropPrefab: {fileID: 1357988398618459635, guid: 2151552cbce12f14185e8628c260fe37, type: 3}
+  weatherPrefab: {fileID: 6070841497361783618, guid: 443ce53cea90d9b4aa4c57fcf740d069, type: 3}
+  signaturePrefab: {fileID: 6595368191222378551, guid: 7331822d30e92af47af216ab9d15a187, type: 3}
+  signatureLegPosition: 0.5
+  entryGateways:
+  - {fileID: 11400000, guid: 49a0e5679babe03418ef7400634626c1, type: 2}
+  musicStemId: music_river
+  ambientSfxId: amb_river_water
