@@ -379,13 +379,23 @@ namespace EdgePals.Player
         }
 
         /// <summary>
+        /// Issues a command as if it came from the input device (P09: the HUD's signature
+        /// button). Goes through exactly the same gate as a swipe.
+        /// </summary>
+        public void IssueCommand(RunnerCommand command)
+        {
+            HandleCommand(command);
+        }
+
+        /// <summary>
         /// The one place a player command turns into an action, whatever device it came from.
         /// </summary>
         private void HandleCommand(RunnerCommand command)
         {
             // Gated on this pet's own state, not the race's: a pet that has finished stops
-            // taking commands while the rest of the field is still running.
-            if (!_isReady || !InputEnabled)
+            // taking commands while the rest of the field is still running. A paused game
+            // (time scale 0) takes none either, so nothing queues up behind the pause menu.
+            if (!_isReady || !InputEnabled || Time.timeScale <= 0f)
             {
                 return;
             }

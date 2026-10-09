@@ -1,0 +1,150 @@
+using System;
+using EdgePals.Player;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace EdgePals.UI
+{
+    /// <summary>
+    /// A big friendly HUD button: fires <see cref="Clicked"/> on release, squishes while held,
+    /// and claims the touches that start on it so a press never also becomes a swipe.
+    /// Touch area is at least <see cref="MinTouchSize"/> reference pixels in each direction,
+    /// whatever size the art is.
+    /// </summary>
+    [RequireComponent(typeof(RectTransform))]
+    public sealed class HudButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler,
+        IPointerExitHandler, ITouchBlocker
+    {
+        /// <summary>Accessibility rule: 120 px at the 1920x1080 reference resolution.</summary>
+        public const float MinTouchSize = 120f;
+
+        [Tooltip("The part that squishes when pressed (usually the button's art). Defaults to this transform.")]
+        [SerializeField]
+        private RectTransform visual;
+
+        [Tooltip("Whether the button reacts. A disabled button is also drawn faded.")]
+        [SerializeField]
+        private bool interactable = true;
+
+        [Tooltip("Optional group faded when the button is disabled.")]
+        [SerializeField]
+        private CanvasGroup fadeGroup;
+
+        private RectTransform _rect;
+        private Canvas _canvas;
+        private bool _pressed;
+        private float _squish;
+
+        public event Action Clicked;
+
+        public bool Interactable
+        {
+            get => interactable;
+            set
+            {
+                if (interactable == value)
+                {
+                    return;
+                }
+
+                interactable = value;
+                if (fadeGroup != null)
+                {
+                    fadeGroup.alpha = value ? 1f : 0.45f;
+                }
+            }
+        }
+
+        public void EditorSetup(RectTransform art, CanvasGroup group)
+        {
+            visual = art;
+            fadeGroup = group;
+        }
+
+        private void Awake()
+        {
+            _rect = (RectTransform)transform;
+            _canvas = GetComponentInParent<Canvas>();
+            if (visual == null)
+            {
+                visual = _rect;
+            }
+        }
+
+        private void OnEnable()
+        {
+            TouchBlockers.Register(this);
+        }
+
+        private void OnDisable()
+        {
+            TouchBlockers.Unregister(this);
+            _pressed = false;
+            _squish = 0f;
+            if (visual != null)
+            {
+                visual.localScale = Vector3.one;
+            }
+        }
+
+        /// <summary>Same test the EventSystem uses, so blocked and clickable areas match exactly.</summary>
+        public bool Blocks(Vector2 screenPosition)
+        {
+            if (!isActiveAndEnabled || _rect == null)
+            {
+                return false;
+            }
+
+            Camera eventCamera = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? _canvas.worldCamera
+                : null;
+            return RectTransformUtility.RectangleContainsScreenPoint(_rect, screenPosition, eventCamera);
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            _pressed = interactable;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            _pressed = false;
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _pressed = false;
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (interactable)
+            {
+                Clicked?.Invoke();
+            }
+        }
+
+        /// <summary>For tests and keyboard shortcuts.</summary>
+        public void SimulateClick()
+        {
+            if (interactable)
+            {
+                Clicked?.Invoke();
+            }
+        }
+
+        private void Update()
+        {
+            // Unscaled, so buttons still feel alive on the pause menu.
+            float target = _pressed ? 1f : 0f;
+            if (Mathf.Approximately(_squish, target))
+            {
+                return;
+            }
+
+            _squish = Mathf.MoveTowards(_squish, target, Time.unscaledDeltaTime * 12f);
+            float s = 1f - 0.1f * _squish;
+            visual.localScale = new Vector3(s, s, 1f);
+        }
+    }
+}

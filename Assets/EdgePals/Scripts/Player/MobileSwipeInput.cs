@@ -280,8 +280,11 @@ namespace EdgePals.Player
 
             // Unscaled: a paused or slow-motion game must still read finger speed correctly.
             track.StartTime = Time.unscaledTime;
-            track.Consumed = false;
             track.NextAllowedTime = 0f;
+
+            // A finger that lands on a HUD button (pause, signature) belongs to that button:
+            // it is tracked but never becomes a swipe or a tap.
+            track.Consumed = TouchBlockers.IsBlocked(position);
         }
 
         private void Evaluate(ref SwipeTrack track, Vector2 position)

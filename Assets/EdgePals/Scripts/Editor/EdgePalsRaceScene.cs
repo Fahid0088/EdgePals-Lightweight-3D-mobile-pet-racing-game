@@ -110,6 +110,9 @@ namespace EdgePals.EditorTools
             float trackEdge = config.LaneCount * config.LaneWidth * 0.5f + 0.75f;
             EdgePals.EditorTools.Visuals.EdgePalsVisualsScene.Apply(field, camera, sun, trackStart, trackEdge, track);
 
+            // P09: the race HUD (and an EventSystem for its buttons), when it has been built.
+            EdgePals.EditorTools.UI.EdgePalsHudContent.AddToRaceScene();
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings();
 

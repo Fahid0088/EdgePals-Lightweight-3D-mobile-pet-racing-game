@@ -36,6 +36,9 @@ namespace EdgePals.Scoring
         /// <summary>(racerId, multiplier 1-5, steps). On every change.</summary>
         public event Action<int, int, int> ComboChanged;
 
+        /// <summary>(racerId, kind, points) for every award, as it happens (HUD popups).</summary>
+        public event Action<int, ScoreAwardKind, int> Awarded;
+
         public ScoreConfig Config => config;
 
         public void SetConfig(ScoreConfig scoreConfig)
@@ -74,6 +77,7 @@ namespace EdgePals.Scoring
 
             ScoreChanged = null;
             ComboChanged = null;
+            Awarded = null;
         }
 
         /// <summary>After the RaceManager has assigned racer ids and the relay has created the event hub.</summary>
@@ -96,6 +100,8 @@ namespace EdgePals.Scoring
             {
                 var tracker = new ScoreTracker(i, config);
                 tracker.Configure(rows, jump, slide);
+                int racerId = i;
+                tracker.Awarded += (kind, points) => Awarded?.Invoke(racerId, kind, points);
                 _trackers.Add(tracker);
             }
 

@@ -15,19 +15,19 @@ MonoBehaviour:
   worldId: snow
   nameKey: world.snow.name
   displayName: Frosty Peaks
-  icon: {fileID: 0}
+  icon: {fileID: 413038196404515082, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   palette: {fileID: 11400000, guid: 489954eb5a0842e4489279ced3afde05, type: 2}
   propSet: {fileID: 11400000, guid: f09a280bcb878ea4b8391942040995cc, type: 2}
   segmentLibrary: {fileID: 11400000, guid: adcc4aac9b38df040a689c2a0dfc0d0f, type: 2}
   obstacleSkins:
   - kind: 0
-    prefab: {fileID: 5758533505333656077, guid: 028bb71d185b70a48a385995d38f371f, type: 3}
+    prefab: {fileID: 5758533505333656077, guid: 8f10751fda99c2547ab082f2dce641bf, type: 3}
   - kind: 1
-    prefab: {fileID: 7325497065184831516, guid: b25c93ddc67e68c4eb0d687dbef3a0eb, type: 3}
+    prefab: {fileID: 7325497065184831516, guid: ec12256828b8b564aae16ab48021b3ab, type: 3}
   - kind: 2
-    prefab: {fileID: 7056729829304571196, guid: d117bf300ece18642b18b7a846cf3780, type: 3}
+    prefab: {fileID: 7056729829304571196, guid: 87f3ee058a659d440a1932490614b68b, type: 3}
   - kind: 3
-    prefab: {fileID: 5268791265741253854, guid: 2c533e07c33ccf244aa3b9b83c39ced1, type: 3}
+    prefab: {fileID: 5268791265741253854, guid: 61676f1533dbbfb4c8b72cb60eaf12d7, type: 3}
   collectibleSkins: []
   backdropPrefab: {fileID: 8192999670438905154, guid: 704f295adaad94945a2717d7bbecd447, type: 3}
   weatherPrefab: {fileID: 1500559768657447664, guid: b3f049699a217a64cbfc7de347f34c45, type: 3}

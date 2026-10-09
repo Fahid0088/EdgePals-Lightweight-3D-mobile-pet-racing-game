@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ea92ce2337574f46a9563438bcefabf, type: 3}
+  m_Name: Strings_en
+  m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.UI.LocalizationTable
+  languageCode: en
+  entries:
+  - key: hud.go
+    text: GO!
+  - key: hud.place.st
+    text: st
+  - key: hud.place.nd
+    text: nd
+  - key: hud.place.rd
+    text: rd
+  - key: hud.place.th
+    text: th
+  - key: hud.score
+    text: Score
+  - key: hud.coins
+    text: Coins
+  - key: hud.stars
+    text: Stars
+  - key: hud.combo
+    text: x{0}
+  - key: hud.kmh
+    text: km/h
+  - key: hud.zoomies
+    text: Zoomies!
+  - key: hud.ready
+    text: Ready!
+  - key: hud.round
+    text: Round {0}/{1}
+  - key: hud.metres
+    text: '{0} m'
+  - key: hud.popup.perfect
+    text: +{0} Perfect!
+  - key: hud.popup.nearmiss
+    text: +{0} Close one!
+  - key: hud.popup.star
+    text: +{0} Star!
+  - key: hud.popup.powerup
+    text: +{0} Power-up!
+  - key: hud.callout.passedyou
+    text: '{name} passed you!'
+  - key: hud.callout.youpassed
+    text: You passed {name}!
+  - key: hud.finish
+    text: FINISH!
+  - key: hud.finish.1
+    text: 1st place!
+  - key: hud.finish.2
+    text: 2nd place!
+  - key: hud.finish.3
+    text: 3rd place!
+  - key: hud.finish.4
+    text: 4th place!
+  - key: hud.greatrun
+    text: Great run!
+  - key: hud.paused
+    text: Paused
+  - key: hud.resume
+    text: Play
+  - key: hud.restart
+    text: Restart
+  - key: hud.settings
+    text: Settings
+  - key: hud.quit
+    text: Home
+  - key: hud.back
+    text: Back
+  - key: hud.music.on
+    text: 'Music: On'
+  - key: hud.music.off
+    text: 'Music: Off'
+  - key: hud.sound.on
+    text: 'Sounds: On'
+  - key: hud.sound.off
+    text: 'Sounds: Off'
+  - key: hud.graphics.auto
+    text: 'Graphics: Auto'
+  - key: hud.graphics.low
+    text: 'Graphics: Low'
+  - key: hud.graphics.medium
+    text: 'Graphics: Medium'
+  - key: hud.graphics.high
+    text: 'Graphics: High'

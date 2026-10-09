@@ -87,7 +87,7 @@ Assets/EdgePals/
         Player/     the pet: runner, lane, jump, slide, input, animation (Module 2)
         Race/       race manager, state, participants, standings, results (Module 4)
         AI/         rival pet behaviour (Module 4)
-        UI/         (empty) menus and HUD
+        UI/         HUD (P09): Common/, Localization/, HUD/ widgets; menus come in P10
         Data/       ScriptableObject and save-model class definitions
         Edge/       (empty) simulated Edge Computing layer - kept apart from gameplay
         Utilities/  Shared helpers
@@ -1572,11 +1572,108 @@ From code, call `SessionService` (`ServiceLocator.TryGet(out SessionService s)`)
 
 ---
 
-## 19. What is deliberately not included yet
+## 19. P09 - the race HUD
 
-Multiplayer, the Edge Computing simulation, UI (the signature button and power-up timer are
-P09), and audio (`PowerUpDefinition.pickupSound` is an empty hook).
-`Scripts/Edge/` and `Scripts/UI/` are still empty placeholders.
+### Building it
+
+`Tools > EdgePals > UI > Build Race HUD` (also part of Build Everything, just before the
+Race01 scene) does, in order:
+
+1. Imports the **TextMesh Pro Essential Resources** into `Assets/TextMesh Pro/` if missing.
+   `AssetDatabase.ImportPackage` finishes *after* the call returns, so the first run in a
+   fresh project stops with a message - run it again. In batch mode, import first with
+   Unity's `-importPackage "<Library/PackageCache/com.unity.ugui@*/Package Resources/TMP Essential Resources.unitypackage>"`.
+2. Creates `UI/HUD/Fredoka SDF.asset` from `Assets/ThirdParty/Fredoka/Fredoka.ttf` (OFL 1.1)
+   with every printable ASCII glyph, then switches it to **Static** (no glyph rendering or
+   allocation at runtime), plus `Fredoka SDF Outlined.mat` (mobile SDF shader, slightly bolder
+   face, warm dark outline, soft drop shadow) used by every HUD text.
+3. Paints `UI/HUD/HudAtlas.png` (2048x2048, 256 px cells, 48 sprites, ASTC 6x6 on Android, no
+   mipmaps) with `HudPainter` (anti-aliased signed-distance shapes) and `HudIcons`, and assigns
+   the generated icons to every `PetDefinition`, `WorldTheme`, `PowerUpDefinition` and
+   `SignatureMoveDefinition` (`icon` field).
+4. Writes `UI/HUD/HudTheme.asset` (sprites, font, colours) and `UI/Localization/Strings_en.asset`.
+5. Lays out `Prefabs/UI/RaceHUD.prefab` (`EdgePalsHudLayout`) and the Race01 builder adds it
+   plus an `EventSystem` with the Input System UI module.
+
+### Structure
+
+```
+RaceHUD  Canvas (Overlay, order 10), CanvasScaler 1920x1080 match 0.5, HudController
+ └ SafeArea  SafeAreaFitter
+    ├ Static   sub-canvas: pills, bar track, bar markers, labels - never change after bind
+    ├ Dynamic  sub-canvas (+raycaster): every widget's changing parts and the buttons
+    └ Overlay  sub-canvas (+raycaster, sorting +20): the pause menu
+```
+
+`HudController` (order 200, after gameplay) waits until the RaceManager has a local player
+with a racer id, resolves everything once into a `HudContext` (manager, events, director,
+score system, session, Endless, player participant, runner, power-up controller, camera,
+device tier, strings) and binds each `HudWidget` to **that racer id only** - the HUD of a
+networked race (P11) simply binds to the local player. It forwards the `RaceEvents.Any`
+stream to widgets and calls `OnRaceReset` when the race goes back to Waiting (restart).
+
+| Widget | Reads | Shows |
+|---|---|---|
+| `CountdownWidget` | `CountdownTick/Go` | 3-2-1-GO! bounce, the pet's head wiggles on GO |
+| `PositionWidget` | `StandingsChanged`, `RacerFinished` | number + st/nd/rd/th + medal shape per place, bounce |
+| `ProgressWidget` | plan legs/transitions/checkpoints, participants' distance | world icons, flags, finish flag, heads (yours larger, on top); Endless: metres |
+| `ScoreWidget` | `ScoreSystem.ScoreChanged/Awarded` | rolling counter; pooled "+40 Perfect!" popups |
+| `ComboWidget` | `ComboChanged`, ObstacleHit | x1-x5, grows and glows; shakes on a stumble |
+| `SpeedWidget` | `Runner.ForwardSpeed`, `PowerUpState.IsBoosting` | needle + km/h; rainbow glow + "Zoomies!" |
+| `CoinWidget` | `Director.PawCoins`, `CollectibleCollected` | count; pooled coins fly from the pickup to the counter |
+| `StarWidget` | `Director.Stars/TotalStars` | filled vs outline stars |
+| `PowerUpWidget` | `PowerUpState` | icon + radial ring + seconds; shield slot with its own ring |
+| `SignatureWidget` | `PowerUpState.SignatureCharge01/Ready` | fill ring, glow + "Ready!"; press = `IssueCommand(UseSignature)` |
+| `RoundInfoWidget` | `RaceSession` | "Round 2/3" + cup points per pet (cups only) |
+| `HeartsWidget` | `EndlessRun.HeartsChanged` | paw-hearts, full vs outline (Endless only) |
+| `PauseWidget` | `RacePause` | pause button, menu (Play, Restart, Settings, Home), settings page |
+| `FinishWidget` | `RacerFinished`, `RaceCompleted` | FINISH! + place + medal; confetti (24/40/60 pieces by tier) |
+| `CalloutWidget` | `StandingsChanged` | "Luna passed you!" / "You passed Pepper!", max one per 3 s |
+
+### Rules the HUD keeps
+
+- **No gameplay logic in UI.** Widgets read state and events. The only ways back into the
+  game are the runner's normal input gate (`RunnerController.IssueCommand`) and `RacePause`.
+  `HudPlayModeTests.RaceResults_AreIdentical_WithAndWithoutTheHud` runs a fixed-step race
+  with and without the prefab and compares places, finish times, hits and coins.
+- **No per-frame allocation.** Numbers use `TMP_Text.SetText(format, value)`; names go
+  through `CharBuffer` + `SetCharArray`; strings are looked up once at bind; popups, coin
+  flyers and confetti are fixed pools; tweens are value-type `UiPulse` timers. Texts and
+  images are only touched when the value changes (heads move only by >= 0.5 px, rings by
+  >= 0.002), and glows pulse through `CanvasRenderer.SetAlpha`/`SetColor`, which rebuild no mesh.
+  At bind, `HudController.Prewarm` switches every hidden element on for one
+  `Canvas.ForceUpdateCanvases()` and off again (same frame, nothing drawn): TextMeshPro
+  allocates its buffers the first time a text is shown, and without this the first popup
+  or timer of a race cost ~5 KB mid-race (caught by the P05 power-up GC test). Pooled texts
+  carry long placeholder strings so the warmed buffers fit the longest real text.
+- **Pause** = `RacePause.Pause()`: `Time.timeScale = 0`, `AudioListener.pause`, and
+  `TouchBlockers.BlockAll`. The race clock, power-up timers and pets all use scaled time, so
+  they stop together; `RunnerController` also ignores commands at time scale 0. The game
+  pauses itself on `OnApplicationPause`/focus loss (not in the Editor). Escape / Android Back
+  toggles the menu. Destroying the HUD always resumes time.
+- **Touches**: `HudButton` registers itself as an `ITouchBlocker`; a finger that lands on a
+  button is never a swipe or a double tap (`MobileSwipeInput` asks `TouchBlockers`).
+- **Accessibility**: every button's touch area is >= 120 reference px (`TouchArea`, an
+  invisible raycast graphic); all text is outlined; no state relies on colour alone (place =
+  number + shape, stars and hearts = filled vs outline, power-ups = icon + ring + seconds,
+  ready = glow + "Ready!", Zoomies = glow + word, disabled buttons are faded).
+- **Localization**: `LocalizationService` (key -> string from a `LocalizationTable`, English
+  first). Formats use TMP's `{0}` slots and `{name}` for names. P10 extends it.
+- **Safe area**: `SafeAreaFitter` fits the root to `Screen.safeArea`;
+  `SafeAreaFitter.SimulatedSafeArea` (fractions 0-1) previews a notch in tests.
+
+### Tests
+
+`Tests/PlayMode/HudPlayModeTests.cs`: every element follows a whole race + GC; power-up ring
+follows race time and freezes on pause; signature button fills and fires; identical race
+without the HUD; and the explicit `CaptureHudScreenshots` (1280x720 16:9 and 1600x720 20:9
+with a left notch) into `_TempPlanning/Screenshots/P09_HUD_*.png` - for the shot the overlay
+canvas is switched to Screen Space - Camera so it renders into the capture texture.
+
+## 20. What is deliberately not included yet
+
+Multiplayer, the Edge Computing simulation, menus and results screens (P10), and audio
+(`PowerUpDefinition.pickupSound` is an empty hook). `Scripts/Edge/` is still an empty placeholder.
 
 When the Edge layer arrives it must stay strictly separated into three parts:
 the **real game**, the **simulated edge environment**, and the **experiment data**.

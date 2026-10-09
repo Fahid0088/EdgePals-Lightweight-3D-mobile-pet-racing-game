@@ -15,19 +15,19 @@ MonoBehaviour:
   worldId: river
   nameKey: world.river.name
   displayName: Splashy River
-  icon: {fileID: 0}
+  icon: {fileID: 7901902077875526428, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   palette: {fileID: 11400000, guid: 91382fda211242c4e95ac68a222d4a4a, type: 2}
   propSet: {fileID: 11400000, guid: 9523362c5bd095b4c8a52cfc7c82c870, type: 2}
   segmentLibrary: {fileID: 11400000, guid: c4b455444ebb92d459efc6288a062bdd, type: 2}
   obstacleSkins:
   - kind: 0
-    prefab: {fileID: 5758533505333656077, guid: 69d1afbc2bec40545877718fda9ecf4f, type: 3}
+    prefab: {fileID: 5758533505333656077, guid: f6ea57fd31201b145905a0b42c83dccd, type: 3}
   - kind: 1
-    prefab: {fileID: 7325497065184831516, guid: 95f8805b0f930644786c8c18e9e976b4, type: 3}
+    prefab: {fileID: 7325497065184831516, guid: df8bd92a1fac6f146a514597da0af144, type: 3}
   - kind: 2
-    prefab: {fileID: 7056729829304571196, guid: 1d6a15825ce5b3046b0eb9a7b8b73a2e, type: 3}
+    prefab: {fileID: 7056729829304571196, guid: 20465f2e17770d446abb1aaaeb7146f8, type: 3}
   - kind: 3
-    prefab: {fileID: 5268791265741253854, guid: 73bf42efaf4925e47a991f2ef04799a0, type: 3}
+    prefab: {fileID: 5268791265741253854, guid: a9579ea65370e3542a4f84be79dcd0c3, type: 3}
   collectibleSkins: []
   backdropPrefab: {fileID: 1357988398618459635, guid: 2151552cbce12f14185e8628c260fe37, type: 3}
   weatherPrefab: {fileID: 6070841497361783618, guid: 443ce53cea90d9b4aa4c57fcf740d069, type: 3}

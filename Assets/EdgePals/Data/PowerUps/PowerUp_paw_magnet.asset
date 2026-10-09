@@ -22,5 +22,5 @@ MonoBehaviour:
   color: {r: 1, g: 0.52, b: 0.45, a: 1}
   iconMesh: {fileID: 4300000, guid: ce90bec76edb9d04ca5b13b628b80846, type: 2}
   iconMaterial: {fileID: 2100000, guid: a87e8f9dcf75b414a8fdcddcc6260661, type: 2}
-  icon: {fileID: 0}
+  icon: {fileID: 6590586745054731068, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   pickupSound: {fileID: 0}

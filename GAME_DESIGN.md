@@ -68,7 +68,13 @@ P08 added the game structure: five Grand Prix cups of three rounds (points carry
 podium, trophies), Single Race, and Endless Adventure (3 hearts, rotating worlds, rising
 speed), plus scoring with combos. Until the menus exist: F5 starts a cup (Shift+F5 picks the
 next cup), F6 an Endless run, F7 a single race; Enter, Space or a tap skips a results card.
-There is no UI - countdown, positions and results print to the Console only.
+P09 added the race HUD: a big 3-2-1-GO countdown with the pet's head, place badge (number +
+medal shape + colour), progress bar with world icons, flags and every pet's head, rolling
+score with "+40 Perfect!" popups, combo badge, paw speedometer, coins (flying to the counter),
+stars, power-up ring timer + shield slot, the big signature-move button, round and cup points,
+Endless hearts, pause menu (Play, Restart, Settings, Home), FINISH banner with confetti, and
+"Luna passed you!" callouts. Results screens and menus are still P10 (results print to the
+Console).
 
 ### Remaining - executed through master prompts
 
@@ -84,7 +90,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P06 World system + smooth transitions + River world - was M9 - done 2026-10-07
 - [x] P07 Snow, Desert and Volcano worlds - was M10 - done 2026-10-07
 - [x] P08 Game modes: Grand Prix cups (3 rounds), Single Race, Endless; scoring - was M11 - done 2026-10-08
-- [ ] P09 Race HUD (score, speed, coins, power-up timer, position, combo, round)
+- [x] P09 Race HUD (score, speed, coins, power-up timer, position, combo, round) - done 2026-10-09
 - [ ] P10 Menus, pet select, wardrobe, settings, parent gate, localization - was M12
 - [ ] P11 Online multiplayer (room codes, quick race, bots fill) - NEW
 - [ ] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13
@@ -535,6 +541,10 @@ if the semester deadline requires it.
 | 2026-10-06 | **P05 signature costs tuned by the balance model:** Happy Bark, Cat Dash and Super Hop 20 coins; Mini Zoomies 40 coins and **1 s** instead of the brief's 1.5 s (at 1.5 s Pepper won 33-39% whatever the cost, because a speed gain is guaranteed and a rescue is not). Result: 26.4 / 22.6 / 24.6 / 26.5%. |
 | 2026-10-06 | P05: rivals fire rescue moves (Bark, Dash, Hop) on a row they were about to fumble rather than "at a hard row" - the track has only 4 rows with one safe lane, so the hard-row rule wasted three of the four moves. Pickups are per racer (bitmask), so rivals never take a coin or bubble away from the child. |
 | 2026-10-06 | P05 bubble placement: widest row gap per segment, >= 1.5 reaction distances, safe lane on both sides, >= 3 rows apart, one hashed seed per segment decision (consecutive xorshift draws were correlated and picked Double Coins 4 times out of 6). Bubble icons sway +/-35 degrees rather than spin, so flat icons are never seen edge-on. |
+| 2026-10-09 | **P09 HUD: uGUI + TextMeshPro**, one overlay canvas in a safe-area root with Static / Dynamic / Overlay sub-canvases. Font **Fredoka** (Google Fonts, OFL 1.1, approved by the user) baked into a static SDF atlas with a dark outline material; icons **generated in code** (approved) into one 2048 sprite sheet (48 sprites, ASTC on Android), including a head per pet, an icon per world, power-up and signature move. |
+| 2026-10-09 | P09: widgets only read gameplay state and events; the HUD's only ways in are the runner's normal input gate (`RunnerController.IssueCommand`, used by the signature button) and pause. Pause is `RacePause` (time scale 0 + audio + swipes blocked), so power-up timers stop with the race clock; the game pauses itself when the app loses focus. Touches that start on a HUD button never become swipes (`TouchBlockers`). |
+| 2026-10-09 | P09: Restart in Endless reloads the race scene (hearts and the tired pose live in the scene); other modes use `RaceManager.RestartRace`. Settings in the pause menu: music, sounds and graphics tier (Auto/Low/Medium/High); the full settings screen is P10. |
+| 2026-10-09 | Found in P09 (not fixed - outside the HUD): collectibles bob with absolute `Time.time` and move their trigger with them, so an edge-of-reach star can be caught or missed depending on how long the app has run. Proposed as its own task. |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 
 ---

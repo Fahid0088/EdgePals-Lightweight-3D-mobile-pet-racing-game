@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EdgePals.Data;
 using EdgePals.Gameplay;
@@ -6,6 +7,17 @@ using UnityEngine;
 
 namespace EdgePals.Scoring
 {
+    /// <summary>What an award was for, so a HUD can say "+40 Perfect!".</summary>
+    public enum ScoreAwardKind
+    {
+        Coin = 0,
+        Star = 1,
+        PowerUp = 2,
+        CleanPass = 3,
+        Perfect = 4,
+        NearMiss = 5
+    }
+
     /// <summary>
     /// One racer's score, from the race event stream. Pure rules - no scene references - so
     /// every rule is unit-tested by feeding it events.
@@ -58,6 +70,9 @@ namespace EdgePals.Scoring
 
         /// <summary>Set when the combo changed; the ScoreSystem clears it after publishing.</summary>
         public bool ComboDirty { get; set; }
+
+        /// <summary>(kind, points actually added). Presentation only; never changes the score.</summary>
+        public event Action<ScoreAwardKind, int> Awarded;
 
         public ScoreTracker(int racerId, ScoreConfig config)
         {
@@ -158,17 +173,17 @@ namespace EdgePals.Scoring
 
                 case RaceEventType.CoinCollected:
                     Coins += e.ValueA;
-                    Award(e.ValueA * _config.coinPoints * ComboMultiplier);
+                    Award(ScoreAwardKind.Coin, e.ValueA * _config.coinPoints * ComboMultiplier);
                     break;
 
                 case RaceEventType.StarCollected:
                     Stars += e.ValueA;
-                    Award(e.ValueA * _config.starPoints);
+                    Award(ScoreAwardKind.Star, e.ValueA * _config.starPoints);
                     break;
 
                 case RaceEventType.PowerUpCollected:
                     PowerUpsUsed++;
-                    Award(_config.powerUpPoints);
+                    Award(ScoreAwardKind.PowerUp, _config.powerUpPoints);
                     break;
 
                 case RaceEventType.SignatureUsed:
@@ -180,23 +195,23 @@ namespace EdgePals.Scoring
         private void OnCleared(EvasionAction action, int rowIndex, float rowDistance)
         {
             CleanPasses++;
-            StyleEvent(_config.cleanPassPoints);
+            StyleEvent(ScoreAwardKind.CleanPass, _config.cleanPassPoints);
 
             if (action == EvasionAction.Jump && _hasJump && IsPerfect(rowDistance, _jumpDistance, _jumpSpeed, _jumpWindow))
             {
                 PerfectActions++;
-                StyleEvent(_config.perfectPoints);
+                StyleEvent(ScoreAwardKind.Perfect, _config.perfectPoints);
             }
             else if (action == EvasionAction.Slide && _hasSlide && IsPerfect(rowDistance, _slideDistance, _slideSpeed, _slideWindow))
             {
                 PerfectActions++;
-                StyleEvent(_config.perfectPoints);
+                StyleEvent(ScoreAwardKind.Perfect, _config.perfectPoints);
             }
 
             if (_pendingNearMissRow == rowIndex)
             {
                 NearMisses++;
-                StyleEvent(_config.nearMissPoints);
+                StyleEvent(ScoreAwardKind.NearMiss, _config.nearMissPoints);
             }
 
             if (_pendingNearMissRow <= rowIndex)
@@ -244,7 +259,7 @@ namespace EdgePals.Scoring
             }
         }
 
-        private void StyleEvent(int basePoints)
+        private void StyleEvent(ScoreAwardKind kind, int basePoints)
         {
             ComboSteps++;
             int multiplier = MultiplierFor(ComboSteps);
@@ -259,18 +274,20 @@ namespace EdgePals.Scoring
                 BestCombo = multiplier;
             }
 
-            Award(basePoints * ComboMultiplier);
+            Award(kind, basePoints * ComboMultiplier);
         }
 
-        private void Award(int points)
+        private void Award(ScoreAwardKind kind, int points)
         {
             if (points <= 0)
             {
                 return;
             }
 
-            _awarded += Mathf.RoundToInt(points * BonusMultiplier);
+            int added = Mathf.RoundToInt(points * BonusMultiplier);
+            _awarded += added;
             ScoreDirty = true;
+            Awarded?.Invoke(kind, added);
         }
 
         /// <summary>x1 below the first threshold, then +1 per threshold reached (x5 at most with four thresholds).</summary>

@@ -2,7 +2,11 @@
     "name": "EdgePals.Editor",
     "rootNamespace": "EdgePals.EditorTools",
     "references": [
-        "EdgePals.Runtime"
+        "EdgePals.Runtime",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor"
     ],
     "includePlatforms": [
         "Editor"

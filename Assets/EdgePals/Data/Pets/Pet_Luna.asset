@@ -18,7 +18,7 @@ MonoBehaviour:
   species: 1
   playerPrefab: {fileID: 2082137692801591555, guid: 6d3a2961eed507149bd764a86139722a, type: 3}
   rivalPrefab: {fileID: 4684795584567368322, guid: e7b48b5eecf50a746ad08697bfc4dca1, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 1863680116342960393, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   primaryColor: {r: 0.72, g: 0.68, b: 0.86, a: 1}
   secondaryColor: {r: 0.96, g: 0.94, b: 1, a: 1}
   accentColor: {r: 1, g: 0.72, b: 0.82, a: 1}

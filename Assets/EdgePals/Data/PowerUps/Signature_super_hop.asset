@@ -19,4 +19,4 @@ MonoBehaviour:
   chargeCoins: 20
   magnitude: 1
   immunitySeconds: 0
-  icon: {fileID: 0}
+  icon: {fileID: 7249978439021137638, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}

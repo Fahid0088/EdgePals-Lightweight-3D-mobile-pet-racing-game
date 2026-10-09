@@ -68,6 +68,9 @@ namespace EdgePals.EditorTools
                 Debug.Log("[EdgePals] Build Everything: P08 game modes, cups, scoring, Endless...");
                 EdgePalsSessionContent.BuildAll();
 
+                Debug.Log("[EdgePals] Build Everything: P09 race HUD (font, atlas, prefab)...");
+                EdgePals.EditorTools.UI.EdgePalsHudContent.BuildAll();
+
                 Debug.Log("[EdgePals] Build Everything: Race01 scene...");
                 EdgePalsRaceScene.BuildRaceScene();
 
