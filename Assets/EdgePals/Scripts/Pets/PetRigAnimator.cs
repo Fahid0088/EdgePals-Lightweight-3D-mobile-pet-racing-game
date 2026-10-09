@@ -74,12 +74,29 @@ namespace EdgePals.Pets
         private float _stumbleTimer;
         private float _poseTime;
         private PetPose _lastPose;
+        private PetDance _ownDance;
+        private bool _ownsBody;
+        private Vector3 _bodyRestPosition;
+        private Quaternion _bodyRestRotation;
 
         /// <summary>Pose override for menus and podiums. Automatic gives control back to the race.</summary>
         public PetPose ForcedPose
         {
             get => forcedPose;
             set => forcedPose = value;
+        }
+
+        /// <summary>The victory dance in use (the wardrobe can teach another one, P10).</summary>
+        public PetDance Dance
+        {
+            get => dance;
+            set => dance = value;
+        }
+
+        /// <summary>Back to the pet's own dance.</summary>
+        public void ResetDance()
+        {
+            dance = _ownDance;
         }
 
         public void Configure(Transform bodyBone, Transform headBone, Transform fl, Transform fr, Transform bl, Transform br, PetDance victoryDance)
@@ -97,6 +114,13 @@ namespace EdgePals.Pets
         {
             _runner = GetComponent<RunnerController>();
             _participant = GetComponent<RaceParticipant>();
+            _ownDance = dance;
+
+            // A menu or podium pet has no RunnerAnimationController resetting the body every
+            // frame, so the turns and hops below would pile up; this resets it itself.
+            _ownsBody = GetComponent<RunnerAnimationController>() == null;
+            _bodyRestPosition = body != null ? body.localPosition : Vector3.zero;
+            _bodyRestRotation = body != null ? body.localRotation : Quaternion.identity;
             _headRest = head != null ? head.localRotation : Quaternion.identity;
             _legFLRest = Rest(legFrontLeft);
             _legFRRest = Rest(legFrontRight);
@@ -133,6 +157,12 @@ namespace EdgePals.Pets
         private void LateUpdate()
         {
             float deltaTime = Time.deltaTime;
+            if (_ownsBody && body != null)
+            {
+                body.localPosition = _bodyRestPosition;
+                body.localRotation = _bodyRestRotation;
+            }
+
             PetPose pose = ResolvePose();
             if (pose != _lastPose)
             {
@@ -273,6 +303,25 @@ namespace EdgePals.Pets
                     Hop(hop * 0.4f);
                     SetLegs(-40f * hop, -40f * hop, 40f * hop, 40f * hop);
                     SetHead(-10f * hop, 0f, 0f);
+                    break;
+                case PetDance.HappyJump:
+                    // One big joyful jump with a full turn in the air, then a little settle.
+                    float cycle = Mathf.Repeat(t, 1.4f) / 1.4f;
+                    float air = Mathf.Clamp01(cycle / 0.6f);
+                    Hop(Mathf.Sin(air * Mathf.PI) * 0.55f);
+                    TurnBody(air * 360f, 0f);
+                    SetLegs(-55f * Mathf.Sin(air * Mathf.PI), -55f * Mathf.Sin(air * Mathf.PI), 35f, 35f);
+                    SetHead(-12f, 0f, 0f);
+                    break;
+                case PetDance.Shimmy:
+                    // Side to side with a shoulder shake and a head bob.
+                    TurnBody(0f, Mathf.Sin(t * 14f) * 12f);
+                    if (body != null)
+                    {
+                        body.localPosition += new Vector3(Mathf.Sin(t * 4f) * 0.12f, 0f, 0f);
+                    }
+                    SetLegs(Mathf.Sin(t * 14f) * 18f, -Mathf.Sin(t * 14f) * 18f, -Mathf.Sin(t * 14f) * 10f, Mathf.Sin(t * 14f) * 10f);
+                    SetHead(Mathf.Sin(t * 8f) * 8f, Mathf.Sin(t * 4f) * 18f, 0f);
                     break;
                 default:
                     TurnBody(Mathf.Sin(t * 10f) * 15f, Mathf.Sin(t * 10f) * 6f);

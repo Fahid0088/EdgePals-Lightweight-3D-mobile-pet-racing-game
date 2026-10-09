@@ -20,6 +20,8 @@ namespace EdgePals.EditorTools.Pets
         public float FurLength;
         public bool Spots;
         public bool FloppyEars;
+        public PetUnlockRule UnlockRule;
+        public int UnlockAmount;
     }
 
     /// <summary>
@@ -44,6 +46,37 @@ namespace EdgePals.EditorTools.Pets
 
         public static readonly string[] BoneNames = { "Body", "Head", "Ear_L", "Ear_R", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR", "Tail" };
 
+        /// <summary>
+        /// P10 wardrobe attach points, as children of the bones they move with: on top of the
+        /// head, in front of the eyes, round the neck, on the back and at the tail tip. Each
+        /// point's +Z faces the way the pet looks, so items are modelled facing +Z.
+        /// </summary>
+        public static void AddAttachPoints(PetRecipe pet, Transform[] bones)
+        {
+            Vector3[] rest = BonePositions(pet);
+            Vector3 head = rest[Head];
+            Vector3 body = rest[Body];
+
+            // A bunny's ears stand on top of its head, so its hat sits a little further back between them.
+            Vector3 top = HeadCentre + new Vector3(0f, HeadRadii.y * 0.92f, pet.Species == PetSpecies.Bunny ? -0.04f : 0f);
+            Vector3 eyes = new Vector3(0f, 0.86f, HeadCentre.z + HeadRadii.z * 0.94f);
+            Vector3 neck = new Vector3(0f, 0.55f, 0.17f);
+            Vector3 back = new Vector3(0f, 0.62f, -0.10f);
+
+            AddPoint("AP_Head", bones[Head], top - head);
+            AddPoint("AP_Eyes", bones[Head], eyes - head);
+            AddPoint("AP_Neck", bones[Body], neck - body);
+            AddPoint("AP_Back", bones[Body], back - body);
+            AddPoint("AP_Tail", bones[Tail], TailTip(pet));
+        }
+
+        private static void AddPoint(string name, Transform parent, Vector3 localPosition)
+        {
+            var point = new GameObject(name).transform;
+            point.SetParent(parent, false);
+            point.localPosition = localPosition;
+        }
+
         private static readonly Color Nose = new Color(0.26f, 0.15f, 0.16f);
         private static readonly Color PinkNose = new Color(1f, 0.58f, 0.66f);
         private static readonly Color InnerEar = new Color(1f, 0.78f, 0.80f);
@@ -60,7 +93,8 @@ namespace EdgePals.EditorTools.Pets
                 Primary = new Color(0.90f, 0.60f, 0.33f), Secondary = new Color(1f, 0.96f, 0.88f), Accent = new Color(1f, 0.52f, 0.45f),
                 Stats = new PetStats { speedMultiplier = 1f, acceleration = 1.05f, laneChangeDuration = 0.95f, slideDuration = 1f,
                     stumbleRecovery = 0.94f, jumpHeight = 1.45f, inputBuffer = 1.12f, coinMagnetRadius = 0f },
-                Signature = "happy_bark", Dance = PetDance.Spin, Voice = "puppy", FurLength = 0.055f
+                Signature = "happy_bark", Dance = PetDance.Spin, Voice = "puppy", FurLength = 0.055f,
+                UnlockRule = PetUnlockRule.Free
             },
             new PetRecipe
             {
@@ -68,7 +102,8 @@ namespace EdgePals.EditorTools.Pets
                 Primary = new Color(0.72f, 0.68f, 0.86f), Secondary = new Color(0.96f, 0.94f, 1f), Accent = new Color(1f, 0.72f, 0.82f),
                 Stats = new PetStats { speedMultiplier = 0.998f, acceleration = 1.1f, laneChangeDuration = 0.86f, slideDuration = 0.95f,
                     stumbleRecovery = 0.9f, jumpHeight = 1.4f, inputBuffer = 1f, coinMagnetRadius = 0f },
-                Signature = "cat_dash", Dance = PetDance.TailSwirl, Voice = "kitten", FurLength = 0.045f
+                Signature = "cat_dash", Dance = PetDance.TailSwirl, Voice = "kitten", FurLength = 0.045f,
+                UnlockRule = PetUnlockRule.FinishRaces, UnlockAmount = 1
             },
             new PetRecipe
             {
@@ -76,7 +111,8 @@ namespace EdgePals.EditorTools.Pets
                 Primary = new Color(0.99f, 0.93f, 0.82f), Secondary = new Color(1f, 1f, 1f), Accent = new Color(1f, 0.72f, 0.80f),
                 Stats = new PetStats { speedMultiplier = 1f, acceleration = 1f, laneChangeDuration = 1f, slideDuration = 0.95f,
                     stumbleRecovery = 1f, jumpHeight = 1.65f, inputBuffer = 1.5f, coinMagnetRadius = 0f },
-                Signature = "super_hop", Dance = PetDance.BunnyHops, Voice = "bunny", FurLength = 0.06f
+                Signature = "super_hop", Dance = PetDance.BunnyHops, Voice = "bunny", FurLength = 0.06f,
+                UnlockRule = PetUnlockRule.CollectStars, UnlockAmount = 10
             },
             new PetRecipe
             {
@@ -84,7 +120,8 @@ namespace EdgePals.EditorTools.Pets
                 Primary = new Color(1f, 0.98f, 0.95f), Secondary = new Color(1f, 0.98f, 0.95f), Accent = new Color(1f, 0.70f, 0.55f),
                 Stats = new PetStats { speedMultiplier = 1.005f, acceleration = 1.2f, laneChangeDuration = 1f, slideDuration = 1f,
                     stumbleRecovery = 1.15f, jumpHeight = 1.35f, inputBuffer = 1f, coinMagnetRadius = 0f },
-                Signature = "mini_zoomies", Dance = PetDance.Wiggle, Voice = "puppy", FurLength = 0.04f, Spots = true, FloppyEars = true
+                Signature = "mini_zoomies", Dance = PetDance.Wiggle, Voice = "puppy", FurLength = 0.04f, Spots = true, FloppyEars = true,
+                UnlockRule = PetUnlockRule.WinCupTrophies, UnlockAmount = 1
             }
         };
 

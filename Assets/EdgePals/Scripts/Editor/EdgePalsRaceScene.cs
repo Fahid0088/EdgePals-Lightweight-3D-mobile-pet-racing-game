@@ -100,15 +100,28 @@ namespace EdgePals.EditorTools
             Camera camera = CreateCamera(racerObject.transform);
 
             var field = new List<RaceParticipant> { AddParticipant(racerObject, racerPrefab) };
-            int rivals = CreateRivals(config, field);
+
+            // P10: every pet on the bench (as player and as rival); Biscuit's lineup is seated by default.
+            var bench = new List<RaceParticipant>();
+            List<PetBench.Seat> seats = CreatePetBench(config, racerObject, field, bench);
+            int rivals = seats != null ? field.Count - 1 : CreateRivals(config, field);
+            if (seats == null)
+            {
+                bench.AddRange(field);
+            }
 
             CreateRaceSystems(config, library, track, racer, field);
+            WireBench(bench, field);
+            if (seats != null)
+            {
+                AddPetBench(seats, config, camera);
+            }
 
             // Sky, palette, backdrop, blob shadows, dust and tier switching (P02).
             TrackPlan plan = TrackPlan.Build(track, library);
             float trackStart = plan != null && plan.Segments.Count > 0 ? plan.Segments[0].StartDistance : 0f;
             float trackEdge = config.LaneCount * config.LaneWidth * 0.5f + 0.75f;
-            EdgePals.EditorTools.Visuals.EdgePalsVisualsScene.Apply(field, camera, sun, trackStart, trackEdge, track);
+            EdgePals.EditorTools.Visuals.EdgePalsVisualsScene.Apply(bench, camera, sun, trackStart, trackEdge, track);
 
             // P09: the race HUD (and an EventSystem for its buttons), when it has been built.
             EdgePals.EditorTools.UI.EdgePalsHudContent.AddToRaceScene();
@@ -299,6 +312,115 @@ namespace EdgePals.EditorTools
             }
 
             return placed;
+        }
+
+        // -----------------------------------------------------------------
+        // P10 pet bench
+        // -----------------------------------------------------------------
+
+        /// <summary>
+        /// Puts every catalog pet in the scene twice - player-controlled and as a rival - with
+        /// only the default lineup switched on (the default pet as the player, the others as
+        /// rivals). <see cref="PetBench"/> seats the chosen pet at runtime. Returns null (and
+        /// changes nothing) when the pets have not been built.
+        /// </summary>
+        private static List<PetBench.Seat> CreatePetBench(TrackConfig config, GameObject defaultPlayer, List<RaceParticipant> field,
+            List<RaceParticipant> bench)
+        {
+            PetCatalog catalog = EdgePals.EditorTools.Pets.EdgePalsPetBuilder.LoadCatalog();
+            if (catalog == null || catalog.DefaultPet == null || catalog.Pets.Count < 2)
+            {
+                return null;
+            }
+
+            var seats = new List<PetBench.Seat>();
+            var grid = RivalGrid(config);
+            int rivalSlot = 0;
+            foreach (PetDefinition pet in catalog.Pets)
+            {
+                if (pet == null || pet.PlayerPrefab == null || pet.RivalPrefab == null)
+                {
+                    continue;
+                }
+
+                bool isDefault = pet == catalog.DefaultPet;
+                RaceParticipant player;
+                if (isDefault)
+                {
+                    player = field[0];
+                }
+                else
+                {
+                    CreateRacer(pet.PlayerPrefab, config, "You", true, config.CentreLane, 0f, out GameObject playerObject);
+                    playerObject.name = "Racer_Player_" + pet.DisplayName;
+                    player = AddParticipant(playerObject, pet.PlayerPrefab);
+                    playerObject.SetActive(false);
+                }
+
+                CreateRacer(pet.RivalPrefab, config, pet.DisplayName, false, config.CentreLane, 0f, out GameObject rivalObject);
+                RaceParticipant rival = AddParticipant(rivalObject, pet.RivalPrefab);
+                if (isDefault)
+                {
+                    rivalObject.SetActive(false);
+                }
+                else
+                {
+                    // The default lineup, as before P10: the other pets on the grid, one per difficulty.
+                    var square = grid[rivalSlot % grid.Count];
+                    rivalObject.transform.position = new Vector3(config.GetLaneX(square.lane), 0f, -square.back);
+                    rivalObject.GetComponent<EdgePals.Player.RunnerController>().SetStartLane(square.lane);
+                    ApplyProperties(rivalObject.GetComponent<EdgePals.AI.AiRunnerInput>(), ("profile", (object)square.profile));
+                    ApplyProperties(rival,
+                        ("stumbleSpeedMultiplier", (object)square.profile.StumbleSpeedMultiplier),
+                        ("stumbleRecoverySeconds", square.profile.StumbleRecoverySeconds));
+                    field.Add(rival);
+                    rivalSlot++;
+                }
+
+                bench.Add(player);
+                bench.Add(rival);
+                seats.Add(new PetBench.Seat { petId = pet.PetId, player = player, rival = rival });
+            }
+
+            return seats;
+        }
+
+        private static List<PetBench.GridSlot> RivalGrid(TrackConfig config)
+        {
+            return new List<PetBench.GridSlot>
+            {
+                new PetBench.GridSlot { lane = 0, back = 0f, profile = AssetDatabase.LoadAssetAtPath<EdgePals.Data.AiProfile>(EdgePalsRaceField.EasyProfilePath) },
+                new PetBench.GridSlot { lane = config.LaneCount - 1, back = 0f, profile = AssetDatabase.LoadAssetAtPath<EdgePals.Data.AiProfile>(EdgePalsRaceField.NormalProfilePath) },
+                new PetBench.GridSlot { lane = config.CentreLane, back = 3f, profile = AssetDatabase.LoadAssetAtPath<EdgePals.Data.AiProfile>(EdgePalsRaceField.SkilledProfilePath) }
+            };
+        }
+
+        /// <summary>Benched racers read the shared pace from the director too.</summary>
+        private static void WireBench(List<RaceParticipant> bench, List<RaceParticipant> field)
+        {
+            RaceDirector director = Object.FindAnyObjectByType<RaceDirector>(FindObjectsInactive.Include);
+            foreach (RaceParticipant racer in bench)
+            {
+                if (racer == null || field.Contains(racer))
+                {
+                    continue;
+                }
+
+                var runner = racer.GetComponent<EdgePals.Player.RunnerController>();
+                if (runner != null)
+                {
+                    ApplyProperties(runner, ("raceDirector", (object)director));
+                }
+            }
+        }
+
+        private static void AddPetBench(List<PetBench.Seat> seats, TrackConfig config, Camera camera)
+        {
+            RaceManager manager = Object.FindAnyObjectByType<RaceManager>(FindObjectsInactive.Include);
+            RaceDirector director = Object.FindAnyObjectByType<RaceDirector>(FindObjectsInactive.Include);
+            var bench = new GameObject("[PetBench]").AddComponent<PetBench>();
+            bench.EditorSetup(seats, RivalGrid(config), manager, director, camera.GetComponent<RaceCameraFollow>(), config);
+            EditorUtility.SetDirty(bench);
         }
 
         /// <summary>Adds the race-side component every racer needs, player and rival alike.</summary>

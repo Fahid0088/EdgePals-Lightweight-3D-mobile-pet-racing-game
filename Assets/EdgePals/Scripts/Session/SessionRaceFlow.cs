@@ -25,41 +25,36 @@ namespace EdgePals.Session
     }
 
     /// <summary>
-    /// What happens after a race in a session (P08): record the round, show the round results
-    /// (podium and cumulative standings) for a few seconds - Enter, Space or a tap continues
-    /// sooner - then the next round, or the cup podium with trophies, then rewards and the menu.
-    /// The screens themselves are P09/P10; this raises <see cref="ScreenShown"/> and logs them.
+    /// What happens after a race in a session (P08, P10): record the round, bank the player's
+    /// coins and stars in the profile (and the trophy when a cup ends), let the FINISH banner
+    /// and confetti play for a moment - Enter, Space or a tap moves on sooner - then open the
+    /// Results scene, which offers Next Round / Race Again / Menu.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SessionRaceFlow : MonoBehaviour
     {
-        [Tooltip("Seconds the round results stay up before moving on by themselves.")]
+        [Tooltip("Seconds of finish celebration in the race scene before the Results scene opens.")]
         [SerializeField]
-        [Range(1f, 15f)]
-        private float roundResultsSeconds = 5f;
-
-        [Tooltip("Seconds the cup podium stays up before the rewards and the menu.")]
-        [SerializeField]
-        [Range(1f, 15f)]
-        private float podiumSeconds = 5f;
+        [Range(0.5f, 10f)]
+        private float celebrationSeconds = 3f;
 
         private RaceManager _manager;
         private SessionService _service;
         private float _timer;
-        private bool _advanceRequested;
+        private bool _resultsRequested;
 
         public SessionScreen CurrentScreen { get; private set; }
 
-        /// <summary>The finished race shown on the current screen.</summary>
+        /// <summary>The finished race.</summary>
         public RaceResults Results { get; private set; }
 
-        /// <summary>Raised when a results screen appears: the HUD and menus (P09/P10) draw it.</summary>
+        /// <summary>Raised when a race ends in a session (before the Results scene opens).</summary>
         public event Action<SessionScreen, RaceSession, RaceResults> ScreenShown;
 
-        /// <summary>The Continue button: move on now instead of waiting.</summary>
+        /// <summary>Open the Results scene now instead of waiting.</summary>
         public void ContinueNow()
         {
-            _advanceRequested = true;
+            _resultsRequested = true;
         }
 
         private void Start()
@@ -93,24 +88,23 @@ namespace EdgePals.Session
             }
 
             Results = results;
-            if (session.Mode == GameModeType.Endless)
+            session.RecordRound(results);
+
+            // Banked now, race by race, so nothing is lost if the app is closed on the results.
+            var profile = EdgePals.Progression.ProfileService.Ensure();
+            profile.RecordRace(results);
+            if (session.Mode == GameModeType.Cup && session.IsComplete && session.Cup != null)
             {
-                session.RecordRound(results);
-                Show(SessionScreen.EndlessResults, session, roundResultsSeconds);
-                return;
+                profile.RecordCup(session.Cup.CupId, session.PlayerTrophy, RaceSession.TrophyCoinBonus[(int)session.PlayerTrophy]);
             }
 
-            session.RecordRound(results);
-            Show(SessionScreen.RoundResults, session, roundResultsSeconds);
-        }
-
-        private void Show(SessionScreen screen, RaceSession session, float seconds)
-        {
-            CurrentScreen = screen;
-            _timer = seconds;
-            _advanceRequested = false;
-            GameLog.Info(Describe(screen, session, Results));
-            ScreenShown?.Invoke(screen, session, Results);
+            CurrentScreen = session.Mode == GameModeType.Endless ? SessionScreen.EndlessResults
+                : session.Mode == GameModeType.Cup && session.IsComplete ? SessionScreen.CupPodium
+                : SessionScreen.RoundResults;
+            _timer = celebrationSeconds;
+            _resultsRequested = false;
+            GameLog.Info(Describe(CurrentScreen, session, results));
+            ScreenShown?.Invoke(CurrentScreen, session, results);
         }
 
         private void Update()
@@ -120,43 +114,22 @@ namespace EdgePals.Session
                 return;
             }
 
-            _timer -= Time.deltaTime;
+            _timer -= Time.unscaledDeltaTime;
             if (WantsToContinue())
             {
-                _advanceRequested = true;
+                _resultsRequested = true;
             }
 
-            if (_timer > 0f && !_advanceRequested)
+            if (_timer > 0f && !_resultsRequested)
             {
                 return;
             }
 
-            Advance();
-        }
-
-        private void Advance()
-        {
-            RaceSession session = _service != null ? _service.Current : null;
-            SessionScreen shown = CurrentScreen;
             CurrentScreen = SessionScreen.None;
-            if (session == null)
+            if (_service != null && _service.Current != null)
             {
-                return;
+                _service.ShowResults();
             }
-
-            if (shown == SessionScreen.RoundResults && session.Mode == GameModeType.Cup && session.IsComplete)
-            {
-                Show(SessionScreen.CupPodium, session, podiumSeconds);
-                return;
-            }
-
-            if (shown == SessionScreen.RoundResults && session.Mode == GameModeType.Cup)
-            {
-                _service.Continue();
-                return;
-            }
-
-            _service.EndSession();
         }
 
         private static bool WantsToContinue()

@@ -1,0 +1,253 @@
+using System.Collections.Generic;
+using EdgePals.Data;
+using EdgePals.Session;
+using EdgePals.UI;
+using UnityEditor;
+using UnityEngine;
+
+namespace EdgePals.EditorTools.UI
+{
+    /// <summary>
+    /// Every player-facing string (P09 HUD, P10 menus), English first, plus the Urdu table:
+    /// same keys, placeholder text marked "TODO(ur)" until a translator fills it in. Urdu is
+    /// right-to-left; real translations are laid out right to left, placeholders are not.
+    /// Track, cup, pet and wardrobe names are generated from their assets so nothing is missed.
+    /// </summary>
+    public static class EdgePalsStrings
+    {
+        private const string Folder = "Assets/EdgePals/UI/Localization";
+        public const string EnglishPath = Folder + "/Strings_en.asset";
+        public const string UrduPath = Folder + "/Strings_ur.asset";
+        public const string SetPath = Folder + "/Localization.asset";
+
+        public static LocalizationSet BuildAll()
+        {
+            EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(Folder);
+            List<LocalizedEntry> english = English();
+
+            LocalizationTable en = GetOrCreate(EnglishPath);
+            en.EditorSet("en", "English", false, english);
+            EditorUtility.SetDirty(en);
+
+            var urdu = new List<LocalizedEntry>(english.Count);
+            foreach (LocalizedEntry entry in english)
+            {
+                urdu.Add(new LocalizedEntry { key = entry.key, text = LocalizationService.TodoPrefix + "(ur): " + entry.text });
+            }
+
+            LocalizationTable ur = GetOrCreate(UrduPath);
+            ur.EditorSet("ur", "Urdu", true, urdu);
+            EditorUtility.SetDirty(ur);
+
+            var set = AssetDatabase.LoadAssetAtPath<LocalizationSet>(SetPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<LocalizationSet>();
+                AssetDatabase.CreateAsset(set, SetPath);
+            }
+
+            set.EditorSet(new List<LocalizationTable> { en, ur });
+            EditorUtility.SetDirty(set);
+            return set;
+        }
+
+        private static LocalizationTable GetOrCreate(string path)
+        {
+            var table = AssetDatabase.LoadAssetAtPath<LocalizationTable>(path);
+            if (table == null)
+            {
+                table = ScriptableObject.CreateInstance<LocalizationTable>();
+                AssetDatabase.CreateAsset(table, path);
+            }
+
+            return table;
+        }
+
+        private static List<LocalizedEntry> English()
+        {
+            var e = new List<LocalizedEntry>(256);
+            void Add(string key, string text) => e.Add(new LocalizedEntry { key = key, text = text });
+
+            // ----- Race HUD (P09) -----
+            Add("hud.go", "GO!");
+            Add("hud.place.st", "st");
+            Add("hud.place.nd", "nd");
+            Add("hud.place.rd", "rd");
+            Add("hud.place.th", "th");
+            Add("hud.score", "Score");
+            Add("hud.coins", "Coins");
+            Add("hud.stars", "Stars");
+            Add("hud.combo", "x{0}");
+            Add("hud.kmh", "km/h");
+            Add("hud.zoomies", "Zoomies!");
+            Add("hud.ready", "Ready!");
+            Add("hud.round", "Round {0}/{1}");
+            Add("hud.metres", "{0} m");
+            Add("hud.popup.perfect", "+{0} Perfect!");
+            Add("hud.popup.nearmiss", "+{0} Close one!");
+            Add("hud.popup.star", "+{0} Star!");
+            Add("hud.popup.powerup", "+{0} Power-up!");
+            Add("hud.callout.passedyou", "{name} passed you!");
+            Add("hud.callout.youpassed", "You passed {name}!");
+            Add("hud.finish", "FINISH!");
+            Add("hud.finish.1", "1st place!");
+            Add("hud.finish.2", "2nd place!");
+            Add("hud.finish.3", "3rd place!");
+            Add("hud.finish.4", "4th place!");
+            Add("hud.greatrun", "Great run!");
+            Add("hud.paused", "Paused");
+            Add("hud.resume", "Play");
+            Add("hud.restart", "Restart");
+            Add("hud.settings", "Settings");
+            Add("hud.quit", "Home");
+            Add("hud.quit.ask", "Leave the race?");
+            Add("hud.back", "Back");
+            Add("hud.music.on", "Music: On");
+            Add("hud.music.off", "Music: Off");
+            Add("hud.sound.on", "Sounds: On");
+            Add("hud.sound.off", "Sounds: Off");
+            Add("hud.graphics.auto", "Graphics: Auto");
+            Add("hud.graphics.low", "Graphics: Low");
+            Add("hud.graphics.medium", "Graphics: Medium");
+            Add("hud.graphics.high", "Graphics: High");
+
+            // ----- Menus (P10) -----
+            Add("menu.title", "EdgePals");
+            Add("menu.loading", "Loading...");
+            Add("menu.play", "Grand Prix");
+            Add("menu.quickrace", "Quick Race");
+            Add("menu.endless", "Endless");
+            Add("menu.friends", "Friends");
+            Add("menu.wardrobe", "Wardrobe");
+            Add("menu.stickers", "Stickers");
+            Add("menu.trophies", "Trophies");
+            Add("menu.settings", "Settings");
+            Add("menu.back", "Back");
+            Add("menu.next", "Next");
+            Add("menu.go", "Go!");
+            Add("menu.ok", "OK");
+            Add("menu.yes", "Yes");
+            Add("menu.no", "No");
+            Add("menu.quit.ask", "Leave the game?");
+            Add("menu.choose.pet", "Choose your pet");
+            Add("menu.choose.cup", "Choose a cup");
+            Add("menu.choose.track", "Choose a track");
+            Add("menu.bots", "Bots");
+            Add("menu.easy", "Easy");
+            Add("menu.normal", "Normal");
+            Add("menu.hard", "Hard");
+            Add("menu.notyet", "Not yet");
+            Add("menu.cup.locked", "Finish {name} first");
+            Add("menu.stat.speed", "Speed");
+            Add("menu.stat.agility", "Agility");
+            Add("menu.stat.jump", "Jump");
+            Add("menu.locked", "Locked");
+            Add("menu.unlock.races", "Finish races: {0}/{1}");
+            Add("menu.unlock.stars", "Collect stars: {0}/{1}");
+            Add("menu.unlock.trophies", "Win a cup trophy: {0}/{1}");
+            Add("menu.unlocked", "New friend: {name}!");
+            Add("menu.soon.friends", "Racing with friends is coming soon!");
+            Add("menu.soon.stickers", "Stickers are coming soon!");
+            Add("menu.soon.trophies", "The trophy room is coming soon!");
+            Add("menu.wear", "Wear");
+            Add("menu.takeoff", "Take off");
+            Add("menu.buy", "{0}");
+            Add("menu.needstars", "Needs {0} stars");
+            Add("menu.needcoins", "{0} more coins");
+            Add("menu.tab.0", "Hats");
+            Add("menu.tab.1", "Glasses");
+            Add("menu.tab.2", "Scarves");
+            Add("menu.tab.3", "Fur");
+            Add("menu.tab.4", "Trails");
+            Add("menu.tab.5", "Dances");
+            Add("menu.new", "NEW");
+            Add("menu.vibration.on", "Buzz: On");
+            Add("menu.vibration.off", "Buzz: Off");
+            Add("menu.lefthanded.on", "Left hand: On");
+            Add("menu.lefthanded.off", "Left hand: Off");
+            Add("menu.howto", "How to play");
+            Add("menu.howto.0", "Swipe left or right to change lanes");
+            Add("menu.howto.1", "Swipe up to jump");
+            Add("menu.howto.2", "Swipe down to slide");
+            Add("menu.howto.3", "Tap twice for your pet's special move");
+            Add("menu.credits", "Credits");
+            Add("menu.credits.thanks", "EdgePals is made with free art. Thank you to:");
+            Add("menu.parents", "Parents");
+            Add("menu.parent.title", "For grown-ups");
+            Add("menu.parent.hold", "Grown-ups: press and hold");
+            Add("menu.parent.question", "Type the answer");
+            Add("menu.parent.online.on", "Online play: On");
+            Add("menu.parent.online.off", "Online play: Off");
+            Add("menu.parent.privacy",
+                "EdgePals has no chat, no ads and no purchases. It does not collect names or personal data. " +
+                "Online play (coming soon) uses made-up nicknames and friendly emotes only, and stays off until you switch it on here.");
+            Add("menu.parent.reset", "Reset progress");
+            Add("menu.parent.reset.ask", "Delete all coins, pets and items?");
+            Add("menu.results", "Results");
+            Add("menu.cupresults", "Cup results");
+            Add("menu.you", "You");
+            Add("menu.nextround", "Next round");
+            Add("menu.again", "Race again");
+            Add("menu.menu", "Menu");
+            Add("menu.distance", "Distance");
+            Add("menu.coins", "Coins");
+            Add("menu.stars", "Stars");
+            Add("menu.style", "Style");
+            Add("menu.combo", "Best combo");
+            Add("menu.score", "Score");
+            Add("trophy.Ribbon", "Ribbon");
+            Add("trophy.Bronze", "Bronze");
+            Add("trophy.Silver", "Silver");
+            Add("trophy.Gold", "Gold");
+
+            // ----- Signature moves -----
+            Add("sig.happy_bark.desc", "Happy Bark: a bubble shield and bonus coins");
+            Add("sig.cat_dash.desc", "Cat Dash: a super-quick lane hop");
+            Add("sig.super_hop.desc", "Super Hop: a giant jump over crates");
+            Add("sig.mini_zoomies.desc", "Mini Zoomies: a short burst of speed");
+
+            // ----- Names from the assets -----
+            PetCatalog pets = EdgePals.EditorTools.Pets.EdgePalsPetBuilder.LoadCatalog();
+            if (pets != null)
+            {
+                foreach (PetDefinition pet in pets.Pets)
+                {
+                    if (pet != null)
+                    {
+                        Add(pet.NameKey, pet.DisplayName);
+                    }
+                }
+            }
+
+            foreach (CosmeticSpec item in CosmeticSpecs.All)
+            {
+                Add("cosmetic." + item.Id, item.Name);
+            }
+
+            var sessions = AssetDatabase.LoadAssetAtPath<SessionCatalog>(EdgePalsSessionContent.CatalogPath);
+            if (sessions != null)
+            {
+                foreach (CupDefinition cup in sessions.Cups)
+                {
+                    if (cup != null && !string.IsNullOrEmpty(cup.NameKey))
+                    {
+                        Add(cup.NameKey, cup.DisplayName);
+                    }
+                }
+
+                if (sessions.Tracks != null)
+                {
+                    foreach (TrackDefinition track in sessions.Tracks.Tracks)
+                    {
+                        if (track != null)
+                        {
+                            Add("track." + track.TrackId, track.DisplayName);
+                        }
+                    }
+                }
+            }
+
+            return e;
+        }
+    }
+}

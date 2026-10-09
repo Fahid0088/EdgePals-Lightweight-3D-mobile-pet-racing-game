@@ -21,6 +21,9 @@ namespace EdgePals.Core
         /// <summary>Two-letter language code used by the future localisation system.</summary>
         string LanguageCode { get; set; }
 
+        /// <summary>Mirror the race HUD: signature button and power-ups on the left (P10).</summary>
+        bool LeftHanded { get; set; }
+
         /// <summary>Raised whenever any setting changes, so audio/UI can react.</summary>
         event Action SettingsChanged;
 

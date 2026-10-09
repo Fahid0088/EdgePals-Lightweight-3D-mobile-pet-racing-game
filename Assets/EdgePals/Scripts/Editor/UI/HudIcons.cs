@@ -95,7 +95,7 @@ namespace EdgePals.EditorTools.UI
         // Collectibles and status
         // -----------------------------------------------------------------
 
-        private static Sdf Paw(Vector2 centre, float scale)
+        internal static Sdf Paw(Vector2 centre, float scale)
         {
             return Shape.Union(
                 Shape.Ellipse(centre + V(0f, -0.06f) * scale, V(0.13f, 0.10f) * scale),
@@ -415,7 +415,7 @@ namespace EdgePals.EditorTools.UI
         // Power-ups and signature moves
         // -----------------------------------------------------------------
 
-        private static Sdf Bolt(Vector2 centre, float scale) =>
+        internal static Sdf Bolt(Vector2 centre, float scale) =>
             Shape.Round(Shape.Polygon(
                 centre + V(0.04f, 0.36f) * scale, centre + V(-0.20f, -0.02f) * scale, centre + V(-0.02f, -0.02f) * scale,
                 centre + V(-0.08f, -0.36f) * scale, centre + V(0.20f, 0.06f) * scale, centre + V(0.02f, 0.06f) * scale), 0.02f);

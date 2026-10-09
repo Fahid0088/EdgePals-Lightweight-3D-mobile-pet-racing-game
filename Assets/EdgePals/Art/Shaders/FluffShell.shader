@@ -25,6 +25,7 @@ Shader "EdgePals/FluffShell"
         _LitBoost ("Lit Side Strength", Range(0.5, 2)) = 1.0
         _RimStrength ("Rim Strength", Range(0, 1)) = 0.45
         _RimPower ("Rim Power", Range(0.5, 8)) = 2.2
+        _FurTint ("Fur Colour (wardrobe tint)", Color) = (1, 1, 1, 1)
         [HideInInspector] _FurMotion ("Fur Motion (set by PetFur)", Vector) = (0, 0, 0, 0)
     }
 
@@ -53,6 +54,7 @@ Shader "EdgePals/FluffShell"
             half _RimStrength;
             half _RimPower;
             float4 _FurMotion;
+            half4 _FurTint;
         CBUFFER_END
 
         TEXTURE2D(_FaceAtlas);
@@ -139,7 +141,8 @@ Shader "EdgePals/FluffShell"
             {
                 float shell = input.shellKind.x;
                 float kind = input.shellKind.y;
-                half3 albedo = input.color.rgb;
+                // Wardrobe fur colour (P10): multiplies the fur and tufts; the face decal below ignores it.
+                half3 albedo = input.color.rgb * _FurTint.rgb;
                 half rim = _RimStrength;
 
                 if (kind > 1.5)

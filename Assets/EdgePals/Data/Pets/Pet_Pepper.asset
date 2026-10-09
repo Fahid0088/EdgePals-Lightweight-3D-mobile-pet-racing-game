@@ -18,6 +18,7 @@ MonoBehaviour:
   species: 0
   playerPrefab: {fileID: 4771044413722111587, guid: 18366065093b6374d807bde9850e8c30, type: 3}
   rivalPrefab: {fileID: 6281556173675649878, guid: 45cddce77a99aea48ad99f60587cade3, type: 3}
+  displayPrefab: {fileID: 6139778877202095019, guid: 251bc4508fde01145af2a1f27ff4d854, type: 3}
   icon: {fileID: -8190880372061240236, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   primaryColor: {r: 1, g: 0.98, b: 0.95, a: 1}
   secondaryColor: {r: 1, g: 0.98, b: 0.95, a: 1}
@@ -32,6 +33,9 @@ MonoBehaviour:
     inputBuffer: 1
     coinMagnetRadius: 0
   signatureMoveId: mini_zoomies
+  unlockRule: 3
+  unlockAmount: 1
+  signatureDescriptionKey: sig.mini_zoomies.desc
   dance: 3
   idleSetId: default
   voiceSetId: puppy

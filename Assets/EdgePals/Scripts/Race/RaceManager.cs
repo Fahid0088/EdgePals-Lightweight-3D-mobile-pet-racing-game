@@ -555,7 +555,8 @@ namespace EdgePals.Race
                     participant.ObstacleHits,
                     participant.RacerId,
                     racerStats,
-                    0));
+                    0,
+                    participant.PetId));
             }
 
             TrackDefinition track = director.TrackDefinition;

@@ -76,9 +76,11 @@ namespace EdgePals.EditorTools.Pets
                 Material material = GetOrCreateMaterial(recipe, face, noise);
                 Mesh[] meshes = BuildMeshes(recipe, out int baseTriangles);
 
-                GameObject player = BuildPrefab(recipe, definition, material, meshes, runnerConfig, trackConfig, true);
-                GameObject rival = BuildPrefab(recipe, definition, material, meshes, runnerConfig, trackConfig, false);
-                definition.EditorSetPrefabs(player, rival);
+                GameObject player = BuildPrefab(recipe, definition, material, meshes, runnerConfig, trackConfig, PrefabKind.Player);
+                GameObject rival = BuildPrefab(recipe, definition, material, meshes, runnerConfig, trackConfig, PrefabKind.Rival);
+                GameObject display = BuildPrefab(recipe, definition, material, meshes, runnerConfig, trackConfig, PrefabKind.Display);
+                definition.EditorSetPrefabs(player, rival, display);
+                definition.EditorSetUnlock(recipe.UnlockRule, recipe.UnlockAmount, "sig." + recipe.Signature + ".desc");
                 EditorUtility.SetDirty(definition);
                 definitions.Add(definition);
 
@@ -231,10 +233,20 @@ namespace EdgePals.EditorTools.Pets
         // Prefabs
         // -----------------------------------------------------------------
 
-        private static GameObject BuildPrefab(PetRecipe recipe, PetDefinition definition, Material material, Mesh[] meshes,
-            RunnerConfig runnerConfig, TrackConfig trackConfig, bool isPlayer)
+        private enum PrefabKind
         {
-            string prefabName = "Pet_" + recipe.Name + (isPlayer ? string.Empty : "_Rival");
+            Player = 0,
+            Rival = 1,
+
+            /// <summary>P10: menus and podium - the look, rig and face, no racing parts.</summary>
+            Display = 2
+        }
+
+        private static GameObject BuildPrefab(PetRecipe recipe, PetDefinition definition, Material material, Mesh[] meshes,
+            RunnerConfig runnerConfig, TrackConfig trackConfig, PrefabKind kind)
+        {
+            bool isPlayer = kind == PrefabKind.Player;
+            string prefabName = "Pet_" + recipe.Name + (kind == PrefabKind.Rival ? "_Rival" : kind == PrefabKind.Display ? "_Display" : string.Empty);
             var root = new GameObject(prefabName);
             try
             {
@@ -253,8 +265,14 @@ namespace EdgePals.EditorTools.Pets
                 skinned.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 skinned.quality = SkinQuality.Bone1;
 
-                AddGameplay(root, definition, runnerConfig, trackConfig, isPlayer, recipe.Name);
-                EdgePalsPowerUpContent.AddToPet(root);
+                if (kind != PrefabKind.Display)
+                {
+                    AddGameplay(root, definition, runnerConfig, trackConfig, isPlayer, recipe.Name);
+                    EdgePalsPowerUpContent.AddToPet(root);
+                }
+
+                // P10: where wardrobe items go.
+                EdgePalsPetRecipes.AddAttachPoints(recipe, bones);
 
                 // Ears and tail bounce. The tail follows RunnerAnimationController's wag.
                 bool floppy = recipe.FloppyEars;
@@ -266,9 +284,12 @@ namespace EdgePals.EditorTools.Pets
                 AddSpring(bones[EdgePalsPetRecipes.Tail], EdgePalsPetRecipes.TailTip(recipe), 90f, 6f, 1.5f, 40f, true);
 
                 var animation = root.GetComponent<RunnerAnimationController>();
-                EdgePalsRaceField.ApplyProperties(animation,
-                    ("body", (object)bones[EdgePalsPetRecipes.Body]),
-                    ("tail", bones[EdgePalsPetRecipes.Tail]));
+                if (animation != null)
+                {
+                    EdgePalsRaceField.ApplyProperties(animation,
+                        ("body", (object)bones[EdgePalsPetRecipes.Body]),
+                        ("tail", bones[EdgePalsPetRecipes.Tail]));
+                }
 
                 root.AddComponent<PetFur>().Configure(skinned, meshes, ShellCounts);
                 root.AddComponent<PetFace>();
@@ -276,6 +297,8 @@ namespace EdgePals.EditorTools.Pets
                     bones[EdgePalsPetRecipes.Body], bones[EdgePalsPetRecipes.Head],
                     bones[EdgePalsPetRecipes.LegFL], bones[EdgePalsPetRecipes.LegFR],
                     bones[EdgePalsPetRecipes.LegBL], bones[EdgePalsPetRecipes.LegBR], recipe.Dance);
+                root.AddComponent<EdgePals.Cosmetics.PetCosmetics>().EditorSetup(
+                    AssetDatabase.LoadAssetAtPath<EdgePals.Cosmetics.CosmeticCatalog>(EdgePals.EditorTools.UI.EdgePalsCosmeticsContent.CatalogPath));
 
                 return PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "/" + prefabName + ".prefab");
             }

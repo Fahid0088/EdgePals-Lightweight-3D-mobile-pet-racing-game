@@ -1,46 +1,155 @@
+using System;
 using System.Collections.Generic;
 using EdgePals.Core;
+using EdgePals.Utilities;
 
 namespace EdgePals.UI
 {
     /// <summary>
-    /// Minimal localization (P09): key -> string from a <see cref="LocalizationTable"/>, built into
-    /// a dictionary once. Missing keys return the key itself, so a gap is visible rather than
-    /// blank. Strings are fetched once by each widget and cached, never per frame.
+    /// Localization (P09 minimal, P10 full): key -> string for the current language, with the
+    /// fallback language (English) behind it, so a key missing from a translation shows in
+    /// English and a key missing everywhere shows as the key (visible, never blank).
+    ///
+    /// The language can change at runtime (<see cref="SetLanguage"/>); every
+    /// <see cref="LocalizedText"/> on screen updates through <see cref="LanguageChanged"/>.
+    /// Strings are looked up when a text is shown or the language changes, never per frame.
     /// </summary>
     public sealed class LocalizationService
     {
-        private readonly Dictionary<string, string> _strings = new Dictionary<string, string>(128);
+        /// <summary>Prefix of untranslated placeholder strings (e.g. the Urdu table until translated).</summary>
+        public const string TodoPrefix = "TODO";
+
+        private readonly Dictionary<string, string> _strings = new Dictionary<string, string>(256);
+        private readonly Dictionary<string, string> _fallback = new Dictionary<string, string>(256);
+        private LocalizationSet _set;
 
         public string LanguageCode { get; private set; } = "en";
 
+        public bool RightToLeft { get; private set; }
+
+        public LocalizationSet Set => _set;
+
+        /// <summary>Raised after the language changed. Listeners re-read their strings.</summary>
+        public event Action LanguageChanged;
+
+        /// <summary>Single-table service (P09 HUD on its own).</summary>
         public LocalizationService(LocalizationTable table)
         {
             Load(table);
         }
 
+        public LocalizationService(LocalizationSet set, string languageCode)
+        {
+            _set = set;
+            Fill(_fallback, set != null ? set.Fallback : null);
+            SetLanguage(languageCode);
+        }
+
+        /// <summary>Replaces everything with one table (it is also the fallback).</summary>
         public void Load(LocalizationTable table)
         {
-            _strings.Clear();
+            Fill(_fallback, table);
+            Fill(_strings, table);
+            if (table != null)
+            {
+                LanguageCode = table.LanguageCode;
+                RightToLeft = table.RightToLeft;
+            }
+        }
+
+        /// <summary>Switches language at runtime. Unknown codes fall back to the first (English) table.</summary>
+        public bool SetLanguage(string languageCode)
+        {
+            if (_set == null)
+            {
+                return false;
+            }
+
+            LocalizationTable table = _set.Find(languageCode) ?? _set.Fallback;
+            if (table == null)
+            {
+                return false;
+            }
+
+            Fill(_strings, table);
+            LanguageCode = table.LanguageCode;
+            RightToLeft = table.RightToLeft;
+            GameLog.Info("Language: " + table.LanguageName + " (" + table.LanguageCode + ").");
+            LanguageChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>The next language in the set (for a one-button language switch).</summary>
+        public string NextLanguage()
+        {
+            if (_set == null || _set.Tables.Count == 0)
+            {
+                return LanguageCode;
+            }
+
+            for (int i = 0; i < _set.Tables.Count; i++)
+            {
+                if (_set.Tables[i] != null && _set.Tables[i].LanguageCode == LanguageCode)
+                {
+                    LocalizationTable next = _set.Tables[(i + 1) % _set.Tables.Count];
+                    return next != null ? next.LanguageCode : LanguageCode;
+                }
+            }
+
+            return _set.Tables[0].LanguageCode;
+        }
+
+        public string LanguageName(string languageCode)
+        {
+            LocalizationTable table = _set != null ? _set.Find(languageCode) : null;
+            return table != null ? table.LanguageName : languageCode;
+        }
+
+        public string Get(string key)
+        {
+            if (key == null)
+            {
+                return string.Empty;
+            }
+
+            if (_strings.TryGetValue(key, out string text))
+            {
+                return text;
+            }
+
+            return _fallback.TryGetValue(key, out text) ? text : key;
+        }
+
+        public bool Has(string key)
+        {
+            return key != null && (_strings.ContainsKey(key) || _fallback.ContainsKey(key));
+        }
+
+        /// <summary>
+        /// Right-to-left layout for this text: only for an RTL language and only for real
+        /// translations (an untranslated "TODO" placeholder is Latin script and reads left to right).
+        /// </summary>
+        public bool IsRightToLeft(string text)
+        {
+            return RightToLeft && text != null && !text.StartsWith(TodoPrefix, StringComparison.Ordinal);
+        }
+
+        private static void Fill(Dictionary<string, string> target, LocalizationTable table)
+        {
+            target.Clear();
             if (table == null)
             {
                 return;
             }
 
-            LanguageCode = table.LanguageCode;
             IReadOnlyList<LocalizedEntry> entries = table.Entries;
             for (int i = 0; i < entries.Count; i++)
             {
                 if (!string.IsNullOrEmpty(entries[i].key))
                 {
-                    _strings[entries[i].key] = entries[i].text ?? string.Empty;
+                    target[entries[i].key] = entries[i].text ?? string.Empty;
                 }
             }
-        }
-
-        public string Get(string key)
-        {
-            return key != null && _strings.TryGetValue(key, out string text) ? text : key;
         }
 
         /// <summary>The registered service, or one made from <paramref name="fallback"/> (a race scene played on its own).</summary>
@@ -54,6 +163,34 @@ namespace EdgePals.UI
             service = new LocalizationService(fallback);
             ServiceLocator.Register(service);
             return service;
+        }
+
+        /// <summary>
+        /// The registered service, or one made from <paramref name="set"/> in the saved language.
+        /// A single-table service registered earlier (a race played on its own) is upgraded.
+        /// </summary>
+        public static LocalizationService Ensure(LocalizationSet set)
+        {
+            if (ServiceLocator.TryGet(out LocalizationService service))
+            {
+                if (service._set == null && set != null)
+                {
+                    service._set = set;
+                    Fill(service._fallback, set.Fallback);
+                    service.SetLanguage(SavedLanguage());
+                }
+
+                return service;
+            }
+
+            service = new LocalizationService(set, SavedLanguage());
+            ServiceLocator.Register(service);
+            return service;
+        }
+
+        private static string SavedLanguage()
+        {
+            return ServiceLocator.TryGet(out ISettingsService settings) ? settings.LanguageCode : "en";
         }
     }
 }

@@ -1,0 +1,164 @@
+using EdgePals.Core;
+
+namespace EdgePals.UI
+{
+    /// <summary>
+    /// Settings (P10): big icon buttons that show their state in words - Music, Sounds,
+    /// Vibration, Language, Graphics (Auto/Low/Medium/High), Left-handed (signature button
+    /// on the left), How to play, Credits, and the Parents area (behind the adult gate).
+    /// Simple settings live in PlayerPrefs through the SettingsService; nothing here touches
+    /// progression.
+    /// </summary>
+    public sealed class SettingsScreen : MenuScreen
+    {
+        private const float MusicOnVolume = 0.7f;
+
+        private HudButton _music;
+        private HudButton _sounds;
+        private HudButton _vibration;
+        private HudButton _language;
+        private HudButton _graphics;
+        private HudButton _leftHanded;
+
+        protected override void OnAttach()
+        {
+            _music = Button("Grid/Music", ToggleMusic);
+            _sounds = Button("Grid/Sounds", ToggleSounds);
+            _vibration = Button("Grid/Vibration", ToggleVibration);
+            _language = Button("Grid/Language", NextLanguage);
+            _graphics = Button("Grid/Graphics", CycleGraphics);
+            _leftHanded = Button("Grid/LeftHanded", ToggleLeftHanded);
+            Button("Grid/HowTo", () => Router.Push("howto"));
+            Button("Grid/Credits", () => Router.Push("credits"));
+            Button("Grid/Parents", () => Router.Push("parentgate"));
+            Button("Back", () => Router.Back());
+            Ctx.Strings.LanguageChanged += Refresh;
+        }
+
+        private void OnDestroy()
+        {
+            if (Ctx != null && Ctx.Strings != null)
+            {
+                Ctx.Strings.LanguageChanged -= Refresh;
+            }
+        }
+
+        protected override void OnShow(object argument)
+        {
+            Refresh();
+        }
+
+        protected override void OnResume()
+        {
+            Refresh();
+        }
+
+        private ISettingsService Settings => Ctx.Settings;
+
+        public void ToggleMusic()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.MusicVolume = Settings.MusicVolume > 0f ? 0f : MusicOnVolume;
+            Settings.Save();
+            Refresh();
+        }
+
+        public void ToggleSounds()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.SfxVolume = Settings.SfxVolume > 0f ? 0f : 1f;
+            Settings.Save();
+            Refresh();
+        }
+
+        public void ToggleVibration()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.VibrationEnabled = !Settings.VibrationEnabled;
+            Settings.Save();
+            Refresh();
+        }
+
+        public void ToggleLeftHanded()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.LeftHanded = !Settings.LeftHanded;
+            Settings.Save();
+            Refresh();
+        }
+
+        /// <summary>Switches to the next language right away; every text on screen follows.</summary>
+        public void NextLanguage()
+        {
+            string next = Ctx.Strings.NextLanguage();
+            if (Settings != null)
+            {
+                Settings.LanguageCode = next;
+                Settings.Save();
+            }
+
+            Ctx.Strings.SetLanguage(next);
+        }
+
+        /// <summary>Auto, then Low, Medium, High, and back to Auto.</summary>
+        public void CycleGraphics()
+        {
+            IDeviceTierService tiers = Ctx.Tiers;
+            if (tiers == null)
+            {
+                return;
+            }
+
+            if (tiers.IsAutomatic)
+            {
+                tiers.SetOverride(DeviceTier.Low);
+            }
+            else if (tiers.CurrentTier == DeviceTier.High)
+            {
+                tiers.ClearOverride();
+            }
+            else
+            {
+                tiers.SetOverride(tiers.CurrentTier + 1);
+            }
+
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            bool has = Settings != null;
+            _music.Interactable = has;
+            _sounds.Interactable = has;
+            _vibration.Interactable = has;
+            _leftHanded.Interactable = has;
+            _graphics.Interactable = Ctx.Tiers != null;
+            SetLabel(_music, T(has && Settings.MusicVolume > 0f ? "hud.music.on" : "hud.music.off"));
+            SetLabel(_sounds, T(has && Settings.SfxVolume > 0f ? "hud.sound.on" : "hud.sound.off"));
+            SetLabel(_vibration, T(has && Settings.VibrationEnabled ? "menu.vibration.on" : "menu.vibration.off"));
+            SetLabel(_leftHanded, T(has && Settings.LeftHanded ? "menu.lefthanded.on" : "menu.lefthanded.off"));
+            SetLabel(_language, Ctx.Strings.LanguageName(Ctx.Strings.LanguageCode));
+            IDeviceTierService tiers = Ctx.Tiers;
+            SetLabel(_graphics, T(tiers == null || tiers.IsAutomatic ? "hud.graphics.auto"
+                : tiers.CurrentTier == DeviceTier.Low ? "hud.graphics.low"
+                : tiers.CurrentTier == DeviceTier.Medium ? "hud.graphics.medium"
+                : "hud.graphics.high"));
+        }
+    }
+}

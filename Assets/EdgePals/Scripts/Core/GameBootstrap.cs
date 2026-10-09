@@ -39,6 +39,8 @@ namespace EdgePals.Core
         private GameStateService _gameStateService;
         private SceneLoadService _sceneLoadService;
         private EdgePals.Session.SessionService _sessionService;
+        private EdgePals.Progression.ProfileService _profileService;
+        private EdgePals.Cosmetics.CosmeticsService _cosmeticsService;
         private SettingsService _settingsService;
         private SaveService _saveService;
         private DeviceTierService _deviceTierService;
@@ -203,6 +205,23 @@ namespace EdgePals.Core
                 ServiceLocator.Register(config.SessionCatalog);
             }
 
+            // P10: progression, wardrobe and languages, used by every menu and race.
+            _profileService = new EdgePals.Progression.ProfileService(_saveService, config.PetCatalog);
+            _profileService.Initialize();
+            ServiceLocator.Register(_profileService);
+            _cosmeticsService = new EdgePals.Cosmetics.CosmeticsService(config.CosmeticCatalog, _profileService);
+            _cosmeticsService.Initialize();
+            ServiceLocator.Register(_cosmeticsService);
+            if (config.Localization != null)
+            {
+                ServiceLocator.Register(new EdgePals.UI.LocalizationService(config.Localization, _settingsService.LanguageCode));
+            }
+
+            if (config.LoadingOverlay != null)
+            {
+                Instantiate(config.LoadingOverlay, transform);
+            }
+
             _sceneLoadService.SceneLoadCompleted += OnSceneLoadCompleted;
         }
 
@@ -215,6 +234,8 @@ namespace EdgePals.Core
 
             // Reverse of the initialisation order: save data is flushed before the
             // systems that might still be writing to it are torn down.
+            _cosmeticsService?.Shutdown();
+            _profileService?.Shutdown();
             _sessionService?.Shutdown();
             _sceneLoadService?.Shutdown();
             _saveService?.Shutdown();

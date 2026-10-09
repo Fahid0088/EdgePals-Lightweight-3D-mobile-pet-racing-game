@@ -22,6 +22,22 @@ namespace EdgePals.Data
         [SerializeField]
         private EdgePals.Session.SessionCatalog sessionCatalog;
 
+        [Tooltip("Every pet (P04); the profile uses it for unlocks and the menus for pet select (P10).")]
+        [SerializeField]
+        private PetCatalog petCatalog;
+
+        [Tooltip("Every wardrobe item (P10).")]
+        [SerializeField]
+        private EdgePals.Cosmetics.CosmeticCatalog cosmeticCatalog;
+
+        [Tooltip("String tables for every language (P10). English is the fallback.")]
+        [SerializeField]
+        private EdgePals.UI.LocalizationSet localization;
+
+        [Tooltip("Loading screen shown during every scene change: logo and a pet running across the bar (P10).")]
+        [SerializeField]
+        private GameObject loadingOverlay;
+
         [Header("Performance")]
         [Tooltip("Frame rate the game asks the device for. Low-end phones such as the Vivo Y20 " +
                  "will settle lower on their own; the project target is a stable 30 FPS minimum.")]
@@ -54,10 +70,27 @@ namespace EdgePals.Data
     
         public EdgePals.Session.SessionCatalog SessionCatalog => sessionCatalog;
 
+        public PetCatalog PetCatalog => petCatalog;
+
+        public EdgePals.Cosmetics.CosmeticCatalog CosmeticCatalog => cosmeticCatalog;
+
+        public EdgePals.UI.LocalizationSet Localization => localization;
+
+        public GameObject LoadingOverlay => loadingOverlay;
+
 #if UNITY_EDITOR
         public void EditorSetSessionCatalog(EdgePals.Session.SessionCatalog catalog)
         {
             sessionCatalog = catalog;
+        }
+
+        public void EditorSetMenuData(PetCatalog pets, EdgePals.Cosmetics.CosmeticCatalog cosmetics, EdgePals.UI.LocalizationSet strings,
+            GameObject loading)
+        {
+            loadingOverlay = loading;
+            petCatalog = pets;
+            cosmeticCatalog = cosmetics;
+            localization = strings;
         }
 #endif
     }

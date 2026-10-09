@@ -22,7 +22,7 @@ namespace EdgePals.EditorTools.UI
         private const int CellSize = 256;
         private const int Inset = 2;
 
-        private sealed class Entry
+        internal sealed class Entry
         {
             public string Name;
             public Action<HudCell> Draw;
@@ -34,10 +34,18 @@ namespace EdgePals.EditorTools.UI
         public static Dictionary<string, Sprite> Build(PetCatalog pets, WorldCatalog worlds, PowerUpCatalog powers)
         {
             List<Entry> entries = Describe(pets, worlds, powers);
+            Dictionary<string, Sprite> sprites = BakeSheet(AtlasPath, entries);
+            AssignIcons(sprites, pets, worlds, powers);
+            return sprites;
+        }
+
+        /// <summary>Paints the entries into one 2048 sheet at <paramref name="path"/> and imports it as sprites.</summary>
+        internal static Dictionary<string, Sprite> BakeSheet(string path, List<Entry> entries)
+        {
             int perRow = SheetSize / CellSize;
             if (entries.Count > perRow * perRow)
             {
-                throw new InvalidOperationException("HUD atlas has more sprites than cells.");
+                throw new InvalidOperationException("Sprite sheet has more sprites than cells: " + path);
             }
 
             var texture = new Texture2D(SheetSize, SheetSize, TextureFormat.RGBA32, false);
@@ -62,12 +70,12 @@ namespace EdgePals.EditorTools.UI
             }
 
             texture.Apply();
-            EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(Path.GetDirectoryName(AtlasPath).Replace('\\', '/'));
-            File.WriteAllBytes(AtlasPath, texture.EncodeToPNG());
+            EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(AtlasPath, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
 
-            var importer = (TextureImporter)AssetImporter.GetAtPath(AtlasPath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.mipmapEnabled = false;
@@ -89,7 +97,7 @@ namespace EdgePals.EditorTools.UI
             importer.SaveAndReimport();
 
             var sprites = new Dictionary<string, Sprite>();
-            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(AtlasPath))
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (asset is Sprite sprite)
                 {
@@ -97,7 +105,6 @@ namespace EdgePals.EditorTools.UI
                 }
             }
 
-            AssignIcons(sprites, pets, worlds, powers);
             return sprites;
         }
 

@@ -304,6 +304,14 @@ namespace EdgePals.Gameplay
         }
 
         /// <summary>
+        /// Chooses which racer is the player's (P10 pet bench). Must be called before Start.
+        /// </summary>
+        public void SetPlayerRacer(MonoBehaviour racer)
+        {
+            racerBehaviour = racer;
+        }
+
+        /// <summary>
         /// Chooses the track to race (P07; menus in P08). Must be called before the track is
         /// prepared, e.g. from a sceneLoaded callback - after that it is ignored.
         /// </summary>

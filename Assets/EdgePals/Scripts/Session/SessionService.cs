@@ -140,32 +140,60 @@ namespace EdgePals.Session
             EndSession();
         }
 
-        /// <summary>Banks the rewards, clears the session and returns to the menu.</summary>
+        /// <summary>
+        /// Clears the session and returns to the menu. Rewards are already banked race by race
+        /// (and the trophy at the end of a cup) by SessionRaceFlow through the ProfileService.
+        /// </summary>
         public void EndSession()
         {
             RaceSession ended = Current;
             Current = null;
             if (ended != null)
             {
-                BankRewards(ended);
+                Last = ended;
+                GameLog.Info("Session ended: " + Describe(ended) + ", " + ended.RewardCoins + " Paw Coins earned.");
                 SessionEnded?.Invoke(ended);
             }
 
             LoadMenu();
         }
 
-        /// <summary>Coins earned go into the save file (P12 adds missions, stickers and unlocks).</summary>
-        private static void BankRewards(RaceSession session)
+        /// <summary>The session that ended most recently (for "Race Again").</summary>
+        public RaceSession Last { get; private set; }
+
+        /// <summary>After a race: open the Results scene (P10).</summary>
+        public void ShowResults()
         {
-            int coins = session.RewardCoins;
-            if (coins <= 0 || !ServiceLocator.TryGet(out ISaveService save) || save.Data == null)
+            if (ServiceLocator.TryGet(out ISceneLoadService loader) && !loader.IsLoading && loader.LoadScene(SceneId.Results))
             {
                 return;
             }
 
-            save.Data.pawCoins += coins;
-            save.Save();
-            GameLog.Info("Rewards banked: +" + coins + " Paw Coins (total " + save.Data.pawCoins + ").");
+            SceneManager.LoadScene(SceneCatalog.Results);
+        }
+
+        /// <summary>
+        /// "Race Again": the same mode, pet and difficulty again - the same track for a single
+        /// race, a fresh Endless run, the whole cup again from round 1.
+        /// </summary>
+        public bool StartAgain()
+        {
+            RaceSession previous = Current ?? Last;
+            if (previous == null)
+            {
+                return false;
+            }
+
+            Current = null;
+            switch (previous.Mode)
+            {
+                case GameModeType.Cup:
+                    return StartCup(previous.Cup, previous.PlayerPetId, previous.Difficulty);
+                case GameModeType.Endless:
+                    return StartEndless(previous.EndlessTrack, previous.PlayerPetId);
+                default:
+                    return StartSingleRace(previous.SingleTrack, previous.PlayerPetId, previous.Difficulty);
+            }
         }
 
         private static void LoadRaceScene()
@@ -185,8 +213,9 @@ namespace EdgePals.Session
                 return;
             }
 
-            // No bootstrap (a race scene played on its own in the editor): back to a free race.
-            SceneManager.LoadScene(SceneCatalog.Race01);
+            // No bootstrap (a scene played on its own in the editor): the menu still works on its
+            // own (P10), creating the services it needs.
+            SceneManager.LoadScene(SceneCatalog.MainMenu);
         }
 
         public static string Describe(RaceSession session)

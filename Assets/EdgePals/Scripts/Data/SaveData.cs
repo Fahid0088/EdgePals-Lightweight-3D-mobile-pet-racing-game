@@ -19,6 +19,39 @@ namespace EdgePals.Data
         public int bestStars;
     }
 
+    /// <summary>What one pet is wearing (P10). Empty strings mean "nothing in that slot".</summary>
+    [Serializable]
+    public class PetLoadout
+    {
+        public string petId = string.Empty;
+
+        /// <summary>Equipped cosmetic id per slot, indexed by (int)CosmeticSlot.</summary>
+        public List<string> equipped = new List<string>();
+
+        public string Get(int slot)
+        {
+            return slot >= 0 && slot < equipped.Count && equipped[slot] != null ? equipped[slot] : string.Empty;
+        }
+
+        public void Set(int slot, string itemId)
+        {
+            while (equipped.Count <= slot)
+            {
+                equipped.Add(string.Empty);
+            }
+
+            equipped[slot] = itemId ?? string.Empty;
+        }
+    }
+
+    /// <summary>Best trophy earned in one Grand Prix cup (P10). -1 = none yet.</summary>
+    [Serializable]
+    public class CupRecord
+    {
+        public string cupId = string.Empty;
+        public int bestTrophy = -1;
+    }
+
     /// <summary>
     /// The complete persistent player profile, serialised to JSON on disk by SaveService.
     ///
@@ -30,7 +63,8 @@ namespace EdgePals.Data
     public class SaveData
     {
         /// <summary>Increment whenever the shape of this class changes.</summary>
-        public const int CurrentSaveVersion = 1;
+        /// <remarks>2 (P10): cosmetics, loadouts, difficulty, parent settings, cup trophies, races finished.</remarks>
+        public const int CurrentSaveVersion = 2;
 
         /// <summary>Version this file was written with, used for migration.</summary>
         public int saveVersion = CurrentSaveVersion;
@@ -52,6 +86,97 @@ namespace EdgePals.Data
 
         /// <summary>Unix time (UTC seconds) of the last successful write.</summary>
         public long lastSavedUnixTime;
+
+        // ----- Version 2 (P10) -----
+
+        /// <summary>Cosmetic items bought with Paw Coins.</summary>
+        public List<string> ownedCosmeticIds = new List<string>();
+
+        /// <summary>Cosmetic items the player has already looked at (no "new" badge).</summary>
+        public List<string> seenCosmeticIds = new List<string>();
+
+        /// <summary>What each pet is wearing.</summary>
+        public List<PetLoadout> petLoadouts = new List<PetLoadout>();
+
+        /// <summary>Rival difficulty last chosen: 0 Easy, 1 Normal, 2 Hard (AiSkillTier).</summary>
+        public int selectedDifficulty = 1;
+
+        /// <summary>Online play, switched on only by a parent in the parent area. Off by default.</summary>
+        public bool onlinePlayAllowed;
+
+        /// <summary>Races finished, any mode (pet unlock milestone).</summary>
+        public int racesFinished;
+
+        /// <summary>Best trophy per Grand Prix cup.</summary>
+        public List<CupRecord> cupRecords = new List<CupRecord>();
+
+        public PetLoadout GetOrCreateLoadout(string petId)
+        {
+            for (int i = 0; i < petLoadouts.Count; i++)
+            {
+                if (string.Equals(petLoadouts[i].petId, petId, StringComparison.Ordinal))
+                {
+                    return petLoadouts[i];
+                }
+            }
+
+            var loadout = new PetLoadout { petId = petId ?? string.Empty };
+            petLoadouts.Add(loadout);
+            return loadout;
+        }
+
+        public CupRecord GetOrCreateCupRecord(string cupId)
+        {
+            for (int i = 0; i < cupRecords.Count; i++)
+            {
+                if (string.Equals(cupRecords[i].cupId, cupId, StringComparison.Ordinal))
+                {
+                    return cupRecords[i];
+                }
+            }
+
+            var record = new CupRecord { cupId = cupId ?? string.Empty };
+            cupRecords.Add(record);
+            return record;
+        }
+
+        /// <summary>
+        /// Upgrades a file written by an older build to the current layout. Returns true if
+        /// anything changed. Called by SaveService right after loading.
+        /// </summary>
+        public bool MigrateToCurrent()
+        {
+            if (saveVersion >= CurrentSaveVersion)
+            {
+                return false;
+            }
+
+            if (saveVersion < 2)
+            {
+                // v1 files have no P10 fields: JsonUtility leaves them at their initial values,
+                // which are the right defaults (nothing owned, Normal bots, online off). Races
+                // finished before v2 are inferred from the track records so early unlocks are kept.
+                int finished = 0;
+                if (trackRecords != null)
+                {
+                    for (int i = 0; i < trackRecords.Count; i++)
+                    {
+                        if (trackRecords[i] != null && trackRecords[i].bestTimeSeconds > 0f)
+                        {
+                            finished++;
+                        }
+                    }
+                }
+
+                racesFinished = Math.Max(racesFinished, finished);
+                selectedDifficulty = 1;
+                onlinePlayAllowed = false;
+            }
+
+            saveVersion = CurrentSaveVersion;
+            SanitiseAfterLoad();
+            return true;
+        }
 
         /// <summary>
         /// Returns the record for <paramref name="trackId"/>, creating it if needed.
@@ -124,6 +249,32 @@ namespace EdgePals.Data
             if (totalStars < 0)
             {
                 totalStars = 0;
+            }
+
+            ownedCosmeticIds = ownedCosmeticIds ?? new List<string>();
+            seenCosmeticIds = seenCosmeticIds ?? new List<string>();
+            petLoadouts = petLoadouts ?? new List<PetLoadout>();
+            cupRecords = cupRecords ?? new List<CupRecord>();
+            for (int i = petLoadouts.Count - 1; i >= 0; i--)
+            {
+                if (petLoadouts[i] == null)
+                {
+                    petLoadouts.RemoveAt(i);
+                }
+                else if (petLoadouts[i].equipped == null)
+                {
+                    petLoadouts[i].equipped = new List<string>();
+                }
+            }
+
+            if (selectedDifficulty < 0 || selectedDifficulty > 2)
+            {
+                selectedDifficulty = 1;
+            }
+
+            if (racesFinished < 0)
+            {
+                racesFinished = 0;
             }
         }
     }

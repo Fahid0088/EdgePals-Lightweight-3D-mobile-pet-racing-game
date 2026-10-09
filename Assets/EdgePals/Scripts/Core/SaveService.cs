@@ -169,18 +169,9 @@ namespace EdgePals.Core
             }
         }
 
-        /// <summary>
-        /// Upgrades older files to the current layout.
-        /// Version 1 is the first release, so there is nothing to convert yet; the hook
-        /// exists so future modules have an obvious place to add migration steps.
-        /// </summary>
+        /// <summary>Upgrades older files to the current layout (the steps live in <see cref="SaveData.MigrateToCurrent"/>).</summary>
         private static void Migrate(SaveData data)
         {
-            if (data.saveVersion == SaveData.CurrentSaveVersion)
-            {
-                return;
-            }
-
             if (data.saveVersion > SaveData.CurrentSaveVersion)
             {
                 GameLog.Warning(
@@ -189,8 +180,11 @@ namespace EdgePals.Core
                 return;
             }
 
-            GameLog.Info($"Migrating save from version {data.saveVersion} to {SaveData.CurrentSaveVersion}.");
-            data.saveVersion = SaveData.CurrentSaveVersion;
+            int from = data.saveVersion;
+            if (data.MigrateToCurrent())
+            {
+                GameLog.Info($"Migrated save from version {from} to {SaveData.CurrentSaveVersion}.");
+            }
         }
     }
 }

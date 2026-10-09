@@ -32,6 +32,13 @@ namespace EdgePals.UI
         [SerializeField]
         private GameObject settingsPage;
 
+        [Tooltip("The 'Leave the race?' page with a tick and a cross.")]
+        [SerializeField]
+        private GameObject confirmPage;
+
+        [SerializeField] private HudButton confirmYes;
+        [SerializeField] private HudButton confirmNo;
+
         [Tooltip("'Paused' title.")]
         [SerializeField]
         private TMP_Text title;
@@ -59,8 +66,11 @@ namespace EdgePals.UI
         public bool MenuOpen => menu != null && menu.activeSelf;
 
         public void EditorSetup(HudButton pause, GameObject menuRoot, GameObject main, GameObject settings, TMP_Text titleText,
-            HudButton[] mainButtons, HudButton[] settingsButtons)
+            HudButton[] mainButtons, HudButton[] settingsButtons, GameObject confirm, HudButton yes, HudButton no)
         {
+            confirmPage = confirm;
+            confirmYes = yes;
+            confirmNo = no;
             pauseButton = pause;
             menu = menuRoot;
             mainPage = main;
@@ -95,7 +105,9 @@ namespace EdgePals.UI
             resumeButton.Clicked += Resume;
             restartButton.Clicked += Restart;
             settingsButton.Clicked += OpenSettings;
-            quitButton.Clicked += Quit;
+            quitButton.Clicked += AskQuit;
+            confirmYes.Clicked += Quit;
+            confirmNo.Clicked += CloseSettings;
             musicButton.Clicked += ToggleMusic;
             soundButton.Clicked += ToggleSound;
             graphicsButton.Clicked += CycleGraphics;
@@ -109,7 +121,9 @@ namespace EdgePals.UI
             resumeButton.Clicked -= Resume;
             restartButton.Clicked -= Restart;
             settingsButton.Clicked -= OpenSettings;
-            quitButton.Clicked -= Quit;
+            quitButton.Clicked -= AskQuit;
+            confirmYes.Clicked -= Quit;
+            confirmNo.Clicked -= CloseSettings;
             musicButton.Clicked -= ToggleMusic;
             soundButton.Clicked -= ToggleSound;
             graphicsButton.Clicked -= CycleGraphics;
@@ -150,6 +164,15 @@ namespace EdgePals.UI
             Ctx.Manager.RestartRace();
         }
 
+        /// <summary>Quit asks first (tick / cross), so a stray tap never ends a race.</summary>
+        private void AskQuit()
+        {
+            mainPage.SetActive(false);
+            settingsPage.SetActive(false);
+            confirmPage.SetActive(true);
+            title.text = Ctx.Text("hud.quit.ask");
+        }
+
         private void Quit()
         {
             Resume();
@@ -178,6 +201,7 @@ namespace EdgePals.UI
         private void CloseSettings()
         {
             settingsPage.SetActive(false);
+            confirmPage.SetActive(false);
             mainPage.SetActive(true);
             title.text = Ctx.Text("hud.paused");
         }

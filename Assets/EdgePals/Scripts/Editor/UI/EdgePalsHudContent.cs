@@ -64,7 +64,8 @@ namespace EdgePals.EditorTools.UI
             Dictionary<string, Sprite> sprites = EdgePalsHudAtlas.Build(pets, worlds, powers);
 
             HudTheme theme = BuildTheme(sprites, font, outlined);
-            LocalizationTable strings = BuildStrings();
+            EdgePalsStrings.BuildAll();
+            var strings = AssetDatabase.LoadAssetAtPath<LocalizationTable>(EdgePalsStrings.EnglishPath);
             EdgePalsHudLayout.BuildPrefab(theme, strings, PrefabPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[EdgePals] Race HUD built: " + sprites.Count + " sprites in one atlas, prefab at " + PrefabPath + ".");
@@ -225,66 +226,6 @@ namespace EdgePals.EditorTools.UI
             theme.fallbackHead = s["head_fallback"];
             EditorUtility.SetDirty(theme);
             return theme;
-        }
-
-        /// <summary>Every HUD string, English. Number slots use TMP SetText syntax; names use {name}.</summary>
-        private static LocalizationTable BuildStrings()
-        {
-            EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(StringsFolder);
-            var table = AssetDatabase.LoadAssetAtPath<LocalizationTable>(StringsPath);
-            if (table == null)
-            {
-                table = ScriptableObject.CreateInstance<LocalizationTable>();
-                AssetDatabase.CreateAsset(table, StringsPath);
-            }
-
-            var entries = new List<LocalizedEntry>();
-            void Add(string key, string text) => entries.Add(new LocalizedEntry { key = key, text = text });
-
-            Add("hud.go", "GO!");
-            Add("hud.place.st", "st");
-            Add("hud.place.nd", "nd");
-            Add("hud.place.rd", "rd");
-            Add("hud.place.th", "th");
-            Add("hud.score", "Score");
-            Add("hud.coins", "Coins");
-            Add("hud.stars", "Stars");
-            Add("hud.combo", "x{0}");
-            Add("hud.kmh", "km/h");
-            Add("hud.zoomies", "Zoomies!");
-            Add("hud.ready", "Ready!");
-            Add("hud.round", "Round {0}/{1}");
-            Add("hud.metres", "{0} m");
-            Add("hud.popup.perfect", "+{0} Perfect!");
-            Add("hud.popup.nearmiss", "+{0} Close one!");
-            Add("hud.popup.star", "+{0} Star!");
-            Add("hud.popup.powerup", "+{0} Power-up!");
-            Add("hud.callout.passedyou", "{name} passed you!");
-            Add("hud.callout.youpassed", "You passed {name}!");
-            Add("hud.finish", "FINISH!");
-            Add("hud.finish.1", "1st place!");
-            Add("hud.finish.2", "2nd place!");
-            Add("hud.finish.3", "3rd place!");
-            Add("hud.finish.4", "4th place!");
-            Add("hud.greatrun", "Great run!");
-            Add("hud.paused", "Paused");
-            Add("hud.resume", "Play");
-            Add("hud.restart", "Restart");
-            Add("hud.settings", "Settings");
-            Add("hud.quit", "Home");
-            Add("hud.back", "Back");
-            Add("hud.music.on", "Music: On");
-            Add("hud.music.off", "Music: Off");
-            Add("hud.sound.on", "Sounds: On");
-            Add("hud.sound.off", "Sounds: Off");
-            Add("hud.graphics.auto", "Graphics: Auto");
-            Add("hud.graphics.low", "Graphics: Low");
-            Add("hud.graphics.medium", "Graphics: Medium");
-            Add("hud.graphics.high", "Graphics: High");
-
-            table.EditorSet("en", entries);
-            EditorUtility.SetDirty(table);
-            return table;
         }
     }
 }

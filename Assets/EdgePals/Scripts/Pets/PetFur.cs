@@ -24,6 +24,7 @@ namespace EdgePals.Pets
     public sealed class PetFur : MonoBehaviour
     {
         private static readonly int FurMotionId = Shader.PropertyToID("_FurMotion");
+        private static readonly int FurTintId = Shader.PropertyToID("_FurTint");
 
         [Tooltip("The pet's skinned renderer.")]
         [SerializeField]
@@ -57,6 +58,20 @@ namespace EdgePals.Pets
 
         /// <summary>This pet's own material instance.</summary>
         public Material Material { get; private set; }
+
+        /// <summary>Wardrobe fur colour (P10): white = the pet's own colours.</summary>
+        public void SetTint(Color tint)
+        {
+            if (Material == null && furRenderer != null)
+            {
+                Material = furRenderer.material;
+            }
+
+            if (Material != null)
+            {
+                Material.SetColor(FurTintId, tint);
+            }
+        }
 
         /// <summary>Shells currently drawn.</summary>
         public int CurrentShells { get; private set; }

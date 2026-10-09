@@ -36,6 +36,7 @@ namespace EdgePals.Tests
         }
 
         [UnityTest]
+        [Timeout(900000)]
         public IEnumerator SunnyCup_ThreeRounds_StandingsCarryOver_TrophyAtTheEnd()
         {
 #if UNITY_EDITOR
@@ -49,7 +50,7 @@ namespace EdgePals.Tests
             service.SessionEnded += onEnded;
             UnityEngine.Events.UnityAction<Scene, LoadSceneMode> onLoaded = (scene, mode) =>
             {
-                if (service.Current != null && service.Current.CurrentTrack != null)
+                if (scene.name == "Race01" && service.Current != null && service.Current.CurrentTrack != null)
                 {
                     tracksRaced.Add(service.Current.CurrentTrack.TrackId);
                 }
@@ -59,9 +60,27 @@ namespace EdgePals.Tests
             Assert.IsTrue(service.StartCup(catalog.Cups[0]));
             Time.timeScale = 8f;
             float started = Time.realtimeSinceStartup;
-            while (finished == null && Time.realtimeSinceStartup - started < 240f)
+            EdgePals.UI.ResultsScreen handled = null;
+            while (finished == null && Time.realtimeSinceStartup - started < 300f)
             {
                 Time.timeScale = 8f;
+
+                // P10: after each round the Results scene waits for a button.
+                var results = Object.FindAnyObjectByType<EdgePals.UI.ResultsScreen>();
+                if (results != null && results != handled && SceneManager.GetActiveScene().name == "Results")
+                {
+                    yield return null;
+                    handled = results;
+                    if (service.Current != null && service.Current.IsComplete)
+                    {
+                        results.GoToMenu();
+                    }
+                    else
+                    {
+                        results.NextRound();
+                    }
+                }
+
                 yield return null;
             }
 

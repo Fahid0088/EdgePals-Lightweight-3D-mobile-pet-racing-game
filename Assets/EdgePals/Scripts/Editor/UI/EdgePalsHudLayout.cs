@@ -59,11 +59,33 @@ namespace EdgePals.EditorTools.UI
                 Callout(f, dyn),
                 Countdown(f, dyn),
                 Finish(f, dyn),
-                Pause(f, dyn, overlay)
+                Pause(f, dyn, overlay),
+                Widget<HapticsWidget>(dyn, "Haptics")
             };
 
+            // Left-handed players get the signature button and power-ups on the left, the speedometer on the right.
+            var mirrored = new List<RectTransform>();
+            foreach (string partPath in new[]
+                     {
+                         "SafeArea/Dynamic/Signature/SignatureButton", "SafeArea/Dynamic/Signature/Ready",
+                         "SafeArea/Dynamic/PowerUps/Timed", "SafeArea/Dynamic/PowerUps/Shield",
+                         "SafeArea/Dynamic/Speed/ZoomiesGlow", "SafeArea/Dynamic/Speed/Dial", "SafeArea/Dynamic/Speed/Needle",
+                         "SafeArea/Dynamic/Speed/Value", "SafeArea/Dynamic/Speed/Zoomies", "SafeArea/Static/Kmh"
+                     })
+            {
+                Transform part = root.transform.Find(partPath);
+                if (part != null)
+                {
+                    mirrored.Add((RectTransform)part);
+                }
+                else
+                {
+                    Debug.LogWarning("[EdgePals] HUD part not found for left-handed mirroring: " + partPath);
+                }
+            }
+
             var controller = root.AddComponent<HudController>();
-            controller.EditorSetup(theme, strings, widgets.ToArray());
+            controller.EditorSetup(theme, strings, widgets.ToArray(), mirrored.ToArray());
 
             EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
             PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -380,9 +402,19 @@ namespace EdgePals.EditorTools.UI
                 f.MenuButton(settings, "Back", f.Theme.back, "Back", new Vector2(0f, -275f), f.Theme.coral)
             };
             settings.gameObject.SetActive(false);
+
+            // P10: Quit asks first, with a tick and a cross.
+            var menuTheme = AssetDatabase.LoadAssetAtPath<MenuTheme>(EdgePalsCosmeticsContent.MenuThemePath);
+            RectTransform confirm = HudFactory.Stretch(menu, "ConfirmPage");
+            HudButton yes = f.RoundButton(confirm, "Yes", menuTheme != null ? menuTheme.check : f.Theme.home, HudFactory.Centre,
+                new Vector2(-150f, -40f), 200f, f.Theme.mint, out _);
+            HudButton no = f.RoundButton(confirm, "No", menuTheme != null ? menuTheme.cross : f.Theme.back, HudFactory.Centre,
+                new Vector2(150f, -40f), 200f, f.Theme.coral, out _);
+            confirm.gameObject.SetActive(false);
             menu.gameObject.SetActive(false);
 
-            w.EditorSetup(pause, menu.gameObject, main.gameObject, settings.gameObject, title, mainButtons, settingsButtons);
+            w.EditorSetup(pause, menu.gameObject, main.gameObject, settings.gameObject, title, mainButtons, settingsButtons,
+                confirm.gameObject, yes, no);
             return w;
         }
     }

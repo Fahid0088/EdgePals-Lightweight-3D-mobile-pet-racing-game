@@ -35,6 +35,10 @@ namespace EdgePals.UI
         [SerializeField]
         private HudWidget[] widgets = new HudWidget[0];
 
+        [Tooltip("Parts swapped left-right when Left-handed is on in Settings (signature button, power-ups, speedometer).")]
+        [SerializeField]
+        private RectTransform[] mirrorWhenLeftHanded = new RectTransform[0];
+
         private HudContext _context;
         private RaceManager _manager;
         private RaceEvents _events;
@@ -44,11 +48,38 @@ namespace EdgePals.UI
 
         public bool IsBound => _context != null;
 
-        public void EditorSetup(HudTheme hudTheme, LocalizationTable strings, HudWidget[] all)
+        public void EditorSetup(HudTheme hudTheme, LocalizationTable strings, HudWidget[] all, RectTransform[] mirrored)
         {
             theme = hudTheme;
             fallbackStrings = strings;
             widgets = all;
+            mirrorWhenLeftHanded = mirrored;
+        }
+
+        /// <summary>True once the HUD has been mirrored for a left-handed player.</summary>
+        public bool IsMirrored { get; private set; }
+
+        /// <summary>Swaps the bottom corners: the signature button under the left thumb.</summary>
+        private void ApplyHandedness(ISettingsService settings)
+        {
+            if (settings == null || !settings.LeftHanded || IsMirrored)
+            {
+                return;
+            }
+
+            IsMirrored = true;
+            for (int i = 0; i < mirrorWhenLeftHanded.Length; i++)
+            {
+                RectTransform rect = mirrorWhenLeftHanded[i];
+                if (rect == null)
+                {
+                    continue;
+                }
+
+                rect.anchorMin = new Vector2(1f - rect.anchorMax.x, rect.anchorMin.y);
+                rect.anchorMax = new Vector2(rect.anchorMin.x, rect.anchorMax.y);
+                rect.anchoredPosition = new Vector2(-rect.anchoredPosition.x, rect.anchoredPosition.y);
+            }
         }
 
         private void Update()
@@ -76,6 +107,8 @@ namespace EdgePals.UI
             ServiceLocator.TryGet(out ScoreSystem score);
             ServiceLocator.TryGet(out SessionService sessions);
             ServiceLocator.TryGet(out IDeviceTierService tiers);
+            ServiceLocator.TryGet(out ISettingsService settings);
+            ApplyHandedness(settings);
 
             _context = new HudContext
             {

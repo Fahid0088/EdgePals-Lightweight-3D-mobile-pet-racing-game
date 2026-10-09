@@ -14,6 +14,7 @@ namespace EdgePals.Core
         private const string SfxVolumeKey = "edgepals.settings.sfxVolume";
         private const string VibrationKey = "edgepals.settings.vibration";
         private const string LanguageKey = "edgepals.settings.language";
+        private const string LeftHandedKey = "edgepals.settings.leftHanded";
 
         private const float DefaultMusicVolume = 0.7f;
         private const float DefaultSfxVolume = 1f;
@@ -24,6 +25,7 @@ namespace EdgePals.Core
         private float _sfxVolume = DefaultSfxVolume;
         private bool _vibrationEnabled = DefaultVibration;
         private string _languageCode = DefaultLanguage;
+        private bool _leftHanded;
         private bool _isDirty;
 
         public event Action SettingsChanged;
@@ -95,12 +97,29 @@ namespace EdgePals.Core
             }
         }
 
+        public bool LeftHanded
+        {
+            get => _leftHanded;
+            set
+            {
+                if (value == _leftHanded)
+                {
+                    return;
+                }
+
+                _leftHanded = value;
+                PlayerPrefs.SetInt(LeftHandedKey, _leftHanded ? 1 : 0);
+                MarkChanged();
+            }
+        }
+
         public void Initialize()
         {
             _musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, DefaultMusicVolume));
             _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultSfxVolume));
             _vibrationEnabled = PlayerPrefs.GetInt(VibrationKey, DefaultVibration ? 1 : 0) == 1;
             _languageCode = PlayerPrefs.GetString(LanguageKey, DefaultLanguage);
+            _leftHanded = PlayerPrefs.GetInt(LeftHandedKey, 0) == 1;
 
             if (string.IsNullOrWhiteSpace(_languageCode))
             {
@@ -136,6 +155,7 @@ namespace EdgePals.Core
             SfxVolume = DefaultSfxVolume;
             VibrationEnabled = DefaultVibration;
             LanguageCode = DefaultLanguage;
+            LeftHanded = false;
             Save();
         }
 

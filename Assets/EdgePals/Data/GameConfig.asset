@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.Data.GameConfig
   firstSceneAfterBootstrap: 1
   sessionCatalog: {fileID: 11400000, guid: 37166b6c5446afa4b90cf598edbae21e, type: 2}
+  petCatalog: {fileID: 11400000, guid: e30ace46b94e8a541a8dabc24a750b7b, type: 2}
+  cosmeticCatalog: {fileID: 11400000, guid: 9b7f2eae042c6544c903b6c9f3276764, type: 2}
+  localization: {fileID: 11400000, guid: 639f1a0edda73a54398d782ee27173ee, type: 2}
+  loadingOverlay: {fileID: 7604006942985251074, guid: b64700b4cc131454caecd8dbf655cbc2, type: 3}
   targetFrameRate: 60
   disableVSync: 1
   keepScreenAwake: 1

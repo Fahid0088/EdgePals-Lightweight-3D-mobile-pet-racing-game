@@ -55,6 +55,9 @@ namespace EdgePals.Race
         /// <summary>Grand Prix points earned in this race (filled in by the session).</summary>
         public readonly int RoundPoints;
 
+        /// <summary>Which pet this racer was (P10: the podium shows the right pets). Empty when unknown.</summary>
+        public readonly string PetId;
+
         public RacerResult(
             string displayName, bool isPlayer, int position, bool finished,
             float finishTime, float distanceTravelled, int obstacleHits)
@@ -64,8 +67,10 @@ namespace EdgePals.Race
 
         public RacerResult(
             string displayName, bool isPlayer, int position, bool finished,
-            float finishTime, float distanceTravelled, int obstacleHits, int racerId, RacerStats stats, int roundPoints)
+            float finishTime, float distanceTravelled, int obstacleHits, int racerId, RacerStats stats, int roundPoints,
+            string petId = null)
         {
+            PetId = petId ?? string.Empty;
             DisplayName = displayName;
             IsPlayer = isPlayer;
             Position = position;
@@ -81,7 +86,7 @@ namespace EdgePals.Race
         public RacerResult WithRoundPoints(int points)
         {
             return new RacerResult(DisplayName, IsPlayer, Position, Finished, FinishTime, DistanceTravelled, ObstacleHits,
-                RacerId, Stats, points);
+                RacerId, Stats, points, PetId);
         }
 
         /// <summary>Gap behind the winner, in seconds. Zero for the winner and for a non-finisher.</summary>

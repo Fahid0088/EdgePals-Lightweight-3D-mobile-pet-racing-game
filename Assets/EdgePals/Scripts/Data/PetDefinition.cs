@@ -15,7 +15,29 @@ namespace EdgePals.Data
         Spin = 0,
         TailSwirl = 1,
         BunnyHops = 2,
-        Wiggle = 3
+        Wiggle = 3,
+
+        /// <summary>P10 wardrobe dance: one big jump with a spin.</summary>
+        HappyJump = 4,
+
+        /// <summary>P10 wardrobe dance: a side-to-side shimmy.</summary>
+        Shimmy = 5
+    }
+
+    /// <summary>How a pet is unlocked (P10). Always by playing - never sold.</summary>
+    public enum PetUnlockRule
+    {
+        /// <summary>Owned from the start.</summary>
+        Free = 0,
+
+        /// <summary>Finish this many races (any mode).</summary>
+        FinishRaces = 1,
+
+        /// <summary>Collect this many stars in total.</summary>
+        CollectStars = 2,
+
+        /// <summary>Earn this many Grand Prix trophies (bronze or better).</summary>
+        WinCupTrophies = 3
     }
 
     /// <summary>
@@ -51,6 +73,9 @@ namespace EdgePals.Data
         [SerializeField]
         private GameObject rivalPrefab;
 
+        [Tooltip("The pet without any racing parts, for menus and the podium (P10).")]
+        [SerializeField]
+        private GameObject displayPrefab;
         [Tooltip("Menu icon (P10).")]
         [SerializeField]
         private Sprite icon;
@@ -77,6 +102,17 @@ namespace EdgePals.Data
         [SerializeField]
         private string signatureMoveId = string.Empty;
 
+        [Header("Unlock")]
+        [Tooltip("How the player earns this pet. Free for the mascot; milestones for the others (GAME_DESIGN section 10).")]
+        [SerializeField]
+        private PetUnlockRule unlockRule = PetUnlockRule.Free;
+        [Tooltip("The milestone amount for the unlock rule (races, stars or trophies).")]
+        [SerializeField]
+        [Min(0)]
+        private int unlockAmount;
+        [Tooltip("Localisation key for the signature move's one-line description.")]
+        [SerializeField]
+        private string signatureDescriptionKey = string.Empty;
         [Header("Personality")]
         [Tooltip("Victory dance.")]
         [SerializeField]
@@ -96,6 +132,7 @@ namespace EdgePals.Data
         public PetSpecies Species => species;
         public GameObject PlayerPrefab => playerPrefab;
         public GameObject RivalPrefab => rivalPrefab;
+        public GameObject DisplayPrefab => displayPrefab;
         public Sprite Icon => icon;
         public Color PrimaryColor => primaryColor;
         public Color SecondaryColor => secondaryColor;
@@ -105,6 +142,9 @@ namespace EdgePals.Data
         public PetDance Dance => dance;
         public string IdleSetId => idleSetId;
         public string VoiceSetId => voiceSetId;
+        public PetUnlockRule UnlockRule => unlockRule;
+        public int UnlockAmount => unlockAmount;
+        public string SignatureDescriptionKey => signatureDescriptionKey;
 
 #if UNITY_EDITOR
         /// <summary>Used by the pet builder to fill in a generated definition.</summary>
@@ -124,8 +164,15 @@ namespace EdgePals.Data
             voiceSetId = voice;
         }
 
-        public void EditorSetPrefabs(GameObject player, GameObject rival)
+        public void EditorSetUnlock(PetUnlockRule rule, int amount, string signatureDescription)
         {
+            unlockRule = rule;
+            unlockAmount = amount;
+            signatureDescriptionKey = signatureDescription;
+        }
+        public void EditorSetPrefabs(GameObject player, GameObject rival, GameObject display)
+        {
+            displayPrefab = display;
             playerPrefab = player;
             rivalPrefab = rival;
         }

@@ -37,6 +37,9 @@ namespace EdgePals.UI
 
         public event Action Clicked;
 
+        /// <summary>Something will happen when this is pressed (tests check that no button is dead).</summary>
+        public bool HasListeners => Clicked != null;
+
         public bool Interactable
         {
             get => interactable;

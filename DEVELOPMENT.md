@@ -87,7 +87,9 @@ Assets/EdgePals/
         Player/     the pet: runner, lane, jump, slide, input, animation (Module 2)
         Race/       race manager, state, participants, standings, results (Module 4)
         AI/         rival pet behaviour (Module 4)
-        UI/         HUD (P09): Common/, Localization/, HUD/ widgets; menus come in P10
+        UI/         Common/, Localization/, HUD/ (P09), Menus/ (P10)
+        Progression/ ProfileService (P10)
+        Cosmetics/  wardrobe items and PetCosmetics (P10)
         Data/       ScriptableObject and save-model class definitions
         Edge/       (empty) simulated Edge Computing layer - kept apart from gameplay
         Utilities/  Shared helpers
@@ -1670,10 +1672,109 @@ without the HUD; and the explicit `CaptureHudScreenshots` (1280x720 16:9 and 160
 with a left notch) into `_TempPlanning/Screenshots/P09_HUD_*.png` - for the shot the overlay
 canvas is switched to Screen Space - Camera so it renders into the capture texture.
 
-## 20. What is deliberately not included yet
+## 20. P10 - menus, pet select, wardrobe, results, settings, parent area
 
-Multiplayer, the Edge Computing simulation, menus and results screens (P10), and audio
-(`PowerUpDefinition.pickupSound` is an empty hook). `Scripts/Edge/` is still an empty placeholder.
+### Building it
+
+`Tools > EdgePals > UI > Build Wardrobe And Menu Icons` (before the pets in Build Everything:
+the pet prefabs reference the wardrobe catalog) and `Tools > EdgePals > UI > Build Menus`
+(after the HUD). They generate:
+
+| Output | What |
+|---|---|
+| `UI/Menus/MenuAtlas.png`, `MenuTheme.asset` | 58 menu, settings, how-to-play, wardrobe tab and item icons (same painter as the HUD) |
+| `Data/Cosmetics/*` | one `CosmeticItemDefinition` per item + `CosmeticCatalog` (specs in `CosmeticSpecs.cs`) |
+| `Prefabs/Cosmetics/*`, `Art/Models/Generated/Cosmetics/*` | hat, glasses and neckwear models (vertex colour, one toon material) |
+| `UI/Localization/Strings_en/ur.asset`, `Localization.asset` | string tables (`EdgePalsStrings.cs`), English + Urdu placeholders |
+| `UI/Menus/Credits.txt` | made from `Assets/ThirdParty/LICENSES.md` |
+| `Prefabs/UI/Menus/Screen_*.prefab` | one prefab per screen (`EdgePalsMenuScreens.cs`) |
+| `Prefabs/UI/LoadingOverlay.prefab` | splash/loading screen, instantiated by the bootstrap |
+| `Scenes/MainMenu.unity`, `Scenes/Results.unity` | the menu stage and canvas; the podium and results canvas |
+
+The pet builder now also makes `Pet_X_Display.prefab` (no racing parts) and adds the wardrobe
+attach points (`AP_Head`, `AP_Eyes`, `AP_Neck`, `AP_Back`, `AP_Tail`) and `PetCosmetics` to
+every pet prefab. The Race01 builder puts the pet bench in the scene.
+
+### Services (UI asks, services decide)
+
+```
+GameBootstrap ── ISaveService ─┬─ ProfileService      coins, stars, races, trophies, pet unlocks, chosen pet,
+                               │                      difficulty, parent's online setting (saves every change)
+                               └─ CosmeticsService    owns / buys (coins via ProfileService) / equips per pet / "new"
+                 ISettingsService                    music, sounds, vibration, language, left-handed (PlayerPrefs)
+                 LocalizationService                 tables per language, runtime switch, English fallback
+                 SessionService                      cups, single races, Endless; ShowResults, StartAgain, Continue, EndSession
+```
+
+Every service has an `Ensure()` that creates an in-memory stand-in when a scene runs without the
+bootstrap (and in tests, so the player's real save is never touched).
+
+Save model: `SaveData` version 2 adds `ownedCosmeticIds`, `seenCosmeticIds`, `petLoadouts`
+(item id per slot per pet), `selectedDifficulty`, `onlinePlayAllowed`, `racesFinished`,
+`cupRecords`. `SaveData.MigrateToCurrent` upgrades v1 files (unit-tested).
+
+Banking: `SessionRaceFlow` records each finished race in the profile (coins, stars, race count,
+track record) and the cup trophy plus its coin bonus when a cup ends, then opens the Results
+scene after a 3 s celebration. The Results screen only shows what was banked.
+
+### Screen router
+
+`ScreenRouter` (on the menu canvas) holds the `MenuScreen` prefabs and a stack:
+`Push(id, arg)`, `Pop()`, `Replace(id)`, `Home()`, `Back()`. Popups (`confirm`, `message`) draw over
+the screen below. Back (button, Escape, Android Back) asks the top screen (`OnBack`), then pops;
+on the home screen it asks to quit. Screens find their parts by name once (`Part<T>("Buttons/Play")`),
+so the builder and the screen agree on names, not on dozens of serialized fields.
+
+| Id | Screen | Notes |
+|---|---|---|
+| `main` | `MainMenuScreen` | Grand Prix / Quick Race / Endless go through pet select (`RaceIntent`) |
+| `petselect` | `PetSelectScreen` | turntable on `MenuStage`; stats as 2-5 paws relative to the other pets |
+| `racesetup` | `RaceSetupScreen` | `Kind.Cups` or `Kind.Tracks`; difficulty saved in the profile; Go starts the session |
+| `wardrobe` | `WardrobeScreen` | try-on preview (`PetCosmetics.Preview`), buy-and-wear, drag to turn |
+| `settings`, `howto`, `credits` | `SettingsScreen`, `InfoScreen` | |
+| `parentgate`, `parents` | `ParentGateScreen` (`ParentGate` rules), `ParentAreaScreen` | |
+| `confirm`, `message` | `ConfirmPopup`, `MessagePopup` | tick/cross; coming soon, pet unlocked |
+
+`MenuStage` shows the display pets: Home (chosen pet on the podium), Carousel (pet select; locked
+pets as dark silhouettes) and Wardrobe (bigger, turned by `SwipeArea` drags). `CurrencyBar` shows
+coins and stars and can count up as rewards land (Results).
+
+### Pets and cosmetics in races
+
+`PetBench` (Race01, order -450) seats the session's pet (else the profile's chosen pet) as the
+player and the other three as rivals on the grid squares, and points `RaceManager`,
+`RaceDirector` (`SetPlayerRacer`) and the camera at them. Switched-off racers never run.
+`RacerResult.PetId` tells the podium which pets raced.
+
+`PetCosmetics` dresses a pet from the save (only the player's racing pet in a race), instancing
+item prefabs on the attach points, tinting the fur (`PetFur.SetTint`), adding a trail
+(`TrailRenderer` with the ribbon material) and setting the victory dance
+(`PetRigAnimator.Dance`). It only does work when the outfit changes. `PetRigAnimator` resets the
+body itself when there is no `RunnerAnimationController` (menu and podium pets).
+
+### Localization
+
+`LocalizationSet` lists the tables (first = fallback). `LocalizationService.SetLanguage(code)`
+raises `LanguageChanged`; `LocalizedText` labels re-read their key; screens that show states
+(settings toggles) refresh on the same event. Missing key -> English -> the key itself. Urdu
+is right-to-left: `IsRightToLeft(text)` is true only for real (non-"TODO") text. To translate,
+fill `Strings_ur` (or generate it from a CSV) and add an Urdu-script OFL font as a TMP fallback.
+
+### Tests
+
+EditMode `ProgressionAndMenuTests` (save migration, unlocks, wardrobe rules, persistence
+through a real save file, localization, parent gate). PlayMode `MenuPlayModeTests` (launch from
+the Bootstrap scene through the splash to the menu with every service; Grand Prix,
+Quick Race + Race Again, Endless through the screens; a hat in the menu, race and podium and
+after a restart; Back everywhere and no dead buttons; language switch; 120 px buttons; parent
+gate). Explicit `MenuShowcaseCapture` writes `_TempPlanning/Screenshots/P10_*.png` at 16:9 and
+20:9 with a notch.
+
+## 21. What is deliberately not included yet
+
+Multiplayer (Friends is a "coming soon" card), stickers and the trophy room (P12), audio (P13:
+the Music and Sounds switches are already saved), the tutorial (P15), real Urdu text, and the
+Edge Computing simulation. `Scripts/Edge/` is still an empty placeholder.
 
 When the Edge layer arrives it must stay strictly separated into three parts:
 the **real game**, the **simulated edge environment**, and the **experiment data**.

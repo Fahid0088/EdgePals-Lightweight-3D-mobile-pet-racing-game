@@ -1,0 +1,125 @@
+using EdgePals.Core;
+using EdgePals.Cosmetics;
+using EdgePals.Data;
+using EdgePals.Progression;
+using EdgePals.Race;
+using EdgePals.Session;
+using UnityEngine;
+
+namespace EdgePals.UI
+{
+    /// <summary>
+    /// The MainMenu scene's root (P10): makes sure every service the menus need exists (the
+    /// bootstrap's, or stand-ins when the scene is played on its own), builds the
+    /// <see cref="MenuContext"/>, puts the pets on the <see cref="MenuStage"/> and opens the
+    /// home screen. Celebrates any pet unlocked during the last race.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-100)]
+    public sealed class MenuRoot : MonoBehaviour
+    {
+        [Tooltip("Screen navigation.")]
+        [SerializeField]
+        private ScreenRouter router;
+
+        [Tooltip("The 3D pet stage.")]
+        [SerializeField]
+        private MenuStage stage;
+
+        [Tooltip("HUD theme (font, shapes, coins, medals, pet heads).")]
+        [SerializeField]
+        private HudTheme theme;
+
+        [Tooltip("Menu icons.")]
+        [SerializeField]
+        private MenuTheme menuTheme;
+
+        [Header("Data (used when the scene runs without the bootstrap)")]
+        [SerializeField] private PetCatalog pets;
+        [SerializeField] private SessionCatalog sessionCatalog;
+        [SerializeField] private CosmeticCatalog cosmetics;
+        [SerializeField] private LocalizationSet strings;
+        [SerializeField] private EdgePals.Worlds.WorldCatalog worlds;
+
+        [Tooltip("Licences and credits text.")]
+        [SerializeField]
+        private TextAsset credits;
+
+        public MenuContext Context { get; private set; }
+
+        public ScreenRouter Router => router;
+
+        public void EditorSetup(ScreenRouter screenRouter, MenuStage menuStage, HudTheme hud, MenuTheme menu, PetCatalog petCatalog,
+            SessionCatalog sessions, CosmeticCatalog wardrobe, LocalizationSet localization, TextAsset licences,
+            EdgePals.Worlds.WorldCatalog worldCatalog)
+        {
+            worlds = worldCatalog;
+            router = screenRouter;
+            stage = menuStage;
+            theme = hud;
+            menuTheme = menu;
+            pets = petCatalog;
+            sessionCatalog = sessions;
+            cosmetics = wardrobe;
+            strings = localization;
+            credits = licences;
+        }
+
+        private void Awake()
+        {
+            // A race left paused (quit from the pause menu) never carries into the menu.
+            RacePause.Clear();
+            Time.timeScale = 1f;
+
+            ServiceLocator.TryGet(out ISettingsService settings);
+            ServiceLocator.TryGet(out IDeviceTierService tiers);
+            ProfileService profile = ProfileService.Ensure(pets);
+            Context = new MenuContext
+            {
+                Theme = theme,
+                Menu = menuTheme,
+                Strings = LocalizationService.Ensure(strings),
+                Profile = profile,
+                Cosmetics = CosmeticsService.Ensure(cosmetics),
+                Sessions = SessionService.Ensure(sessionCatalog),
+                Catalog = sessionCatalog,
+                Pets = profile.Pets != null ? profile.Pets : pets,
+                Worlds = worlds,
+                Settings = settings,
+                Tiers = tiers,
+                Stage = stage,
+                Credits = credits
+            };
+
+            if (sessionCatalog != null && !ServiceLocator.IsRegistered<SessionCatalog>())
+            {
+                ServiceLocator.Register(sessionCatalog);
+            }
+        }
+
+        private void Start()
+        {
+            if (stage != null)
+            {
+                stage.Build(Context.Pets);
+                PetDefinition selected = Context.Profile.SelectedPet;
+                stage.ShowHome(selected != null ? selected.PetId : string.Empty);
+            }
+
+            router.Initialize(Context);
+            CelebrateUnlocks();
+        }
+
+        private void CelebrateUnlocks()
+        {
+            PetDefinition unlocked = Context.Profile.TakeNewlyUnlocked();
+            if (unlocked == null)
+            {
+                return;
+            }
+
+            string text = Context.Strings.Get("menu.unlocked").Replace("{name}", Context.Strings.Get(unlocked.NameKey));
+            router.Push("message", new MessageRequest(text, unlocked.Icon));
+        }
+    }
+}

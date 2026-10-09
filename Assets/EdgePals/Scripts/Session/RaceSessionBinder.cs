@@ -15,8 +15,7 @@ namespace EdgePals.Session
     /// Endless run sends the rivals home and switches the hearts on). Without a session the
     /// scene keeps its own defaults, so Race01 still runs standalone for development.
     ///
-    /// Pets: the session records the chosen pet ids; swapping the scene's pets for them arrives
-    /// with pet selection (P10).
+    /// Pets: the <see cref="PetBench"/> (P10) seats the session's pet before this runs.
     /// </summary>
     [DefaultExecutionOrder(-400)]
     [DisallowMultipleComponent]

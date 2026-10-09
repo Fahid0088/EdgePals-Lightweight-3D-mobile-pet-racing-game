@@ -18,6 +18,7 @@ MonoBehaviour:
   species: 0
   playerPrefab: {fileID: 7388811461298540651, guid: 3b8c5699b94b7324b86a50e3e0bde19e, type: 3}
   rivalPrefab: {fileID: 4920088662312185169, guid: b2e289d8de80ada4eb089c863f868d92, type: 3}
+  displayPrefab: {fileID: 1944899268059680137, guid: 74f555a758337e14dbde6ab0d2785fd3, type: 3}
   icon: {fileID: 193353044001803548, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   primaryColor: {r: 0.9, g: 0.6, b: 0.33, a: 1}
   secondaryColor: {r: 1, g: 0.96, b: 0.88, a: 1}
@@ -32,6 +33,9 @@ MonoBehaviour:
     inputBuffer: 1.12
     coinMagnetRadius: 0
   signatureMoveId: happy_bark
+  unlockRule: 0
+  unlockAmount: 0
+  signatureDescriptionKey: sig.happy_bark.desc
   dance: 0
   idleSetId: default
   voiceSetId: puppy

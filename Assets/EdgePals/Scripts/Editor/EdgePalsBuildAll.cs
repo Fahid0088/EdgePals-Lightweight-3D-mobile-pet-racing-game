@@ -53,6 +53,9 @@ namespace EdgePals.EditorTools
                 Debug.Log("[EdgePals] Build Everything: P05 power-ups and signature moves...");
                 EdgePalsPowerUpContent.BuildAll();
 
+                Debug.Log("[EdgePals] Build Everything: P10 wardrobe items and menu icons...");
+                EdgePals.EditorTools.UI.EdgePalsCosmeticsContent.BuildAll();
+
                 Debug.Log("[EdgePals] Build Everything: P04 pets (Biscuit, Luna, Clover, Pepper)...");
                 EdgePals.EditorTools.Pets.EdgePalsPetBuilder.BuildAll();
 
@@ -70,6 +73,9 @@ namespace EdgePals.EditorTools
 
                 Debug.Log("[EdgePals] Build Everything: P09 race HUD (font, atlas, prefab)...");
                 EdgePals.EditorTools.UI.EdgePalsHudContent.BuildAll();
+
+                Debug.Log("[EdgePals] Build Everything: P10 menus, Results scene, loading screen, languages...");
+                EdgePals.EditorTools.UI.EdgePalsMenuContent.BuildAll();
 
                 Debug.Log("[EdgePals] Build Everything: Race01 scene...");
                 EdgePalsRaceScene.BuildRaceScene();
