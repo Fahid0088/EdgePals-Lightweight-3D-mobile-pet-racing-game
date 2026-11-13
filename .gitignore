@@ -29,6 +29,7 @@
 *.VC.db
 
 # Builds
+/Builds/
 *.apk
 *.aab
 *.unitypackage

@@ -99,6 +99,12 @@ namespace EdgePals.Gameplay
                 return;
             }
 
+            // P11: a networked pet's stumbles happen on its own phone and arrive as state.
+            if (racer is EdgePals.Player.RunnerController runner && runner.IsPuppet)
+            {
+                return;
+            }
+
             // One hit per racer per spawn: a wide collider must not charge a pet twice, and one
             // pet stumbling must not let the next pet through untouched.
             var powers = other.GetComponentInParent<EdgePals.PowerUps.PowerUpController>();

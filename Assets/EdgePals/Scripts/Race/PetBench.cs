@@ -95,7 +95,100 @@ namespace EdgePals.Race
 
         private void Awake()
         {
+            if (ServiceLocator.TryGet(out EdgePals.Session.SessionService sessions) && sessions.Current != null &&
+                sessions.Current.Online != null)
+            {
+                SeatOnline(sessions.Current.Online);
+                return;
+            }
+
             SeatPet(ChoosePet());
+        }
+
+        /// <summary>
+        /// P11: seats an online race. Slot i takes grid square i on every phone (so racer ids and
+        /// starting squares match everywhere): this phone's pet as the player, other children's
+        /// pets as puppets shown from the network, bots simulated here (host) or shown as puppets.
+        /// </summary>
+        public bool SeatOnline(EdgePals.Session.OnlineLineup lineup)
+        {
+            if (lineup == null || manager == null || lineup.Count == 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < seats.Count; i++)
+            {
+                SetActive(seats[i].player, false);
+                SetActive(seats[i].rival, false);
+            }
+
+            var field = new List<RaceParticipant>(lineup.Count);
+            RaceParticipant player = null;
+            for (int slot = 0; slot < lineup.Count; slot++)
+            {
+                EdgePals.Session.OnlineSlot info = lineup.Slots[slot];
+                int seat = IndexOf(info.PetId);
+                if (seat < 0)
+                {
+                    GameLog.Warning("Online slot " + slot + " has an unknown pet '" + info.PetId + "'.");
+                    continue;
+                }
+
+                RaceParticipant racer = info.IsLocal ? seats[seat].player : seats[seat].rival;
+                SetActive(racer, true);
+                int lane = slot == 0 || rivalGrid.Count == 0 ? (trackConfig != null ? trackConfig.CentreLane : 1) : rivalGrid[(slot - 1) % rivalGrid.Count].lane;
+                float back = slot == 0 || rivalGrid.Count == 0 ? 0f : rivalGrid[(slot - 1) % rivalGrid.Count].back;
+                Place(racer, lane, back);
+
+                var runner = racer.GetComponent<RunnerController>();
+                var ai = racer.GetComponent<AiRunnerInput>();
+                if (info.IsLocal)
+                {
+                    player = racer;
+                }
+                else if (runner != null)
+                {
+                    bool puppet = !info.SimulatedHere;
+                    runner.SetPuppet(puppet);
+                    if (ai != null)
+                    {
+                        ai.enabled = !puppet;
+                    }
+
+                    if (info.IsHuman && !string.IsNullOrEmpty(info.Nickname))
+                    {
+                        runner.SetIdentity(info.Nickname, false);
+                    }
+
+                    var outfit = racer.GetComponent<EdgePals.Cosmetics.PetCosmetics>();
+                    if (outfit != null && info.IsHuman && info.Outfit != null)
+                    {
+                        outfit.ShowOutfit(info.Outfit);
+                    }
+                }
+
+                field.Add(racer);
+            }
+
+            manager.SetParticipants(field);
+            if (player != null)
+            {
+                var runner = player.GetComponent<RunnerController>();
+                if (director != null && runner != null)
+                {
+                    director.SetPlayerRacer(runner);
+                }
+
+                if (cameraFollow != null)
+                {
+                    cameraFollow.SetTarget(player.transform);
+                }
+            }
+
+            SeatedPetId = lineup.Slots[lineup.LocalSlot].PetId;
+            GameLog.Info("Pet bench (online): " + field.Count + " racers, you are slot " + lineup.LocalSlot + ".");
+            return true;
         }
 
         /// <summary>The session's pet, else the profile's chosen pet, else the default.</summary>

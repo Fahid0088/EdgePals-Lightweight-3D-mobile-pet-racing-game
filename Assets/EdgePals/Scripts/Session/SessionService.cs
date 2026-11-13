@@ -108,6 +108,12 @@ namespace EdgePals.Session
             return Begin(RaceSession.ForEndless(endless, petId, runSeed));
         }
 
+        /// <summary>P11: starts an online race (or cup) that the network layer has set up.</summary>
+        public bool StartOnline(RaceSession session)
+        {
+            return session != null && session.Online != null && Begin(session);
+        }
+
         private bool Begin(RaceSession session)
         {
             Current = session;

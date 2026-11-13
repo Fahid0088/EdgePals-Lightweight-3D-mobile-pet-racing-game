@@ -104,6 +104,29 @@ namespace EdgePals.Cosmetics
             }
         }
 
+        /// <summary>
+        /// P11: shows another player's outfit (item ids per slot, as sent by the room) instead of
+        /// this phone's saved one. Unknown ids are skipped.
+        /// </summary>
+        public void ShowOutfit(string[] itemIds)
+        {
+            if (_service == null)
+            {
+                _service = CosmeticsService.Ensure(fallbackCatalog);
+            }
+
+            CosmeticCatalog catalog = _service.Catalog != null ? _service.Catalog : fallbackCatalog;
+            for (int slot = 0; slot < SlotCount; slot++)
+            {
+                string id = itemIds != null && slot < itemIds.Length ? itemIds[slot] : null;
+                _previewing[slot] = true;
+                _preview[slot] = catalog != null ? catalog.Find(id) : null;
+            }
+
+            dressPlayerRacer = false;
+            Refresh();
+        }
+
         /// <summary>Try an item on without equipping it (wardrobe). Null shows the slot empty.</summary>
         public void Preview(CosmeticSlot slot, CosmeticItemDefinition item)
         {

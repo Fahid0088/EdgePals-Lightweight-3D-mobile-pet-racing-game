@@ -90,6 +90,7 @@ Assets/EdgePals/
         UI/         Common/, Localization/, HUD/ (P09), Menus/ (P10)
         Progression/ ProfileService (P10)
         Cosmetics/  wardrobe items and PetCosmetics (P10)
+        Network/    online multiplayer (P11): connection, room, online race, protocol, word lists
         Data/       ScriptableObject and save-model class definitions
         Edge/       (empty) simulated Edge Computing layer - kept apart from gameplay
         Utilities/  Shared helpers
@@ -1770,9 +1771,124 @@ after a restart; Back everywhere and no dead buttons; language switch; 120 px bu
 gate). Explicit `MenuShowcaseCapture` writes `_TempPlanning/Screenshots/P10_*.png` at 16:9 and
 20:9 with a notch.
 
-## 21. What is deliberately not included yet
+## 21. P11 - online multiplayer
 
-Multiplayer (Friends is a "coming soon" card), stickers and the trophy room (P12), audio (P13:
+Packages: Netcode for GameObjects 2.13.3, Unity Transport 2.7.4, Multiplayer Services 2.4.1
+(Relay + Sessions, with Authentication and Core), Multiplayer Play Mode 2.0.2 (editor only).
+All code is in `Scripts/Network/` plus three menu screens; offline play never touches it.
+
+### Architecture
+
+| Piece | Job |
+|---|---|
+| `NetworkService` | Created on first use (Friends > a button), `DontDestroyOnLoad` "[Network]". Owns the `NetworkManager` + `UnityTransport` (connection approval on, scene management **off**, tick 30). Host / Join / Quick / Leave, approval (version, free place, code in local mode), message send helpers, REAL RTT logging, test conditions, and attaching `OnlineRace` when a race scene loads for a room. |
+| `RelaySessions` | Static UGS wrapper: anonymous sign-in, `CreateSessionAsync(...WithRelayNetwork())`, join by code (`QuerySessionsAsync` on String1 = code, String3 = version), Quick (`MatchmakeSessionAsync` with String2 = "quick", String3 = version, free slots). |
+| `OnlineRoom` | The lobby and everything between races (`IOnlineFlow`). The host owns 4 `LobbySlot`s and the `RoomConfig` and publishes them; phones send requests (Hello, PickPet, Ready, Emote). Host commands: Start (config + seed + start time + slots), NextRound, BackToRoom. Builds this phone's `OnlineLineup` and starts a `RaceSession` through `SessionService.StartOnline`. |
+| `OnlineRace` | One per online race scene (`IOnlineRaceAuthority`). Holds the start until the shared server time, sends/relays `RacerNetState`, drives puppets, handles finishes, the official outcome, takeovers and the host leaving. |
+| `NetProtocol` / `NetWords` | Message names and fixed-layout structs written into native `FastBufferWriter`s (no managed garbage); room-code and nickname word lists. |
+| `OnlineScreen`, `JoinScreen`, `LobbyScreen` | Menu panels (router ids `online`, `join`, `lobby`), built by Build Menus. |
+
+Everything travels as **named messages** (no NetworkObjects, no NetworkVariables, no scene
+sync): every phone loads the same scene itself, so the race code is the same code as offline.
+
+**Racer id = slot.** `PetBench.SeatOnline` seats slot *i* on grid square *i* on every phone:
+this phone's pet as the player, other children's pets and (on clients) the computer pets as
+**puppets** (`RunnerController.SetPuppet(true)`: same rig and animation, but distance, lane,
+jump, slide and stumbles come from the network; obstacles, pickups and power-ups ignore it),
+and on the host the computer pets with their AI switched on. The track and AI seeds come from
+the room seed (`RaceSessionBinder` -> `SetSeedOverride`), so every phone builds the same track.
+
+**Message flow in a race**
+
+```
+client pet --State (12 Hz, unreliable sequenced)--> host --States (all pets)--> every client
+client --Pickup (reliable)--> host RaceEvents          client --Finish (reliable)--> host
+host --Outcome (reliable): official placings + stats--> every client --> RaceManager results
+```
+
+`RaceManager` online hooks: `HoldStart` / `ReleaseStart` (released when `ServerTime` reaches
+the start time), `SetOnlineAuthority` (the race does not end itself; `EndRaceNow` comes from
+the outcome; `TickRaceComplete` waits for the official placings, and `GenerateOnlineResults`
+builds the table from them). Cup points therefore come from identical placings everywhere.
+
+**Snapshot interpolation.** Each remote pet keeps a 16-entry ring buffer. Render time =
+own race time - smoothed arrival lag - 100 ms; between two snapshots the distance is
+interpolated; past the newest it is extrapolated with the last speed for at most 0.25 s.
+Race times line up because every phone's GO is the same server time.
+
+**Host authority (light).** A finish is accepted if the pet is at the line and the time is
+not faster than 30 m/s could manage; otherwise that child is ranked on distance. The race ends
+when everyone is home, 6 s after the last child, 30 s after the first child, or at 300 s.
+Ranking: finishers by time, then distance, ties by slot (`OnlineRace.Rank`, unit-tested).
+
+**Drop-outs.** Host: a client disconnect mid-race turns its slot into a bot and
+`OnlineRace.TakeOver` un-puppets the pet and enables its `AiRunnerInput` where it stands;
+later rounds treat it as a computer pet. Client: losing the host calls `HostLeft` - the race
+ends at once with this phone's own view as the result ("Race ended - well done!"), and coins
+and stars are kept. Transport timeouts are shortened (5 s disconnect, 0.5 s heartbeat).
+
+**REAL vs SIMULATED.** `NetworkService` logs the measured round trip every 5 s as
+`REAL RTT ...` and raises `RaceEventType.NetworkRtt` (ValueA = ms, ValueB = 1 host / 0 client).
+`SetTestConditions(delayMs, dropPercent)` is a **simulated** delay/loss applied to EdgePals'
+own messages (Unity Transport 2.7's built-in simulator no longer works), editor and development
+builds only, and is logged as TEST CONDITIONS. P14's simulated edge layer must keep that line.
+
+### Local test mode (no Unity Cloud needed)
+
+`NetworkService.ForceLocal` (or `-epLocal`) - or an unlinked project - connects directly:
+the host listens on port 7777, clients connect to `127.0.0.1` (or `-epHost 192.168.x.y` for
+another device on the same Wi-Fi) and the host checks the room code in the connection payload.
+
+Ways to try it:
+- **Multiplayer Play Mode** (installed): Window > Multiplayer > Multiplayer Play Mode, tick a
+  second player, press Play; host in one, Friends > Join with the code in the other.
+- **Built client**: Tools > EdgePals > Tests > Build Windows Test Client writes
+  `Builds/TestClient/EdgePals.exe` (git-ignored, development build). Run it next to the editor.
+- **Automated**: `OnlinePlayModeTests` start that build with `-epAutoTest join -epCode
+  SUNNY-CAT-42 -epResult file [-epDelay 100 -epDrop 3 -epRounds 3]`; `OnlineTestDriver`
+  (editor/development builds only) joins, ticks Ready, lets its pet auto-run and writes results,
+  smoothness, input latency and GC to the file for the editor host to compare.
+
+### Unity Gaming Services setup (for real phones)
+
+`ProjectSettings` already carries a Unity Cloud project id, so the build will try Relay.
+To make it work:
+1. Unity Editor: **Edit > Project Settings > Services**. Check the project is linked to *your*
+   Unity Cloud project/organisation (relink if not). Where the Services settings ask about
+   COPPA, answer that the app **is** directed at children under 13.
+2. Unity Cloud dashboard (cloud.unity.com) > the project > **Products**: enable
+   **Authentication** (Anonymous sign-in), **Relay** and **Lobby** (Sessions use Lobby).
+3. Build to two phones and try Friends > Make a room / Join a room. If a room cannot be made,
+   the child sees "Could not make a room" and the Console shows the service error.
+No keys or secrets live in the project; anonymous sign-in needs none.
+
+### Tests
+
+EditMode `NetworkTests`: every room code round-trips through its text; junk is rejected;
+nicknames come from the lists; every message round-trips; ranking; **no text input** in any
+prefab or scene. PlayMode `OnlinePlayModeTests` (needs the built client):
+- `HostAndJoin_LatencyAndLoss_SynchronisedRace_IdenticalStandings_Smooth` - 100 ms each way,
+  3% loss: both phones show the same official order; other pets' per-frame movement strays at
+  most ~0.29 m from smooth running with no jumps (client and host views); the client's own pet
+  moves 2 frames after GO; online play adds ~3 B/frame of garbage on the client over the same
+  build racing offline (`-epAutoTest offline` baseline) and ~5 B/frame on the host over the
+  editor's own baseline.
+- `Cup_TwoChildrenTwoBots_ThreeRounds_PointsMatchOnBothPhones` - 2 children + 2 computer pets,
+  3 rounds: points after every round identical on both phones (e.g. 10/7/5/3 -> 30/21/13/11);
+  Back to room reopens the lobby.
+- `ClientKilledMidRace_ComputerPetTakesOver` - the client process is killed 8 s into the race:
+  a computer pet takes over its pet in ~4.5 s and keeps running; the results list all four.
+- `OfflineRace_StartsNoNetworking` - an offline race never creates the network service.
+- `InARoom_TheMenuOpensTheLobby` - coming back to the menu while in a room opens the lobby
+  (after any "pet unlocked" card); leaving the room returns to the online screen.
+
+Run them with the editor closed:
+`Unity.exe -batchmode -projectPath <project> -runTests -testPlatform PlayMode -testFilter EdgePals.Tests.OnlinePlayModeTests`
+(build the client first; a test is skipped, not failed, when the client is missing).
+
+## 22. What is deliberately not included yet
+
+Stickers and the trophy room (P12), audio (P13:
 the Music and Sounds switches are already saved), the tutorial (P15), real Urdu text, and the
 Edge Computing simulation. `Scripts/Edge/` is still an empty placeholder.
 

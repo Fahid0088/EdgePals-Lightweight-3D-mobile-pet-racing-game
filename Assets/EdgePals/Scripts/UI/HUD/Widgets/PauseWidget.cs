@@ -13,6 +13,8 @@ namespace EdgePals.UI
     /// settings page (music, sounds, graphics). Pausing goes through <see cref="RacePause"/>
     /// (time scale 0), so the race clock and every timer stop together. The game also pauses
     /// itself when the app loses focus mid-race, and Escape / Android Back toggles the menu.
+    /// Online (P11) the race cannot stop for one phone: the menu opens over the running race,
+    /// Restart is hidden, and Quit leaves the room (a computer pet takes over the pet).
     /// </summary>
     public sealed class PauseWidget : HudWidget
     {
@@ -64,6 +66,9 @@ namespace EdgePals.UI
         private IDeviceTierService _tiers;
 
         public bool MenuOpen => menu != null && menu.activeSelf;
+
+        /// <summary>An online race: the clock never stops for one phone.</summary>
+        private bool Online => Bound && Ctx.Manager.IsOnline;
 
         public void EditorSetup(HudButton pause, GameObject menuRoot, GameObject main, GameObject settings, TMP_Text titleText,
             HudButton[] mainButtons, HudButton[] settingsButtons, GameObject confirm, HudButton yes, HudButton no)
@@ -139,20 +144,33 @@ namespace EdgePals.UI
                 return;
             }
 
-            RacePause.Pause();
+            if (!Online)
+            {
+                RacePause.Pause();
+            }
+
             menu.SetActive(true);
+            restartButton.gameObject.SetActive(!Online);
             CloseSettings();
         }
 
         public void Resume()
         {
             menu.SetActive(false);
-            RacePause.Resume();
+            if (RacePause.IsPaused)
+            {
+                RacePause.Resume();
+            }
         }
 
         private void Restart()
         {
             Resume();
+            if (Online)
+            {
+                return;
+            }
+
             if (Ctx.Manager.IsEndless)
             {
                 // Endless keeps per-run state (hearts, the tired pet) in the scene: a fresh scene
@@ -176,6 +194,13 @@ namespace EdgePals.UI
         private void Quit()
         {
             Resume();
+            if (Online && ServiceLocator.TryGet(out IOnlineFlow flow))
+            {
+                // Leaving the room ends this phone's session; the others race on.
+                flow.LeaveRoom();
+                return;
+            }
+
             if (ServiceLocator.TryGet(out SessionService sessions) && sessions.Current != null)
             {
                 sessions.EndSession();
@@ -308,7 +333,7 @@ namespace EdgePals.UI
         /// <summary>A phone call or the home button mid-race: come back to the pause menu, not a crash into a crate.</summary>
         private void OnApplicationPause(bool paused)
         {
-            if (paused)
+            if (paused && !Online)
             {
                 Pause();
             }
@@ -316,7 +341,7 @@ namespace EdgePals.UI
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused && !Application.isEditor)
+            if (!focused && !Application.isEditor && !Online)
             {
                 Pause();
             }

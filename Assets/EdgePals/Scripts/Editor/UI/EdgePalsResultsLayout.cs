@@ -49,6 +49,7 @@ namespace EdgePals.EditorTools.UI
             m.Tile(buttons, "Cup", m.Menu.trophy, "menu.cupresults", HudFactory.Bottom, new Vector2(-330f, 110f), new Vector2(420f, 160f), t.coinColor);
             m.Tile(buttons, "Again", t.restart, "menu.again", HudFactory.Bottom, new Vector2(-330f, 110f), new Vector2(420f, 160f), t.sky);
             m.Tile(buttons, "Menu", t.home, "menu.menu", HudFactory.Bottom, new Vector2(170f, 110f), new Vector2(420f, 160f), t.coral);
+            Waiting(m, buttons, new Vector2(-330f, 110f));
 
             // ----- Cup page -----
             RectTransform cup = HudFactory.Stretch(page, "Cup");
@@ -67,6 +68,7 @@ namespace EdgePals.EditorTools.UI
             RectTransform cupButtons = HudFactory.Stretch(cup, "Buttons");
             m.Tile(cupButtons, "Again", t.restart, "menu.again", HudFactory.Bottom, new Vector2(-250f, 110f), new Vector2(420f, 160f), t.sky);
             m.Tile(cupButtons, "Menu", t.home, "menu.menu", HudFactory.Bottom, new Vector2(250f, 110f), new Vector2(420f, 160f), t.coral);
+            Waiting(m, cupButtons, new Vector2(-250f, 110f));
             cup.gameObject.SetActive(false);
 
             // ----- Coins flying into the counter (drawn on top) -----
@@ -94,6 +96,17 @@ namespace EdgePals.EditorTools.UI
             who.fontSharedMaterial = t.font.material;
             m.Value(plate.transform, "Value", "+10", HudFactory.Centre, new Vector2(200f, 0f), new Vector2(150f, 80f), 44f, TextAlignmentOptions.Right,
                 t.coral);
+        }
+
+        /// <summary>Online (P11): "Waiting for the host..." where the host-only button would be.</summary>
+        private static void Waiting(MenuFactory m, Transform parent, Vector2 position)
+        {
+            Image pill = m.Panel(parent, "Waiting", HudFactory.Bottom, position, new Vector2(420f, 160f));
+            TextMeshProUGUI text = m.Value(pill.transform, "Text", "Waiting for the host", HudFactory.Centre, Vector2.zero, new Vector2(380f, 140f), 40f,
+                TextAlignmentOptions.Center, m.Theme.darkText);
+            text.fontSharedMaterial = m.Theme.font.material;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            pill.gameObject.SetActive(false);
         }
     }
 }

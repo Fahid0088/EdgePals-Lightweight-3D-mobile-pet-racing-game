@@ -270,6 +270,72 @@ MonoBehaviour:
     text: Silver
   - key: trophy.Gold
     text: Gold
+  - key: net.title
+    text: Play with friends
+  - key: net.host
+    text: Make a room
+  - key: net.join
+    text: Join a room
+  - key: net.quick
+    text: Quick Race
+  - key: net.join.go
+    text: Join
+  - key: net.join.step0
+    text: Pick the first word
+  - key: net.join.step1
+    text: Pick the animal
+  - key: net.join.step2
+    text: Pick the first number
+  - key: net.join.step3
+    text: Pick the second number
+  - key: net.join.step4
+    text: Tap Join!
+  - key: net.connecting
+    text: Connecting...
+  - key: net.mode.online
+    text: Race with friends anywhere
+  - key: net.mode.local
+    text: 'Test mode: this computer or the same Wi-Fi'
+  - key: net.safety
+    text: No chatting, no names - just pets, waves and hearts
+  - key: net.parent.needed
+    text: Ask a grown-up to switch on online play in the parent area
+  - key: net.error.host
+    text: Could not make a room. Try again soon!
+  - key: net.error.join
+    text: Could not find that room. Check the code!
+  - key: net.error.quick
+    text: Could not find a race. Try again soon!
+  - key: net.code
+    text: Room code
+  - key: net.bot
+    text: Computer pet
+  - key: net.empty
+    text: Waiting...
+  - key: net.ready.on
+    text: Ready!
+  - key: net.ready.off
+    text: Ready?
+  - key: net.mode.cup
+    text: Cup
+  - key: net.mode.single
+    text: One race
+  - key: net.wait.ready
+    text: Waiting for everyone to be ready
+  - key: net.wait.host
+    text: Waiting for the host to start
+  - key: net.quick.wait
+    text: Starting soon - computer pets fill empty places
+  - key: net.leave.ask
+    text: Leave the room?
+  - key: net.roomclosed
+    text: The room has closed. Well played!
+  - key: net.waiting
+    text: Waiting for the host
+  - key: net.hostleft
+    text: Race ended - well done!
+  - key: net.backtoroom
+    text: Back to room
   - key: sig.happy_bark.desc
     text: 'Happy Bark: a bubble shield and bonus coins'
   - key: sig.cat_dash.desc

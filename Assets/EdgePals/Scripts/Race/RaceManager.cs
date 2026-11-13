@@ -165,6 +165,41 @@ namespace EdgePals.Race
             IsEndless = endless;
         }
 
+        // -----------------------------------------------------------------
+        // P11 online races
+        // -----------------------------------------------------------------
+
+        private bool _startHeld;
+        private IOnlineRaceAuthority _authority;
+        private readonly List<OnlinePlacing> _onlinePlacings = new List<OnlinePlacing>(4);
+
+        /// <summary>Holds the race on the start line until <see cref="ReleaseStart"/> (synchronised countdown).</summary>
+        public void HoldStart()
+        {
+            _startHeld = true;
+        }
+
+        /// <summary>Starts the countdown now (all phones release at the same server time).</summary>
+        public void ReleaseStart()
+        {
+            _startHeld = false;
+            if (_state == RaceState.Waiting)
+            {
+                _stateTimer = waitingSeconds;
+            }
+        }
+
+        /// <summary>
+        /// Online: the room decides when the race is over and what the placings are (the host's
+        /// official result), so every phone shows the same standings. Null offline.
+        /// </summary>
+        public void SetOnlineAuthority(IOnlineRaceAuthority authority)
+        {
+            _authority = authority;
+        }
+
+        public bool IsOnline => _authority != null;
+
         /// <summary>Ends a running race right now (Endless: out of hearts). Results follow as usual.</summary>
         public void EndRaceNow()
         {
@@ -304,7 +339,7 @@ namespace EdgePals.Race
 
         private void TickWaiting()
         {
-            if (_stateTimer < waitingSeconds)
+            if (_startHeld || _stateTimer < waitingSeconds)
             {
                 return;
             }
@@ -383,7 +418,8 @@ namespace EdgePals.Race
             UpdateStandings();
             UpdateStreamingWindow();
 
-            if (ShouldCompleteRace())
+            // Online, the room ends the race for everyone at once (EndRaceNow).
+            if (_authority == null && ShouldCompleteRace())
             {
                 CompleteRace();
             }
@@ -392,6 +428,12 @@ namespace EdgePals.Race
         private void TickRaceComplete()
         {
             if (_stateTimer < resultsDelaySeconds)
+            {
+                return;
+            }
+
+            // Online: wait for the host's official placings.
+            if (_authority != null && !_authority.TryGetPlacings(_onlinePlacings))
             {
                 return;
             }
@@ -532,6 +574,10 @@ namespace EdgePals.Race
         private RaceResults GenerateResults()
         {
             _resultBuffer.Clear();
+            if (_authority != null && _onlinePlacings.Count > 0)
+            {
+                return GenerateOnlineResults();
+            }
 
             // P08: score, coins, stars, style counts and best combo from the scene's ScoreSystem.
             ServiceLocator.TryGet(out IRacerStatsProvider stats);
@@ -567,6 +613,55 @@ namespace EdgePals.Race
                 ElapsedSeconds,
                 director.PawCoins,
                 director.Stars,
+                new List<RacerResult>(_resultBuffer),
+                director.TotalStars,
+                IsEndless);
+        }
+
+        /// <summary>Results in the host's order, with each racer's reported stats (P11).</summary>
+        private RaceResults GenerateOnlineResults()
+        {
+            _onlinePlacings.Sort((a, b) => a.Position.CompareTo(b.Position));
+            for (int i = 0; i < _onlinePlacings.Count; i++)
+            {
+                OnlinePlacing placing = _onlinePlacings[i];
+                RaceParticipant participant = placing.RacerId >= 0 && placing.RacerId < participants.Count ? participants[placing.RacerId] : null;
+                if (participant == null)
+                {
+                    continue;
+                }
+
+                participant.Position = placing.Position;
+                _resultBuffer.Add(new RacerResult(
+                    participant.DisplayName,
+                    participant.IsPlayer,
+                    placing.Position,
+                    placing.Finished,
+                    placing.FinishTime,
+                    placing.Distance,
+                    placing.ObstacleHits,
+                    participant.RacerId,
+                    placing.Stats,
+                    0,
+                    participant.PetId));
+            }
+
+            TrackDefinition track = director.TrackDefinition;
+            RacerResult player = default;
+            for (int i = 0; i < _resultBuffer.Count; i++)
+            {
+                if (_resultBuffer[i].IsPlayer)
+                {
+                    player = _resultBuffer[i];
+                }
+            }
+
+            return new RaceResults(
+                track != null ? track.TrackId : "unknown",
+                track != null ? track.DisplayName : "Race",
+                ElapsedSeconds,
+                player.Stats.Coins,
+                player.Stats.Stars,
                 new List<RacerResult>(_resultBuffer),
                 director.TotalStars,
                 IsEndless);

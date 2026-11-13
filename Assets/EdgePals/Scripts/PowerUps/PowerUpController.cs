@@ -173,7 +173,8 @@ namespace EdgePals.PowerUps
         /// <summary>A bubble was popped by this pet.</summary>
         public void Collect(PowerUpDefinition definition)
         {
-            if (definition == null)
+            // P11: a networked pet collects on its own phone, never on this one.
+            if (definition == null || _runner != null && _runner.IsPuppet)
             {
                 return;
             }

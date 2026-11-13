@@ -90,7 +90,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2468813639553475147
+--- !u!1 &2616442211263451965
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -98,9 +98,112 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 443207381556463186}
-  - component: {fileID: 6778236653362424033}
-  - component: {fileID: 7318679565906285884}
+  - component: {fileID: 3084847934841937989}
+  m_Layer: 0
+  m_Name: Dressing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3084847934841937989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2616442211263451965}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 481420521825946161}
+  - {fileID: 2218728724258394675}
+  m_Father: {fileID: 513644079434750270}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5207924595423257608
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 513644079434750270}
+  - component: {fileID: 7318993435760076830}
+  m_Layer: 0
+  m_Name: S_VeryEasy_FirstHop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &513644079434750270
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5207924595423257608}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7253934631503545934}
+  - {fileID: 2676414394566071186}
+  - {fileID: 8186229627941538618}
+  - {fileID: 3084847934841937989}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7318993435760076830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5207924595423257608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffda0a45a2dd99a47ab69efd0f477492, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.Gameplay.TrackSegmentAuthoring
+  segmentName: S_VeryEasy_FirstHop
+  difficulty: 0
+  length: 30
+  obstacles:
+  - definition: {fileID: 11400000, guid: 600896a4dcebe1b4db7978aaa244c87e, type: 2}
+    lane: 1
+    distanceAlongSegment: 16
+    arrivalLaneOffset: 0
+  collectibles:
+  - definition: {fileID: 11400000, guid: a9a7ea2438515f343b4e8382b6b479f9, type: 2}
+    lane: 1
+    distanceAlongSegment: 8
+    count: 3
+    spacing: 2
+    heightOverride: 0
+  - definition: {fileID: 11400000, guid: 053fb9e339c4782449eb48218c2a6030, type: 2}
+    lane: 1
+    distanceAlongSegment: 16
+    count: 1
+    spacing: 1
+    heightOverride: 2.1
+  gizmoConfig: {fileID: 11400000, guid: 607343d91205be746ac4c1d3ac3ae627, type: 2}
+--- !u!1 &6992878569434218213
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 481420521825946161}
+  - component: {fileID: 5414432249042883750}
+  - component: {fileID: 7246206919890417967}
   m_Layer: 0
   m_Name: Solid
   m_TagString: Untagged
@@ -108,36 +211,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &443207381556463186
+--- !u!4 &481420521825946161
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2468813639553475147}
+  m_GameObject: {fileID: 6992878569434218213}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7162121952358736527}
+  m_Father: {fileID: 3084847934841937989}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6778236653362424033
+--- !u!33 &5414432249042883750
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2468813639553475147}
+  m_GameObject: {fileID: 6992878569434218213}
   m_Mesh: {fileID: 4300000, guid: 7dd4632bd9e92df4fbe0b0bb37caaecd, type: 2}
---- !u!23 &7318679565906285884
+--- !u!23 &7246206919890417967
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2468813639553475147}
+  m_GameObject: {fileID: 6992878569434218213}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -180,7 +283,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5207924595423257608
+--- !u!1 &6996221736388280826
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -188,112 +291,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 513644079434750270}
-  - component: {fileID: 7318993435760076830}
-  m_Layer: 0
-  m_Name: S_VeryEasy_FirstHop
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &513644079434750270
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5207924595423257608}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7253934631503545934}
-  - {fileID: 2676414394566071186}
-  - {fileID: 8186229627941538618}
-  - {fileID: 7162121952358736527}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7318993435760076830
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5207924595423257608}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ffda0a45a2dd99a47ab69efd0f477492, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: EdgePals.Runtime::EdgePals.Gameplay.TrackSegmentAuthoring
-  segmentName: S_VeryEasy_FirstHop
-  difficulty: 0
-  length: 30
-  obstacles:
-  - definition: {fileID: 11400000, guid: 600896a4dcebe1b4db7978aaa244c87e, type: 2}
-    lane: 1
-    distanceAlongSegment: 16
-    arrivalLaneOffset: 0
-  collectibles:
-  - definition: {fileID: 11400000, guid: a9a7ea2438515f343b4e8382b6b479f9, type: 2}
-    lane: 1
-    distanceAlongSegment: 8
-    count: 3
-    spacing: 2
-    heightOverride: 0
-  - definition: {fileID: 11400000, guid: 053fb9e339c4782449eb48218c2a6030, type: 2}
-    lane: 1
-    distanceAlongSegment: 16
-    count: 1
-    spacing: 1
-    heightOverride: 2.1
-  gizmoConfig: {fileID: 11400000, guid: 607343d91205be746ac4c1d3ac3ae627, type: 2}
---- !u!1 &5566135861345808878
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7162121952358736527}
-  m_Layer: 0
-  m_Name: Dressing
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7162121952358736527
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5566135861345808878}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 443207381556463186}
-  - {fileID: 8300264081057047963}
-  m_Father: {fileID: 513644079434750270}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5878785226220501751
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8300264081057047963}
-  - component: {fileID: 81024875347046695}
-  - component: {fileID: 1258398642294161261}
+  - component: {fileID: 2218728724258394675}
+  - component: {fileID: 3116012824203009067}
+  - component: {fileID: 3764705034176890614}
   m_Layer: 0
   m_Name: Foliage
   m_TagString: Untagged
@@ -301,36 +301,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8300264081057047963
+--- !u!4 &2218728724258394675
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5878785226220501751}
+  m_GameObject: {fileID: 6996221736388280826}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7162121952358736527}
+  m_Father: {fileID: 3084847934841937989}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &81024875347046695
+--- !u!33 &3116012824203009067
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5878785226220501751}
+  m_GameObject: {fileID: 6996221736388280826}
   m_Mesh: {fileID: 4300000, guid: 35f77e4a95b4b9e48b0d865a0e7507fe, type: 2}
---- !u!23 &1258398642294161261
+--- !u!23 &3764705034176890614
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5878785226220501751}
+  m_GameObject: {fileID: 6996221736388280826}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1

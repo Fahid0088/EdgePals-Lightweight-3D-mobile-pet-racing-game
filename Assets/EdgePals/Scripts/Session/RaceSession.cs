@@ -41,6 +41,11 @@ namespace EdgePals.Session
         /// <summary>True once every round has been recorded.</summary>
         public bool IsComplete { get; private set; }
 
+        /// <summary>P11: the online room's lineup for this race, or null offline.</summary>
+        public OnlineLineup Online { get; set; }
+
+        public bool IsOnline => Online != null;
+
         public static RaceSession ForCup(CupDefinition cup, string petId, AiSkillTier difficulty)
         {
             return new RaceSession { Mode = GameModeType.Cup, Cup = cup, PlayerPetId = petId ?? string.Empty, Difficulty = difficulty };

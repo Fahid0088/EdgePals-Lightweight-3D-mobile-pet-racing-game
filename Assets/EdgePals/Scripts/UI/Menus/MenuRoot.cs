@@ -107,6 +107,13 @@ namespace EdgePals.UI
             }
 
             router.Initialize(Context);
+
+            // Back from an online race to the room (P11): reopen the lobby.
+            if (EdgePals.Network.NetworkService.Existing != null && EdgePals.Network.NetworkService.Existing.Room != null)
+            {
+                router.Push("online");
+            }
+
             CelebrateUnlocks();
         }
 

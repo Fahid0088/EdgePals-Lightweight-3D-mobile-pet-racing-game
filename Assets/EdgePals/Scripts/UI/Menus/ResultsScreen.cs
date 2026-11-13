@@ -125,6 +125,7 @@ namespace EdgePals.UI
             Active("Race/Buttons/Next", cup && !_session.IsComplete);
             Active("Race/Buttons/Cup", cup && _session.IsComplete);
             Active("Race/Buttons/Again", !cup && _session != null);
+            ApplyOnline(cup);
             if (_results == null)
             {
                 Active("Race/Placings", false);
@@ -266,16 +267,36 @@ namespace EdgePals.UI
 
         public void NextRound()
         {
+            if (_session != null && _session.IsOnline)
+            {
+                // Online the host moves everyone on together.
+                OnlineFlow()?.HostNextRound();
+                return;
+            }
+
             _sessions.Continue();
         }
 
         public void RaceAgain()
         {
+            if (_session != null && _session.IsOnline)
+            {
+                OnlineFlow()?.HostBackToRoom();
+                return;
+            }
+
             _sessions.StartAgain();
         }
 
         public void GoToMenu()
         {
+            IOnlineFlow flow = _session != null && _session.IsOnline ? OnlineFlow() : null;
+            if (flow != null && flow.IsConnected)
+            {
+                flow.LeaveRoom();
+                return;
+            }
+
             if (_session != null)
             {
                 _sessions.EndSession();
@@ -384,6 +405,66 @@ namespace EdgePals.UI
             flight.Time.Start(0.6f);
             flyer.position = flight.From;
             _flights.Add(flight);
+        }
+
+        // -----------------------------------------------------------------
+        // Online rooms (P11)
+        // -----------------------------------------------------------------
+
+        private static IOnlineFlow OnlineFlow()
+        {
+            return ServiceLocator.TryGet(out IOnlineFlow flow) ? flow : null;
+        }
+
+        /// <summary>
+        /// Online, only the host moves the room on (Next Round, or Back to the room); everyone
+        /// else sees "Waiting for the host". If the host has gone, the race was ended kindly
+        /// and Menu is the way out.
+        /// </summary>
+        private void ApplyOnline(bool cup)
+        {
+            bool online = _session != null && _session.IsOnline;
+            if (!online)
+            {
+                ActiveIfPresent("Race/Buttons/Waiting", false);
+                ActiveIfPresent("Cup/Buttons/Waiting", false);
+                return;
+            }
+
+            IOnlineFlow flow = OnlineFlow();
+            bool connected = flow != null && flow.IsConnected;
+            bool host = connected && flow.IsHost;
+            bool cupDone = cup && _session.IsComplete;
+            Active("Race/Buttons/Next", host && cup && !cupDone);
+            Active("Race/Buttons/Again", host && !cup);
+            Active("Cup/Buttons/Again", host);
+            string room = T("net.backtoroom");
+            SetText("Race/Buttons/Again/Label", room);
+            SetText("Cup/Buttons/Again/Label", room);
+
+            string wait = connected ? T("net.waiting") : T("net.hostleft");
+            ActiveIfPresent("Race/Buttons/Waiting", !host && !cupDone);
+            ActiveIfPresent("Cup/Buttons/Waiting", !host);
+            Transform raceWait = transform.Find("Race/Buttons/Waiting/Text");
+            Transform cupWait = transform.Find("Cup/Buttons/Waiting/Text");
+            if (raceWait != null)
+            {
+                raceWait.GetComponent<TMP_Text>().text = wait;
+            }
+
+            if (cupWait != null)
+            {
+                cupWait.GetComponent<TMP_Text>().text = wait;
+            }
+        }
+
+        private void ActiveIfPresent(string path, bool active)
+        {
+            Transform part = transform.Find(path);
+            if (part != null)
+            {
+                part.gameObject.SetActive(active);
+            }
         }
 
         private void SetText(string path, string text)

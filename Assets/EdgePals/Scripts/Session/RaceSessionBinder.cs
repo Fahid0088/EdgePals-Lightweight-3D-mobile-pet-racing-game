@@ -77,6 +77,12 @@ namespace EdgePals.Session
                 director.SetSeedOverride(Session.RunSeed);
             }
 
+            // P11: every phone in the room builds the same track from the host's seed.
+            if (Session.Online != null)
+            {
+                director.SetSeedOverride(SeedUtility.Combine(Session.Online.Seed, Session.RoundIndex, 11));
+            }
+
             if (Session.Mode == GameModeType.Endless)
             {
                 SetUpEndless();

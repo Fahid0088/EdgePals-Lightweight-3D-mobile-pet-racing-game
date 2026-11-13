@@ -32,6 +32,9 @@ namespace EdgePals.EditorTools.UI
                 Save(Credits(m)),
                 Save(ParentGate(m)),
                 Save(ParentArea(m)),
+                Save(Online(m)),
+                Save(Join(m)),
+                Save(Lobby(m)),
                 Save(Confirm(m)),
                 Save(Message(m))
             };
@@ -463,6 +466,122 @@ namespace EdgePals.EditorTools.UI
             text.textWrappingMode = TextWrappingModes.Normal;
             HudButton ok = m.Tile(root, "Ok", m.Menu.check, "menu.ok", HudFactory.Centre, new Vector2(0f, -200f), new Vector2(320f, 140f), t.mint);
             screen.EditorSetup(text, icon, ok);
+            return screen.gameObject;
+        }
+
+        // -----------------------------------------------------------------
+        // Multiplayer (P11)
+        // -----------------------------------------------------------------
+
+        private static GameObject Online(MenuFactory m)
+        {
+            HudTheme t = m.Theme;
+            var screen = Screen<OnlineScreen>("online");
+            Transform root = screen.transform;
+            m.Backdrop(root);
+            m.Title(root, "net.title");
+            m.Back(root);
+            RectTransform buttons = HudFactory.Stretch(root, "Buttons");
+            m.Tile(buttons, "Host", m.Menu.friends, "net.host", HudFactory.Centre, new Vector2(-560f, 60f), new Vector2(480f, 380f), t.mint);
+            m.Tile(buttons, "Join", t.play, "net.join", HudFactory.Centre, new Vector2(0f, 60f), new Vector2(480f, 380f), t.sky);
+            m.Tile(buttons, "Quick", t.finishFlag, "net.quick", HudFactory.Centre, new Vector2(560f, 60f), new Vector2(480f, 380f), t.coral);
+            m.Value(root, "Status", "", HudFactory.Centre, new Vector2(0f, -280f), new Vector2(1500f, 110f), 52f, TextAlignmentOptions.Center, t.textColor);
+            m.Label(root, "Safety", "net.safety", HudFactory.Centre, new Vector2(0f, -400f), new Vector2(1500f, 90f), 36f, TextAlignmentOptions.Center, t.textColor);
+            return screen.gameObject;
+        }
+
+        private static GameObject Join(MenuFactory m)
+        {
+            HudTheme t = m.Theme;
+            var screen = Screen<JoinScreen>("join");
+            Transform root = screen.transform;
+            m.Backdrop(root);
+            m.Title(root, "net.join");
+            m.Back(root);
+            m.Panel(root, "CodePanel", HudFactory.Centre, new Vector2(0f, 300f), new Vector2(1100f, 140f));
+            m.Value(root, "Code", "? - ? - ??", HudFactory.Centre, new Vector2(0f, 300f), new Vector2(1060f, 130f), 80f, TextAlignmentOptions.Center, t.darkText)
+                .fontSharedMaterial = t.font.material;
+            m.Value(root, "Hint", "Pick the first word", HudFactory.Centre, new Vector2(0f, 190f), new Vector2(1100f, 80f), 48f, TextAlignmentOptions.Center, t.textColor);
+            RectTransform grid = HudFactory.Stretch(root, "Grid");
+            Color[] colours = { t.sky, t.mint, t.lavender, t.coral };
+            for (int i = 0; i < 16; i++)
+            {
+                int column = i % 4;
+                int row = i / 4;
+                m.TextButton(grid, "K" + i, "Sunny", new Vector2(-640f + column * 360f, 60f - row * 150f), new Vector2(330f, 130f), colours[row]);
+            }
+
+            m.H.RoundButton(root, "Delete", t.back, HudFactory.Centre, new Vector2(800f, 60f), 150f, t.coral, out _);
+            m.Tile(root, "Go", m.Menu.check, "net.join.go", HudFactory.Centre, new Vector2(760f, -300f), new Vector2(300f, 170f), t.mint);
+            return screen.gameObject;
+        }
+
+        private static GameObject Lobby(MenuFactory m)
+        {
+            HudTheme t = m.Theme;
+            var screen = Screen<LobbyScreen>("lobby");
+            Transform root = screen.transform;
+            m.Backdrop(root);
+            m.Back(root);
+            m.Label(root, "CodeLabel", "net.code", HudFactory.Top, new Vector2(0f, -60f), new Vector2(700f, 60f), 40f, TextAlignmentOptions.Center, t.textColor);
+            m.Value(root, "Code", "SUNNY-CAT-42", HudFactory.Top, new Vector2(0f, -135f), new Vector2(1100f, 110f), 88f, TextAlignmentOptions.Center, t.coinColor);
+            m.Value(root, "Countdown", "20", HudFactory.TopRight, new Vector2(-130f, -110f), new Vector2(180f, 140f), 96f, TextAlignmentOptions.Center, t.coral);
+
+            // Four places.
+            RectTransform cards = HudFactory.Stretch(root, "Cards");
+            for (int i = 0; i < 4; i++)
+            {
+                RectTransform card = HudFactory.Rect(cards, "Card" + i, HudFactory.Centre, new Vector2(-645f + i * 430f, 150f), new Vector2(400f, 330f));
+                Image you = m.H.Image(card, "You", t.panel, HudFactory.Centre, Vector2.zero, new Vector2(420f, 350f), t.coinColor);
+                you.gameObject.SetActive(false);
+                m.Panel(card, "Panel", HudFactory.Centre, Vector2.zero, new Vector2(400f, 330f));
+                m.H.Image(card, "Disc", t.circle, HudFactory.Centre, new Vector2(0f, 45f), new Vector2(190f, 190f), t.sky);
+                m.H.Image(card, "Head", t.fallbackHead, HudFactory.Centre, new Vector2(0f, 45f), new Vector2(170f, 170f));
+                TextMeshProUGUI nick = m.Value(card, "Name", "Brave Bunny 12", HudFactory.Centre, new Vector2(0f, -110f), new Vector2(380f, 80f), 40f,
+                    TextAlignmentOptions.Center, t.darkText);
+                nick.fontSharedMaterial = t.font.material;
+                Image ready = m.H.Image(card, "Ready", t.circle, HudFactory.Centre, new Vector2(-150f, 130f), new Vector2(80f, 80f), t.mint);
+                m.H.Image(ready.transform, "Tick", m.Menu.check, HudFactory.Centre, Vector2.zero, new Vector2(60f, 60f));
+                ready.gameObject.SetActive(false);
+                Image emote = m.H.Image(card, "Emote", t.heart, HudFactory.Centre, new Vector2(150f, 130f), new Vector2(100f, 100f));
+                emote.gameObject.SetActive(false);
+            }
+
+            // The host's choices.
+            RectTransform host = HudFactory.Stretch(root, "Host");
+            m.Tile(host, "Mode", m.Menu.trophy, "net.mode.cup", HudFactory.Centre, new Vector2(-600f, -110f), new Vector2(420f, 140f), t.mint, false, false);
+            HudButton prev = m.H.RoundButton(host, "Prev", t.back, HudFactory.Centre, new Vector2(-260f, -110f), 120f, t.sky, out _);
+            prev.name = "Prev";
+            m.Panel(host, "ChoicePanel", HudFactory.Centre, new Vector2(0f, -110f), new Vector2(380f, 120f));
+            m.Value(host, "Choice", "Sunny Cup", HudFactory.Centre, new Vector2(0f, -110f), new Vector2(360f, 110f), 46f, TextAlignmentOptions.Center, t.darkText)
+                .fontSharedMaterial = t.font.material;
+            HudButton next = m.H.RoundButton(host, "Next", t.play, HudFactory.Centre, new Vector2(260f, -110f), 120f, t.sky, out _);
+            next.name = "Next";
+            m.Tile(host, "Difficulty", m.Menu.difficulty[1], "menu.normal", HudFactory.Centre, new Vector2(600f, -110f), new Vector2(420f, 140f), t.lavender,
+                false, false);
+
+            // This child's pet and Ready.
+            RectTransform pet = HudFactory.Stretch(root, "Pet");
+            HudButton petPrev = m.H.RoundButton(pet, "Prev", t.back, HudFactory.Centre, new Vector2(-840f, -360f), 130f, t.sky, out _);
+            petPrev.name = "Prev";
+            HudButton petNext = m.H.RoundButton(pet, "Next", t.play, HudFactory.Centre, new Vector2(-660f, -360f), 130f, t.sky, out _);
+            petNext.name = "Next";
+            m.Tile(root, "ReadyButton", m.Menu.check, "net.ready.off", HudFactory.Centre, new Vector2(-370f, -360f), new Vector2(340f, 150f), t.mint, false, false);
+
+            // Preset emotes: the only way to "talk".
+            RectTransform emotes = HudFactory.Stretch(root, "Emotes");
+            string[] names = { "Wave", "Heart", "ThumbsUp", "Laugh" };
+            Sprite[] icons = { m.Menu.hand, t.heart, m.Menu.check, t.sparkle };
+            Color[] tints = { t.sky, t.coral, t.mint, t.lavender };
+            for (int i = 0; i < names.Length; i++)
+            {
+                HudButton emote = m.H.RoundButton(emotes, names[i], icons[i], HudFactory.Centre, new Vector2(-90f + i * 150f, -360f), 130f, tints[i], out _);
+                emote.name = names[i];
+            }
+
+            m.Tile(root, "Start", t.play, "menu.go", HudFactory.Centre, new Vector2(700f, -360f), new Vector2(420f, 170f), t.mint);
+            m.Value(root, "Waiting", "Waiting for the host", HudFactory.Centre, new Vector2(700f, -230f), new Vector2(560f, 80f), 40f,
+                TextAlignmentOptions.Center, t.textColor);
             return screen.gameObject;
         }
     }

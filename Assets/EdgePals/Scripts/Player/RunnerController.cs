@@ -160,6 +160,69 @@ namespace EdgePals.Player
 
         public bool IsSliding => _slide != null && _slide.IsSliding;
 
+        // -----------------------------------------------------------------
+        // P11 puppet mode: another player's pet (or a bot simulated on the host), shown from
+        // the network. It runs the same lane, jump and slide controllers - so the rig, face
+        // and fur animate exactly like a local pet - but its distance comes from the network
+        // and it ignores input, obstacles and pickups. Offline races never use this.
+        // -----------------------------------------------------------------
+
+        private float _puppetDistance;
+
+        /// <summary>Driven by the network instead of its own simulation.</summary>
+        public bool IsPuppet { get; private set; }
+
+        public void SetPuppet(bool puppet)
+        {
+            IsPuppet = puppet;
+            _puppetDistance = _position.z;
+            _jumpBufferTimer = 0f;
+            _slideBufferTimer = 0f;
+        }
+
+        /// <summary>The latest interpolated network state for a puppet. Call every frame.</summary>
+        public void ApplyPuppetState(float distance, int lane, bool airborne, bool sliding, float speed)
+        {
+            if (!IsPuppet || !_isReady)
+            {
+                return;
+            }
+
+            _puppetDistance = distance;
+            ForwardSpeed = Mathf.Max(0f, speed);
+            if (_tuning.IsValidLane(lane) && lane != _lane.CurrentLane)
+            {
+                int step = lane - _lane.CurrentLane;
+                if (Mathf.Abs(step) == 1 && !_lane.IsChangingLanes)
+                {
+                    _lane.RequestLaneChange(step);
+                }
+                else if (Mathf.Abs(step) > 1)
+                {
+                    _lane.Initialise(_tuning, lane);
+                }
+            }
+
+            if (airborne && !_jump.IsAirborne && !_slide.IsSliding)
+            {
+                _jump.TryJump();
+            }
+
+            if (sliding && !_slide.IsSliding && !_jump.IsAirborne)
+            {
+                _slide.TrySlide();
+            }
+        }
+
+        /// <summary>A puppet's stumble, for the face and rig only (its speed comes from the network).</summary>
+        public void PuppetStumble(ObstacleKind kind)
+        {
+            if (IsPuppet)
+            {
+                Stumbled?.Invoke(kind);
+            }
+        }
+
         public void OnObstacleHit(ObstacleKind kind)
         {
             // The speed penalty is the race director's business; this is only the reaction.
@@ -262,6 +325,7 @@ namespace EdgePals.Player
             transform.position = _position;
 
             _isReady = true;
+            _puppetDistance = _position.z;
         }
 
         private void Update()
@@ -280,6 +344,16 @@ namespace EdgePals.Player
             _lane.Tick(deltaTime);
             _jump.Tick(deltaTime);
             _slide.Tick(deltaTime);
+
+            if (IsPuppet)
+            {
+                _position.z = _puppetDistance;
+                _position.x = _lane.HorizontalPosition;
+                _position.y = _jump.DisplayHeight;
+                transform.position = _position;
+                _rigidbody.MovePosition(_position);
+                return;
+            }
 
             // After the ticks, so an action buffered while airborne or crouching fires on the
             // very frame it becomes legal rather than one frame later.
@@ -395,7 +469,7 @@ namespace EdgePals.Player
             // Gated on this pet's own state, not the race's: a pet that has finished stops
             // taking commands while the rest of the field is still running. A paused game
             // (time scale 0) takes none either, so nothing queues up behind the pause menu.
-            if (!_isReady || !InputEnabled || Time.timeScale <= 0f)
+            if (!_isReady || !InputEnabled || IsPuppet || Time.timeScale <= 0f)
             {
                 return;
             }

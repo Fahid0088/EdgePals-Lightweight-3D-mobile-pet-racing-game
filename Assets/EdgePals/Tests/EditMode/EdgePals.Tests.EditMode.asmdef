@@ -3,6 +3,10 @@
     "rootNamespace": "EdgePals.Tests",
     "references": [
         "EdgePals.Runtime",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

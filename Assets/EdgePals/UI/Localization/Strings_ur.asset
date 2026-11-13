@@ -270,6 +270,72 @@ MonoBehaviour:
     text: 'TODO(ur): Silver'
   - key: trophy.Gold
     text: 'TODO(ur): Gold'
+  - key: net.title
+    text: 'TODO(ur): Play with friends'
+  - key: net.host
+    text: 'TODO(ur): Make a room'
+  - key: net.join
+    text: 'TODO(ur): Join a room'
+  - key: net.quick
+    text: 'TODO(ur): Quick Race'
+  - key: net.join.go
+    text: 'TODO(ur): Join'
+  - key: net.join.step0
+    text: 'TODO(ur): Pick the first word'
+  - key: net.join.step1
+    text: 'TODO(ur): Pick the animal'
+  - key: net.join.step2
+    text: 'TODO(ur): Pick the first number'
+  - key: net.join.step3
+    text: 'TODO(ur): Pick the second number'
+  - key: net.join.step4
+    text: 'TODO(ur): Tap Join!'
+  - key: net.connecting
+    text: 'TODO(ur): Connecting...'
+  - key: net.mode.online
+    text: 'TODO(ur): Race with friends anywhere'
+  - key: net.mode.local
+    text: 'TODO(ur): Test mode: this computer or the same Wi-Fi'
+  - key: net.safety
+    text: 'TODO(ur): No chatting, no names - just pets, waves and hearts'
+  - key: net.parent.needed
+    text: 'TODO(ur): Ask a grown-up to switch on online play in the parent area'
+  - key: net.error.host
+    text: 'TODO(ur): Could not make a room. Try again soon!'
+  - key: net.error.join
+    text: 'TODO(ur): Could not find that room. Check the code!'
+  - key: net.error.quick
+    text: 'TODO(ur): Could not find a race. Try again soon!'
+  - key: net.code
+    text: 'TODO(ur): Room code'
+  - key: net.bot
+    text: 'TODO(ur): Computer pet'
+  - key: net.empty
+    text: 'TODO(ur): Waiting...'
+  - key: net.ready.on
+    text: 'TODO(ur): Ready!'
+  - key: net.ready.off
+    text: 'TODO(ur): Ready?'
+  - key: net.mode.cup
+    text: 'TODO(ur): Cup'
+  - key: net.mode.single
+    text: 'TODO(ur): One race'
+  - key: net.wait.ready
+    text: 'TODO(ur): Waiting for everyone to be ready'
+  - key: net.wait.host
+    text: 'TODO(ur): Waiting for the host to start'
+  - key: net.quick.wait
+    text: 'TODO(ur): Starting soon - computer pets fill empty places'
+  - key: net.leave.ask
+    text: 'TODO(ur): Leave the room?'
+  - key: net.roomclosed
+    text: 'TODO(ur): The room has closed. Well played!'
+  - key: net.waiting
+    text: 'TODO(ur): Waiting for the host'
+  - key: net.hostleft
+    text: 'TODO(ur): Race ended - well done!'
+  - key: net.backtoroom
+    text: 'TODO(ur): Back to room'
   - key: sig.happy_bark.desc
     text: 'TODO(ur): Happy Bark: a bubble shield and bonus coins'
   - key: sig.cat_dash.desc

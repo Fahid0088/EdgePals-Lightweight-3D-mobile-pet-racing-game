@@ -30,7 +30,10 @@ namespace EdgePals.Race
         // P08 scoring and Endless.
         ScoreChanged = 19,
         ComboChanged = 20,
-        HeartsChanged = 21
+        HeartsChanged = 21,
+
+        // P11 online. REAL measurements, never simulated: ValueA = round-trip time in ms.
+        NetworkRtt = 22
     }
 
     /// <summary>Bit flags carried by <see cref="RaceEventType.PositionSample"/> in <see cref="RaceEventData.ValueB"/>.</summary>
@@ -75,6 +78,7 @@ namespace EdgePals.Race
     /// | ScoreChanged      | score (throttled ~10 Hz)    | combo multiplier        | -             |
     /// | ComboChanged      | combo multiplier (1-5)      | combo steps             | -             |
     /// | HeartsChanged     | hearts left (Endless)       | hearts at start         | -             |
+    /// | NetworkRtt        | REAL measured RTT, ms       | 1 = host, 0 = client    | -             |
     ///
     /// RacerId is -1 for race-wide events (RaceStateChanged).
     /// </summary>

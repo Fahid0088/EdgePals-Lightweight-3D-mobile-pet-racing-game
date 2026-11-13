@@ -200,6 +200,41 @@ namespace EdgePals.EditorTools.UI
             Add("trophy.Silver", "Silver");
             Add("trophy.Gold", "Gold");
 
+            // ----- Multiplayer (P11). No free text anywhere: codes and nicknames come from word lists. -----
+            Add("net.title", "Play with friends");
+            Add("net.host", "Make a room");
+            Add("net.join", "Join a room");
+            Add("net.quick", "Quick Race");
+            Add("net.join.go", "Join");
+            Add("net.join.step0", "Pick the first word");
+            Add("net.join.step1", "Pick the animal");
+            Add("net.join.step2", "Pick the first number");
+            Add("net.join.step3", "Pick the second number");
+            Add("net.join.step4", "Tap Join!");
+            Add("net.connecting", "Connecting...");
+            Add("net.mode.online", "Race with friends anywhere");
+            Add("net.mode.local", "Test mode: this computer or the same Wi-Fi");
+            Add("net.safety", "No chatting, no names - just pets, waves and hearts");
+            Add("net.parent.needed", "Ask a grown-up to switch on online play in the parent area");
+            Add("net.error.host", "Could not make a room. Try again soon!");
+            Add("net.error.join", "Could not find that room. Check the code!");
+            Add("net.error.quick", "Could not find a race. Try again soon!");
+            Add("net.code", "Room code");
+            Add("net.bot", "Computer pet");
+            Add("net.empty", "Waiting...");
+            Add("net.ready.on", "Ready!");
+            Add("net.ready.off", "Ready?");
+            Add("net.mode.cup", "Cup");
+            Add("net.mode.single", "One race");
+            Add("net.wait.ready", "Waiting for everyone to be ready");
+            Add("net.wait.host", "Waiting for the host to start");
+            Add("net.quick.wait", "Starting soon - computer pets fill empty places");
+            Add("net.leave.ask", "Leave the room?");
+            Add("net.roomclosed", "The room has closed. Well played!");
+            Add("net.waiting", "Waiting for the host");
+            Add("net.hostleft", "Race ended - well done!");
+            Add("net.backtoroom", "Back to room");
+
             // ----- Signature moves -----
             Add("sig.happy_bark.desc", "Happy Bark: a bubble shield and bonus coins");
             Add("sig.cat_dash.desc", "Cat Dash: a super-quick lane hop");

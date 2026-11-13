@@ -13,8 +13,9 @@ namespace EdgePals.UI
     /// <summary>
     /// Home (P10): the chosen pet idles on its podium behind big icon buttons - Play (Grand
     /// Prix), Quick Race, Endless, Friends, Wardrobe, Stickers, Trophies, Settings - with the
-    /// coin and star counters top-right. Friends (P11), Stickers and Trophies (P12) open a
-    /// friendly "coming soon" card, so no button is ever dead.
+    /// coin and star counters top-right. Friends is online multiplayer (P11), only once a
+    /// parent has switched online play on; Stickers and Trophies (P12) open a friendly
+    /// "coming soon" card, so no button is ever dead.
     /// </summary>
     public sealed class MainMenuScreen : MenuScreen
     {
@@ -76,7 +77,14 @@ namespace EdgePals.UI
 
         public void Friends()
         {
-            ComingSoon("menu.soon.friends", Ctx.Menu.friends);
+            if (!Ctx.Profile.OnlineAllowed)
+            {
+                // Online play is off until a parent switches it on in the parent area.
+                Router.Push("message", new MessageRequest(T("net.parent.needed"), Ctx.Menu.parent));
+                return;
+            }
+
+            Router.Push("online");
         }
 
         public void Stickers()

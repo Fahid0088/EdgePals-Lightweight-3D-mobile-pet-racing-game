@@ -83,6 +83,9 @@ wardrobe (28 items in six tabs, tried on the 3D pet, bought with Paw Coins); a R
 the pets on a podium, the score breakdown and coins flying into the counter (Next Round / Race
 Again / Menu, and a cup page with the trophy); settings; how to play; credits; and the parent
 area behind an adult gate. The game plays from launch to race and back without the Console.
+P11 turned Friends into online multiplayer (once a parent switches it on): make a room with a
+word code, join by tapping the code, or Quick Race; a lobby with four places, pets, Ready and
+emotes; races with up to 4 children where computer pets fill the rest; cups across rounds.
 
 ### Remaining - executed through master prompts
 
@@ -100,7 +103,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P08 Game modes: Grand Prix cups (3 rounds), Single Race, Endless; scoring - was M11 - done 2026-10-08
 - [x] P09 Race HUD (score, speed, coins, power-up timer, position, combo, round) - done 2026-10-09
 - [x] P10 Menus, pet select, wardrobe, settings, parent gate, localization - was M12 - done 2026-10-09
-- [ ] P11 Online multiplayer (room codes, quick race, bots fill) - NEW
+- [x] P11 Online multiplayer (room codes, quick race, bots fill) - done 2026-11-13 (local test mode verified; Relay needs the UGS dashboard steps in DEVELOPMENT.md section 21)
 - [ ] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13
 - [ ] P13 Audio - was M14
 - [ ] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15
@@ -121,6 +124,11 @@ where they differ.
 - Urdu is a placeholder table ("TODO(ur): ...") until translated; Fredoka has no Urdu glyphs, so the
   translation will also need an Urdu-script font (OFL, e.g. Noto Nastaliq Urdu) as a TMP fallback.
 - Collectibles bob with absolute `Time.time` (see the P09 decision log entry); still open.
+- A Windows development build allocates ~80 B/frame while racing even offline (development
+  player overhead; online play adds ~3 B/frame of Netcode send hashing). Measure a release
+  build on the Vivo Y20 in P16.
+- Online play on real phones needs the Unity Gaming Services steps in DEVELOPMENT.md section 21
+  (Authentication, Relay and Lobby enabled for the linked Unity Cloud project).
 
 ---
 
@@ -377,6 +385,49 @@ every style event is a step - x2 at 3 steps, x3 at 7, x4 at 12, x5 at 20 - and a
 resets it to x1. The combo multiplies style and coin points. The "Paw Level" mission bonus
 (P12) multiplies everything through `ScoreTracker.BonusMultiplier`.
 
+## 11b. Online multiplayer (as built in P11)
+
+One extra mode beside the offline ones (Grand Prix, Quick Race and Endless against computer
+pets are unchanged and never start any networking). Home > **Friends** opens it, but only after
+a parent has switched online play on in the parent area; otherwise a card asks the child to
+fetch a grown-up.
+
+**Ways in:** *Make a room* (shows a word code such as `SUNNY-CAT-42`), *Join a room* (tap the
+code: a 4x4 grid of first words, a 4x4 grid of animals, then two digits - nothing is typed),
+and *Quick Race* (any open public room of the same game version, or a new one; starts after
+20 s or when 4 children are in, computer pets fill the rest).
+
+**The room:** four places, each showing the pet, a generated nickname ("Brave Bunny 12"), a
+Ready tick and the last emote. A child changes pet with arrows (each pet at most once per
+room) and taps Ready. The host picks Cup or One Race, which cup or track, and the computer
+pets' level, then Start. Emotes: wave, heart, thumbs-up, laugh - at most one every 2 s. There
+is no chat, no voice, no free text and no names.
+
+**In the race:** everyone starts together (the host sends the settings, the seed and a start
+time; every phone runs the same countdown). Each phone runs its own pet, so swipes respond
+instantly; other children's pets are shown from small updates 12 times a second, drawn 100 ms
+behind so they move smoothly. Pickups are each child's own. The host runs the computer pets,
+checks each finish is plausible, decides when the race is over and sends the one official
+result, so every phone shows the same places and the same cup points.
+
+**When someone leaves:** a child who drops out mid-race is taken over by a computer pet from
+where their pet was (within a few seconds). If the host leaves, the race ends at once with
+"Race ended - well done!" and everyone keeps the coins and stars they collected.
+
+**After a race:** the host moves everyone on (Next round, or Back to room); the others see
+"Waiting for the host". Menu leaves the room.
+
+**Data and safety:** anonymous Unity Gaming Services sign-in (a random player id, no account,
+no email, no personal data), Relay so phones never see each other's IP addresses, rooms
+filtered by game version. Nothing a child types or says ever reaches another child.
+
+**Service limits (free tier, to re-check before release):** Relay and Sessions are free up to
+a monthly allowance of concurrent users and bandwidth. A room is 4 players at about 1 KB/s
+each, well inside it. Without a linked Unity Cloud project the game uses a local test mode
+(same computer or same Wi-Fi), which is what the automated tests use.
+
+---
+
 ## 10. Progression and economy
 
 - **Paw Coins**: earned in races; spent on cosmetics.
@@ -565,6 +616,13 @@ if the semester deadline requires it.
 | 2026-10-09 | P10 wardrobe generated in code (no downloads): 5 hats, 4 glasses, 4 scarves/collars, 5 fur colours, 4 trails, 6 victory dances (2 new: Happy Jump, Shimmy). "Fur colour patterns" are fur tints in this version (a `_FurTint` on the fur shader); patterned fur would need per-pet textures. Attach points AP_Head/Eyes/Neck/Back/Tail on every pet prefab. |
 | 2026-10-09 | P10 localization: tables per language (`LocalizationSet`), runtime switch, English fallback, `LocalizedText` labels. Urdu table generated with "TODO(ur)" placeholders, marked right-to-left; RTL layout applies only to real translations. Track, cup, pet and item names come from their assets. |
 | 2026-10-09 | P10 parent gate: hold 3 s, then a 6x6..9x9 times-table answer typed on a number pad (no multiple choice to guess). Behind it: online play (off by default; P11 honours it), privacy text, reset progress (confirmed). Settings add Vibration (a buzz on stumbles), Left-handed (mirrors the HUD's bottom corners), How to play and Credits (from LICENSES.md). Pause > Home now asks first. |
+| 2026-11-13 | **P11 networking:** Netcode for GameObjects 2.13.3 + Unity Transport 2.7.4 + Multiplayer Services 2.4.1 (Relay + Sessions, anonymous sign-in). Everything travels as named messages - no NetworkObjects, no scene sync - so every phone runs the same race scene and the same race code as offline. The network service is created only when Friends is used. |
+| 2026-11-13 | P11: **client-owned movement** (each phone simulates its own pet; the host also runs the computer pets) with 12 Hz unreliable-sequenced state, relayed by the host, and **snapshot interpolation** 100 ms behind the newest data (smoothed arrival lag) with a 0.25 s extrapolation cap. Chosen over server authority so swipes never wait for the network. |
+| 2026-11-13 | P11 **light host authority:** clients report their own finish (reliable); the host checks it (at the line, not faster than 30 m/s), ends the race (all home / 6 s after the last child / 30 s after the first / 300 s), ranks (finish time, then distance, ties by slot) and sends one official result. `RaceManager` waits for it, so standings and cup points are identical on every phone. |
+| 2026-11-13 | P11: racer id = slot on every phone; other children's pets and (on clients) computer pets are **puppets** (same rig, network-driven, ignore obstacles and pickups). A child who drops out is taken over by a computer pet in place (transport timeouts cut to 5 s); a host who leaves ends the race on each phone with its own view as the result, rewards kept. |
+| 2026-11-13 | P11 safety: no text input anywhere (room codes picked from 16+16 words and two digits; nicknames generated from word lists); four preset emotes, one per 2 s; online play needs the parent switch; anonymous sign-in, no personal data, Relay hides IP addresses; rooms filtered by game version. |
+| 2026-11-13 | P11: Unity Transport 2.7's built-in network simulator no longer works, so test latency/loss is **simulated in our own send layer** (editor and development builds only, logged as TEST CONDITIONS); REAL RTT is measured by the transport and logged separately. Tests run two copies (editor host + a Windows development build) in a local mode that needs no Unity Cloud. |
+| 2026-11-13 | P11 garbage: Netcode's `SendNamedMessage` hashes the message name into a new byte[] on every send; measured cost of online play is ~3 B/frame on the client over the same build racing offline, ~5 B/frame on the host. The ~80 B/frame a development player makes when racing offline is its own overhead (P16 item). |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 
 ---
