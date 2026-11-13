@@ -28,7 +28,9 @@ namespace EdgePals.UI
 
         public override void OnRaceEvent(in RaceEventData e)
         {
-            if (e.Type != RaceEventType.ObstacleHit || e.RacerId != Ctx.PlayerId || _settings == null || !_settings.VibrationEnabled ||
+            // A short buzz on a stumble and when the child's pet finishes (P13), if allowed.
+            bool buzz = e.Type == RaceEventType.ObstacleHit || e.Type == RaceEventType.RacerFinished;
+            if (!buzz || e.RacerId != Ctx.PlayerId || _settings == null || !_settings.VibrationEnabled ||
                 Time.unscaledTime < _next)
             {
                 return;

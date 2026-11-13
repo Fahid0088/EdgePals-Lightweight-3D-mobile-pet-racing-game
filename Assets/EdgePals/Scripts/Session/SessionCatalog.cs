@@ -40,12 +40,17 @@ namespace EdgePals.Session
         [SerializeField]
         private EdgePals.Progression.ProgressionConfig progression;
 
+        [Tooltip("P13: every sound and music track.")]
+        [SerializeField]
+        private EdgePals.Audio.AudioLibrary audio;
+
         public IReadOnlyList<GameModeDefinition> Modes => modes;
         public IReadOnlyList<CupDefinition> Cups => cups;
         public TrackCatalog Tracks => tracks;
         public TrackDefinition DefaultSingleTrack => defaultSingleTrack;
         public TrackDefinition EndlessTrack => endlessTrack;
         public EdgePals.Progression.ProgressionConfig Progression => progression;
+        public EdgePals.Audio.AudioLibrary Audio => audio;
 
         public AiProfile ProfileFor(AiSkillTier tier)
         {
@@ -81,6 +86,11 @@ namespace EdgePals.Session
         public void EditorSetProgression(EdgePals.Progression.ProgressionConfig config)
         {
             progression = config;
+        }
+
+        public void EditorSetAudio(EdgePals.Audio.AudioLibrary library)
+        {
+            audio = library;
         }
 #endif
     }

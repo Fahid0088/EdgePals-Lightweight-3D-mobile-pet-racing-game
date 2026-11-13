@@ -11,7 +11,6 @@ namespace EdgePals.UI
     /// </summary>
     public sealed class SettingsScreen : MenuScreen
     {
-        private const float MusicOnVolume = 0.7f;
 
         private HudButton _music;
         private HudButton _sounds;
@@ -62,9 +61,30 @@ namespace EdgePals.UI
                 return;
             }
 
-            Settings.MusicVolume = Settings.MusicVolume > 0f ? 0f : MusicOnVolume;
+            Settings.MusicVolume = NextLevel(Settings.MusicVolume);
             Settings.Save();
             Refresh();
+        }
+
+        /// <summary>P13 volume steps (big buttons, not fiddly sliders): Loud, Medium, Quiet, Off, then Loud again.</summary>
+        public static readonly float[] Levels = { 1f, 0.6f, 0.3f, 0f };
+
+        public static float NextLevel(float volume)
+        {
+            for (int i = 0; i < Levels.Length; i++)
+            {
+                if (volume >= Levels[i] - 0.05f)
+                {
+                    return Levels[(i + 1) % Levels.Length];
+                }
+            }
+
+            return Levels[0];
+        }
+
+        private static string LevelKey(float volume)
+        {
+            return volume >= 0.95f ? "loud" : volume >= 0.55f ? "medium" : volume > 0.01f ? "quiet" : "off";
         }
 
         public void ToggleSounds()
@@ -74,7 +94,7 @@ namespace EdgePals.UI
                 return;
             }
 
-            Settings.SfxVolume = Settings.SfxVolume > 0f ? 0f : 1f;
+            Settings.SfxVolume = NextLevel(Settings.SfxVolume);
             Settings.Save();
             Refresh();
         }
@@ -149,8 +169,8 @@ namespace EdgePals.UI
             _vibration.Interactable = has;
             _leftHanded.Interactable = has;
             _graphics.Interactable = Ctx.Tiers != null;
-            SetLabel(_music, T(has && Settings.MusicVolume > 0f ? "hud.music.on" : "hud.music.off"));
-            SetLabel(_sounds, T(has && Settings.SfxVolume > 0f ? "hud.sound.on" : "hud.sound.off"));
+            SetLabel(_music, T("menu.music." + (has ? LevelKey(Settings.MusicVolume) : "off")));
+            SetLabel(_sounds, T("menu.sound." + (has ? LevelKey(Settings.SfxVolume) : "off")));
             SetLabel(_vibration, T(has && Settings.VibrationEnabled ? "menu.vibration.on" : "menu.vibration.off"));
             SetLabel(_leftHanded, T(has && Settings.LeftHanded ? "menu.lefthanded.on" : "menu.lefthanded.off"));
             SetLabel(_language, Ctx.Strings.LanguageName(Ctx.Strings.LanguageCode));

@@ -106,6 +106,14 @@ namespace EdgePals.EditorTools.UI
             Add("hud.music.off", "Music: Off");
             Add("hud.sound.on", "Sounds: On");
             Add("hud.sound.off", "Sounds: Off");
+            Add("menu.music.loud", "Music: Loud");
+            Add("menu.music.medium", "Music: Medium");
+            Add("menu.music.quiet", "Music: Quiet");
+            Add("menu.music.off", "Music: Off");
+            Add("menu.sound.loud", "Sounds: Loud");
+            Add("menu.sound.medium", "Sounds: Medium");
+            Add("menu.sound.quiet", "Sounds: Quiet");
+            Add("menu.sound.off", "Sounds: Off");
             Add("hud.graphics.auto", "Graphics: Auto");
             Add("hud.graphics.low", "Graphics: Low");
             Add("hud.graphics.medium", "Graphics: Medium");

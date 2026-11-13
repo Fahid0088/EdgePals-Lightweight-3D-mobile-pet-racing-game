@@ -58,6 +58,7 @@ namespace EdgePals.Session
             }
 
             Session = service.Current;
+            EdgePals.Audio.AudioService.Ensure(catalog != null ? catalog.Audio : null);
             if (endlessRun != null)
             {
                 endlessRun.enabled = Session != null && Session.Mode == GameModeType.Endless;

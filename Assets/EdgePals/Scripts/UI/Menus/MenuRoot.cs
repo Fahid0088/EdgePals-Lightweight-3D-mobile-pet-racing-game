@@ -95,6 +95,8 @@ namespace EdgePals.UI
             {
                 ServiceLocator.Register(sessionCatalog);
             }
+
+            EdgePals.Audio.AudioService.Ensure(sessionCatalog != null ? sessionCatalog.Audio : null);
         }
 
         private void Start()

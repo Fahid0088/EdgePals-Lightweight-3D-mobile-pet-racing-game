@@ -89,6 +89,8 @@ emotes; races with up to 4 children where computer pets fill the rest; cups acro
 P12 added progression: a "Today" panel (3 daily missions, Paw Level, P-A-W-S letters, daily
 gift), the sticker album, the 3D trophy shelf, golden paws on every track, pet levels, rewards
 on the results screen, celebration pop-ups, and an Endless ghost of the personal best.
+P13 added music for the menu, each world and the results, jingles, a full set of cute sound
+effects and pet voices, live volume steps, and a buzz on stumbles and at the finish.
 
 ### Remaining - executed through master prompts
 
@@ -108,7 +110,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P10 Menus, pet select, wardrobe, settings, parent gate, localization - was M12 - done 2026-10-09
 - [x] P11 Online multiplayer (room codes, quick race, bots fill) - done 2026-11-13 (local test mode verified; Relay needs the UGS dashboard steps in DEVELOPMENT.md section 21)
 - [x] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13 - done 2026-11-13
-- [ ] P13 Audio - was M14
+- [x] P13 Audio - was M14 - done 2026-11-13 (all CC0, 3.1 MB in the build)
 - [ ] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15
 - [ ] P15 Juice, tutorial, onboarding - was M16
 - [ ] P16 Performance pass + Android build (Vivo Y20) - was M17
@@ -514,11 +516,29 @@ start (English first; Urdu and others later), safe-area aware for notches.
 
 ---
 
-## 12. Audio
+## 12. Audio (as built in P13)
 
-Cheerful music per world as stems for cross-fading, soft SFX (coin plink, jump boing, slide
-swish, cute stumble "oof", power-up chimes). Compressed (Vorbis), streamed music, short
-SFX in memory. Volume settings already exist in `SettingsService`.
+Cheerful, light and memory-cheap: **3.1 MB of sound in the build** (target 15 MB). All
+CC0, recorded in `Assets/ThirdParty/LICENSES.md` and the in-game credits.
+
+**Music** (looping, streamed): menu - *Happy Clappy Loop* (piano); Sunny Meadow - *Joyfully*;
+Splashy River - *Sunrise Over Water*; Frosty Peaks - *Happy synths* (bells); Golden Desert -
+*Desert Loop*; Glow Volcano - *Tropical Loop* (warm island drums, never scary); results -
+*Jump*. Each world's music cross-fades into the next over a gateway; Zoomies speeds the music
+up by 3%. Jingles (Kenney Music Jingles) for the finish, a win, the cup podium, and unlocks /
+level-ups / finished album pages; the music ducks under them.
+
+**Sound effects** (Kenney Interface, Impact and Digital Audio packs): coin, star, jump,
+landing, slide, lane swish, stumble (a soft bump plus the pet's little "oof"), one pickup sound
+per power-up, power-up end, shield pop, one sound per signature move, countdown beeps, GO,
+overtakes, golden paws/letters; menu tap, back, buy, equip, "not possible", sticker placed,
+daily gift. **Pet voices**: short puppy yips (Biscuit, Pepper a bit higher), cat meows (Luna),
+toy squeaks (Clover) - on choosing a pet, signature moves, stumbles and the finish.
+
+Only the child's own pet makes sounds, so four pets never become noise; coin bursts are capped
+(2 per 50 ms). **Settings**: Music and Sounds each step Loud / Medium / Quiet / Off (big
+buttons instead of fiddly sliders), saved and applied live; the pause menu keeps its on/off.
+Vibration (if allowed) buzzes on a stumble and at the finish.
 
 ---
 
@@ -687,6 +707,11 @@ if the semester deadline requires it.
 | 2026-11-13 | P12 daily missions are picked from the date (3 different kinds), the gift is a fixed 7-day cycle, and the letter hunt keeps found letters across weeks: no streaks, no timers, nothing lost for missing days. A debug date offset (overlay F9/F10) tests day changes; it is never saved. |
 | 2026-11-13 | P12 golden paws and letters are planned like power-up bubbles (seeded, widest safe gaps, validated) by `SpecialPickupPlanner`; a failed check only drops them, never cancels a race. Paws already found are not spawned; the plan stays the same so validation is stable. |
 | 2026-11-13 | P12 rewards for pet levels and album pages are existing wardrobe items given free (fur colours and dances for levels; one item per page) - looks only. The Endless ghost is a separate binary file (distance + lane at 4 Hz), so a broken ghost can never harm progress. |
+| 2026-11-13 | **P13 audio sources (approved by the user):** Kenney Interface Sounds, Impact Sounds, Digital Audio and Music Jingles (CC0); OpenGameArt CC0 music (Happy Clappy Loop, Joyfully, Sunrise Over Water, Happy synths, Desert Loop, Tropical Loop, Jump) and pet voices (dog barking mono, Cat Purr & Meow, LabChirp meow, squeak toy). Kenney's Casino Audio was left out to keep the game away from anything gambling-themed. Pet calls were cut from the recordings into single short clips. |
+| 2026-11-13 | P13 **no AudioMixer asset:** Unity offers no supported API to generate one from code, so `AudioService` does the Music / SFX / UI groups and the ducking itself (volume multipliers) - same result, one less asset to keep in step. |
+| 2026-11-13 | P13 sounds are data (`SoundDefinition`: clips taken in turn - round-robin, no randomness needed - volume, pitch range, priority, spam window). Nothing in gameplay plays a clip: `RaceAudio` listens to `RaceEvents` and the race manager, menus raise `SoundCues`, and every `HudButton` click is heard via `HudButton.AnyClicked`. Only the child's own pet makes sounds. |
+| 2026-11-13 | P13 import: music Vorbis q0.4, mono, 32 kHz, streamed; effects ADPCM, mono, 22 kHz, decompressed on load. Measured in a build: 3.1 MB of sound. Volume settings are Loud/Medium/Quiet/Off steps rather than sliders (easier for children). |
+| 2026-11-13 | P11 fix found during P13 testing: under load the host saw the other child's pet jump up to 1.3 m when a late update arrived. Remote pets now ease into late corrections (exponential catch-up, ~0.2 s); worst wobble 0.03 m. |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 
 ---

@@ -320,11 +320,17 @@ namespace EdgePals.UI
             else if (Ctx.Cosmetics.Owns(item))
             {
                 Ctx.Cosmetics.Equip(_petId, item);
+                EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Equip);
             }
             else if (Ctx.Cosmetics.TryBuy(item) == PurchaseResult.Bought)
             {
                 // Bought things go straight on: that is what the child wanted to see.
                 Ctx.Cosmetics.Equip(_petId, item);
+                EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Buy);
+            }
+            else
+            {
+                EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Error);
             }
 
             if (_preview != null)

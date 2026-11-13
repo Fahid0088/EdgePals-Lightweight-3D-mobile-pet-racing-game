@@ -100,6 +100,7 @@ namespace EdgePals.UI
             {
                 if (TryBuild(celebration, ctx, out MessageRequest request))
                 {
+                    EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Celebrate);
                     router.Push("message", request);
                     return true;
                 }

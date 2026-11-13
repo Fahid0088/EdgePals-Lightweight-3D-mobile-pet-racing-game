@@ -90,6 +90,22 @@ MonoBehaviour:
     text: 'TODO(ur): Sounds: On'
   - key: hud.sound.off
     text: 'TODO(ur): Sounds: Off'
+  - key: menu.music.loud
+    text: 'TODO(ur): Music: Loud'
+  - key: menu.music.medium
+    text: 'TODO(ur): Music: Medium'
+  - key: menu.music.quiet
+    text: 'TODO(ur): Music: Quiet'
+  - key: menu.music.off
+    text: 'TODO(ur): Music: Off'
+  - key: menu.sound.loud
+    text: 'TODO(ur): Sounds: Loud'
+  - key: menu.sound.medium
+    text: 'TODO(ur): Sounds: Medium'
+  - key: menu.sound.quiet
+    text: 'TODO(ur): Sounds: Quiet'
+  - key: menu.sound.off
+    text: 'TODO(ur): Sounds: Off'
   - key: hud.graphics.auto
     text: 'TODO(ur): Graphics: Auto'
   - key: hud.graphics.low

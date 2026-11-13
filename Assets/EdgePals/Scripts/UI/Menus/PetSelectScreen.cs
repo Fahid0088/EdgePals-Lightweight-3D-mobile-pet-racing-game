@@ -145,11 +145,13 @@ namespace EdgePals.UI
             if (!Ctx.Profile.IsPetUnlocked(pet))
             {
                 _shake.Start(0.4f);
+                EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Error);
                 return;
             }
 
             Ctx.Profile.SelectPet(pet.PetId);
             Ctx.Stage.Cheer(pet.PetId);
+            EdgePals.Audio.SoundCues.Voice(pet.PetId);
             switch (_intent)
             {
                 case RaceIntent.GrandPrix:

@@ -166,6 +166,7 @@ namespace EdgePals.UI
             string text;
             if (profile.OpenGift())
             {
+                EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.Gift);
                 bool sticker = !string.IsNullOrEmpty(gift.stickerId) && profile.HasSticker(gift.stickerId);
                 text = _ctx.Strings.Get(sticker ? "prog.gift.sticker" : "prog.gift.coins").Replace("{coins}", gift.coins.ToString());
             }

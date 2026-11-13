@@ -37,6 +37,9 @@ namespace EdgePals.UI
 
         public event Action Clicked;
 
+        /// <summary>Any button anywhere was clicked (P13: the tap sound). Allocation-free.</summary>
+        public static event Action<HudButton> AnyClicked;
+
         /// <summary>Something will happen when this is pressed (tests check that no button is dead).</summary>
         public bool HasListeners => Clicked != null;
 
@@ -123,6 +126,7 @@ namespace EdgePals.UI
         {
             if (interactable)
             {
+                AnyClicked?.Invoke(this);
                 Clicked?.Invoke();
             }
         }
@@ -132,6 +136,7 @@ namespace EdgePals.UI
         {
             if (interactable)
             {
+                AnyClicked?.Invoke(this);
                 Clicked?.Invoke();
             }
         }

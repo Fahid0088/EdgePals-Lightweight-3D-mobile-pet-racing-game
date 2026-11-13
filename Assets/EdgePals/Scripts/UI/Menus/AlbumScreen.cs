@@ -234,7 +234,14 @@ namespace EdgePals.UI
             for (int n = 0; n < _placing.Count; n++)
             {
                 Transform got = _slots[_placing[n]].Find("Sticker");
+                float previous = Mathf.Clamp01((_placeTimer - Time.unscaledDeltaTime - n * PlaceGap) / PlaceSeconds);
                 float t = Mathf.Clamp01((_placeTimer - n * PlaceGap) / PlaceSeconds);
+                if (previous < 0.5f && t >= 0.5f)
+                {
+                    // The moment it lands.
+                    EdgePals.Audio.SoundCues.Raise(EdgePals.Audio.SoundCue.StickerPlace);
+                }
+
                 float scale = Mathf.LerpUnclamped(1.8f, 1f, UiTween.EaseOutBack(t));
                 got.localScale = new Vector3(scale, scale, 1f);
                 got.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 3f) * 12f * (1f - t));

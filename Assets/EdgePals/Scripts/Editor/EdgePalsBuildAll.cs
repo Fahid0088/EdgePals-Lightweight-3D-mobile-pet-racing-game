@@ -77,6 +77,9 @@ namespace EdgePals.EditorTools
                 Debug.Log("[EdgePals] Build Everything: P12 progression (rewards, missions, album, golden paws)...");
                 EdgePalsProgressionContent.BuildAll();
 
+                Debug.Log("[EdgePals] Build Everything: P13 audio (approved CC0 packs in _TempPlanning/Downloads/Audio)...");
+                EdgePalsAudioContent.BuildAll();
+
                 Debug.Log("[EdgePals] Build Everything: P10 menus, Results scene, loading screen, languages...");
                 EdgePals.EditorTools.UI.EdgePalsMenuContent.BuildAll();
 

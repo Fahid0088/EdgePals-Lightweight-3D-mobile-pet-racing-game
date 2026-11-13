@@ -90,6 +90,22 @@ MonoBehaviour:
     text: 'Sounds: On'
   - key: hud.sound.off
     text: 'Sounds: Off'
+  - key: menu.music.loud
+    text: 'Music: Loud'
+  - key: menu.music.medium
+    text: 'Music: Medium'
+  - key: menu.music.quiet
+    text: 'Music: Quiet'
+  - key: menu.music.off
+    text: 'Music: Off'
+  - key: menu.sound.loud
+    text: 'Sounds: Loud'
+  - key: menu.sound.medium
+    text: 'Sounds: Medium'
+  - key: menu.sound.quiet
+    text: 'Sounds: Quiet'
+  - key: menu.sound.off
+    text: 'Sounds: Off'
   - key: hud.graphics.auto
     text: 'Graphics: Auto'
   - key: hud.graphics.low

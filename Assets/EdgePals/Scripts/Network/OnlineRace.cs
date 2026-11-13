@@ -96,6 +96,13 @@ namespace EdgePals.Network
         private readonly bool[] _hasLatest = new bool[Slots];
         private readonly bool[] _simulatedHere = new bool[Slots];
 
+        // Where each remote pet is drawn: follows the sampled network position, but a late
+        // update after a hiccup is eased in over ~0.2 s instead of snapping.
+        private readonly float[] _shown = new float[Slots];
+        private readonly bool[] _hasShown = new bool[Slots];
+        private const float CatchUpRate = 12f;
+        private const float SnapDistance = 6f;
+
         // Host: reported results.
         private readonly NetPlacing[] _reports = new NetPlacing[Slots];
         private readonly bool[] _reported = new bool[Slots];
@@ -404,7 +411,8 @@ namespace EdgePals.Network
 
                 float renderTime = _manager.ElapsedSeconds - buffer.Lag - InterpolationDelay;
                 Sample(buffer, renderTime, out Snapshot s);
-                runner.ApplyPuppetState(s.Distance, s.Lane, (s.Flags & RacerNetState.Airborne) != 0,
+                float shown = SmoothShown(slot, s.Distance, s.Speed);
+                runner.ApplyPuppetState(shown, s.Lane, (s.Flags & RacerNetState.Airborne) != 0,
                     (s.Flags & RacerNetState.Sliding) != 0, s.Speed);
 
                 bool stumbling = (s.Flags & RacerNetState.Stumbling) != 0;
@@ -415,6 +423,27 @@ namespace EdgePals.Network
 
                 buffer.LastFlags = s.Flags;
             }
+        }
+
+        /// <summary>
+        /// Keeps a remote pet's drawn distance moving at its speed and closes any gap to the
+        /// network position smoothly (exponential catch-up); only a big jump (a takeover or a
+        /// long freeze) is shown as is.
+        /// </summary>
+        private float SmoothShown(int slot, float target, float speed)
+        {
+            float dt = Time.deltaTime;
+            if (!_hasShown[slot] || Mathf.Abs(target - _shown[slot]) > SnapDistance)
+            {
+                _hasShown[slot] = true;
+                _shown[slot] = target;
+                return target;
+            }
+
+            float predicted = _shown[slot] + Mathf.Max(0f, speed) * dt;
+            float blend = 1f - Mathf.Exp(-CatchUpRate * dt);
+            _shown[slot] = Mathf.Max(_shown[slot], Mathf.Lerp(predicted, target, blend));
+            return _shown[slot];
         }
 
         /// <summary>Snapshot interpolation, with a short capped extrapolation past the newest one.</summary>
@@ -763,6 +792,7 @@ namespace EdgePals.Network
             _simulatedHere[slot] = true;
             _lineup.Slots[slot].SimulatedHere = true;
             _buffers[slot].Clear();
+            _hasShown[slot] = false;
             _hasLatest[slot] = false;
             RaceParticipant participant = _manager.Participants[slot];
             RunnerController runner = participant.Runner;

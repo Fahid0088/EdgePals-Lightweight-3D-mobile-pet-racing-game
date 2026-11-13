@@ -77,6 +77,7 @@ namespace EdgePals.UI
             ProfileService.Ensure(pets);
             CosmeticsService.Ensure();
             _sessions = SessionService.Ensure();
+            EdgePals.Audio.AudioService.Ensure(_sessions.Catalog != null ? _sessions.Catalog.Audio : null);
             _session = _sessions.Current;
             _results = _session != null && _session.RoundResults.Count > 0 ? _session.RoundResults[_session.RoundResults.Count - 1] : null;
             _racePage = transform.Find("Race").gameObject;

@@ -217,6 +217,9 @@ namespace EdgePals.Core
                 ServiceLocator.Register(new EdgePals.UI.LocalizationService(config.Localization, _settingsService.LanguageCode));
             }
 
+            // P13: music and sound, kept across scenes.
+            EdgePals.Audio.AudioService.Ensure(config.SessionCatalog != null ? config.SessionCatalog.Audio : null);
+
             if (config.LoadingOverlay != null)
             {
                 Instantiate(config.LoadingOverlay, transform);

@@ -90,6 +90,7 @@ Assets/EdgePals/
         UI/         Common/, Localization/, HUD/ (P09), Menus/ (P10)
         Progression/ ProfileService (P10), rewards, unlocks, missions, album, pet levels, ghost (P12)
         Cosmetics/  wardrobe items and PetCosmetics (P10)
+        Audio/      music, sounds, race audio listener (P13)
         Network/    online multiplayer (P11): connection, room, online race, protocol, word lists
         Data/       ScriptableObject and save-model class definitions
         Edge/       (empty) simulated Edge Computing layer - kept apart from gameplay
@@ -1814,6 +1815,8 @@ builds the table from them). Cup points therefore come from identical placings e
 **Snapshot interpolation.** Each remote pet keeps a 16-entry ring buffer. Render time =
 own race time - smoothed arrival lag - 100 ms; between two snapshots the distance is
 interpolated; past the newest it is extrapolated with the last speed for at most 0.25 s.
+The drawn distance then follows that position with an exponential catch-up (~0.2 s), so a
+late packet after a hiccup is eased in instead of snapping (a gap over 6 m still snaps).
 Race times line up because every phone's GO is the same server time.
 
 **Host authority (light).** A finish is accepted if the pet is at the line and the time is
@@ -1965,10 +1968,46 @@ and spawned, a paw becomes a sticker, banked reward = table, Paw Level 5 -> scor
 Endless best saving a ghost that the next run shows, and the new screens (no dead buttons,
 Back). Explicit `ProgressionShowcaseCapture` writes `_TempPlanning/Screenshots/P12_*.png`.
 
-## 23. What is deliberately not included yet
+## 23. P13 - music and sound
 
-Audio (P13:
-the Music and Sounds switches are already saved), the tutorial (P15), real Urdu text, and the
+Code in `Scripts/Audio/` (namespace `EdgePals.Audio`); data in `Data/Audio/`; clips in
+`Assets/ThirdParty/Audio/<Pack>/` (only the ones used). Built by **Tools > EdgePals > Audio >
+Build Audio** (part of Build Everything) from the approved downloads in
+`_TempPlanning/Downloads/Audio` (Kenney zips extracted to `x/`, pet calls cut into
+`voices/`).
+
+| Piece | Job |
+|---|---|
+| `SoundDefinition` (SO) | Clips (taken in turn), volume, pitch range, priority, spam guard (max N plays per window - coins: 2 per 50 ms), category (Sfx / Ui / Voice). |
+| `AudioLibrary` (SO) | Every track and sound: menu/results/world music, jingles, race sounds (one per power-up and signature move by catalog index), menu sounds, pet voices. Linked from `SessionCatalog.Audio`. |
+| `AudioService` | Persistent "[Audio]" object (created by the bootstrap, or by the menu/race/results scene when played on its own). Two music sources (cross-fade), a jingle source (music ducks to 30% under it), 10 pooled SFX sources (steals the least important when full; UI sounds play through the pause menu). Volumes from `ISettingsService` (Music; Sounds also covers UI and voices), applied live. Scene music: MainMenu theme, Results loop (+ cup podium or victory jingle); in a race scene it adds a `RaceAudio`. |
+| `RaceAudio` | Listens to `RaceEvents` (only the child's own pet), the countdown, finishes and standings: coins, stars, jumps, landings (airborne -> grounded), slides, lane swishes, stumbles + "oof" voice, power-ups (pickup by index, end, shield pop), signature moves + voice, overtakes, golden paws/letters, countdown beeps, GO, finish jingle. Music: the first world from the countdown, cross-faded over 2 s on every `WorldChanged`; Zoomies -> music pitch 1.03. |
+| `SoundCues` | Menus' sound requests (buy, equip, not possible, sticker placed, gift, celebration jingle, pet voice) - screens never touch clips. |
+| `HudButton.AnyClicked` | Static event: every button click -> tap (buttons named "Back" -> back sound). |
+
+No AudioMixer asset: Unity has no supported API to create one from code, so groups and ducking
+are volume multipliers in `AudioService`. No allocation while playing (sources pre-made,
+round-robin variations, a seeded struct RNG for pitch).
+
+Import settings: music Vorbis quality 0.4, mono, 32 kHz override, Streaming, no preload;
+effects ADPCM, mono, 22.05 kHz, Decompress On Load. **Build report: Sounds 3.1 MB** (largest:
+Joyfully 0.6 MB, Sunrise Over Water 0.6 MB).
+
+Settings: the Settings screen's Music and Sounds tiles step Loud (100%) -> Medium (60%) ->
+Quiet (30%) -> Off (`SettingsScreen.NextLevel`), saved by `SettingsService` (PlayerPrefs).
+Haptics: `HapticsWidget` buzzes on the child's stumbles and finish when Vibration is on.
+
+### Tests
+
+EditMode `AudioTests`: spam guard and round-robin, volume steps, every sound has clips and every
+world its own music, mobile import settings + size estimate, every audio pack in LICENSES.md.
+PlayMode `AudioPlayModeTests`: the menu plays its theme and buttons click; a Sunny Cup round
+plays meadow music, cross-fades to the river at the gateway, makes 100+ sounds and adds no
+per-frame garbage; Sounds Off plays nothing and Music Off / Quiet set the music volume.
+
+## 24. What is deliberately not included yet
+
+The tutorial (P15), real Urdu text, and the
 Edge Computing simulation. `Scripts/Edge/` is still an empty placeholder.
 
 When the Edge layer arrives it must stay strictly separated into three parts:
