@@ -88,7 +88,7 @@ Assets/EdgePals/
         Race/       race manager, state, participants, standings, results (Module 4)
         AI/         rival pet behaviour (Module 4)
         UI/         Common/, Localization/, HUD/ (P09), Menus/ (P10)
-        Progression/ ProfileService (P10)
+        Progression/ ProfileService (P10), rewards, unlocks, missions, album, pet levels, ghost (P12)
         Cosmetics/  wardrobe items and PetCosmetics (P10)
         Network/    online multiplayer (P11): connection, room, online race, protocol, word lists
         Data/       ScriptableObject and save-model class definitions
@@ -1886,9 +1886,88 @@ Run them with the editor closed:
 `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform PlayMode -testFilter EdgePals.Tests.OnlinePlayModeTests`
 (build the client first; a test is skipped, not failed, when the client is missing).
 
-## 22. What is deliberately not included yet
+## 22. P12 - progression and hooks
 
-Stickers and the trophy room (P12), audio (P13:
+All in `Scripts/Progression/` (namespace `EdgePals.Progression`), plus the race-side pickups
+in `Gameplay/` and the menu screens. Built by **Tools > EdgePals > Progression > Build
+Progression Content** (part of Build Everything); **Build Progression And Menus** also redraws
+the menu icons and rebuilds the menus after a code change.
+
+### Data (`Data/Progression/`)
+
+| Asset | What it holds |
+|---|---|
+| `ProgressionConfig` | Links everything below; Paw Level step (0.1) and cap (10); golden paws per track (2); letter-hunt coins and sticker. Referenced by `SessionCatalog.Progression`. |
+| `RewardTable` | Place coins, score coins (1 per 250, max 40), trophy coins, XP. `Calculate(RaceResults)` is a pure function. |
+| `UnlockRules` | One `UnlockRule` per pet and cup: Free / FinishCup / TotalStars / PetLevel / StickerPage / RacesFinished. |
+| `MissionPool` + `Missions/Mission_*` | 17 missions; `PickForDay(yyyymmdd)` picks 3 of different kinds. |
+| `StickerAlbum` | 7 pages, 49 stickers (golden paws `paw.<trackId>.<i>`, `mission.<world>`, `trophy.<cupId>`, `letters.paws`, `gift.0-3`). |
+| `DailyGifts` | 7-day cycle of fixed gifts. |
+| `PetLevels` | XP curve (60 + 20 per level) and level rewards (fur colours, dances). |
+
+### `ProfileService` (partial files)
+
+- `ProfileService.cs` - P10 core; pet unlocks now ask the rule (falling back to the pet's
+  own rule); `Commit()` also opens earned cups.
+- `.Unlocks.cs` - rules (`RuleMet`, `RuleProgress`, `RuleTarget`), cups, and the
+  **celebration queue** (`TryTakeCelebration`): pet/cup unlocked, page complete, level-up,
+  all missions done, letter set complete.
+- `.Rewards.cs` - `CompleteRace(results, tally, session)`: reward from the table, stars,
+  track record, Endless best, pet XP and level rewards, golden paws and letter, mission
+  progress, and on a cup's last round the trophy, its bonus and sticker. One `Commit` (save).
+  `BankPickupsOnly` keeps paws and letters when a race is left early.
+- `.Album.cs` - stickers, "new" (not yet placed) stickers, page completion and its reward.
+- `.Daily.cs` - daily missions, daily gift, letter hunt; all keyed by `ProgressClock`.
+
+`ProgressClock` is local date + `OffsetDays` (debug: overlay **F9 / F10**) or a full
+`Override` (tests). Never saved.
+
+### In the race
+
+- `RaceSessionBinder.SetUpProgression` tells the `RaceDirector` how many golden paws, which
+  ones are already found (not spawned) and which letter to hide, then adds a
+  `ProgressRaceTracker`. Race01 played on its own (no session) has no paws or letters, so
+  development runs and the older tests race exactly as before P12. The paw is one merged
+  mesh (1 draw call); the letter is a disc + its text (2).
+- `RaceDirector.PlanSpecials` -> `SpecialPickupPlanner` (seeded, after power-ups) ->
+  `TrackValidator.ValidateSpecialPickups` -> `TrackStreamer.SpawnSpecials` (pooled
+  `GoldenPaw` / `HuntLetter` prefabs). `SpecialPickup` only reacts to the local player's pet
+  (not rivals, not network puppets) and raises `GoldenPawCollected` / `LetterCollected`
+  (`RaceEventType` 23/24).
+- `ProgressRaceTracker` counts jumps/slides/paws/letter from `RaceEvents`, sets
+  `ScoreTracker.BonusMultiplier` to the Paw Level multiplier at GO, records the Endless ghost
+  (`GhostRun`, 4 Hz, preallocated) and shows the saved one as a lavender paw.
+  `SessionRaceFlow` banks through `ProgressRaceTracker.Bank`. No per-frame allocation.
+- Ghost file: `persistentDataPath/edgepals_endless_ghost.dat` (binary, written only for a
+  persistent profile and a new best).
+
+### Menus
+
+- Home: `MissionPanel` ("Today": 3 missions, P-A-W-S letters, Paw Level, Gift tile), a NEW
+  badge on Stickers when there are stickers to place.
+- `AlbumScreen` ("album"), `TrophiesScreen` ("trophies") with `MenuStage.ShowTrophies()` and
+  the 3D `TrophyShelf` (built in the MainMenu scene, coloured by property block).
+- `Celebrations` turns queued celebrations into message pop-ups, one after another
+  (`MenuRoot`). `UnlockHints` gives pet select its rule-based "how to unlock".
+- Results: a reward panel (coins with place/score bonus, 3 stars, pet level + XP bar, "Level
+  up!", "New best!").
+
+### Tests
+
+EditMode `ProgressionP12Tests` (14): reward table and persistence through a real save file,
+cup trophy bonus + sticker, unlock rules with celebrations, missions per date and nothing
+lost over skipped days, all three missions -> Paw Level (capped x2), daily gift once a day,
+letter hunt carry-over and once a week, golden paws on every track (2, fair, deterministic,
+validated, in the album), stickers and page rewards once, album fits 12 per page and every
+sticker obtainable, pet levels (looks only, stats unchanged), v2 -> v3 migration, corrupt
+save, ghost file. PlayMode `ProgressionPlayModeTests` (3): a real race (paws/letter planned
+and spawned, a paw becomes a sticker, banked reward = table, Paw Level 5 -> score x1.5), an
+Endless best saving a ghost that the next run shows, and the new screens (no dead buttons,
+Back). Explicit `ProgressionShowcaseCapture` writes `_TempPlanning/Screenshots/P12_*.png`.
+
+## 23. What is deliberately not included yet
+
+Audio (P13:
 the Music and Sounds switches are already saved), the tutorial (P15), real Urdu text, and the
 Edge Computing simulation. `Scripts/Edge/` is still an empty placeholder.
 

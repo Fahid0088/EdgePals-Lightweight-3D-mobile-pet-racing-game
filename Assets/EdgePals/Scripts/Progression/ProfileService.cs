@@ -9,20 +9,22 @@ using EdgePals.Utilities;
 namespace EdgePals.Progression
 {
     /// <summary>
-    /// The one place progression changes (P10): coins, stars, races finished, cup trophies,
-    /// pet unlocks, the chosen pet and difficulty, and the parent's online setting. UI never
-    /// edits <see cref="SaveData"/> directly; it asks this service, which saves after every
-    /// change and raises <see cref="Changed"/>.
+    /// The one place progression changes (P10, P12): coins, stars, races finished, cup
+    /// trophies, pet and cup unlocks, pet levels, stickers, daily missions and gift, the letter
+    /// hunt, the chosen pet and difficulty, and the parent's online setting. UI never edits
+    /// <see cref="SaveData"/> directly; it asks this service, which saves at safe points (end
+    /// of a race, menu actions, app pause) and raises <see cref="Changed"/>. P12 parts live in
+    /// the other ProfileService.*.cs files.
     ///
     /// Works on the bootstrap's <see cref="ISaveService"/>; a scene played on its own (and
     /// every test that does not opt in) gets an in-memory profile that is never written.
     /// </summary>
-    public sealed class ProfileService : IGameService
+    public sealed partial class ProfileService : IGameService
     {
         private readonly ISaveService _save;
         private SaveData _memory;
         private PetCatalog _pets;
-        private readonly Queue<PetDefinition> _newlyUnlocked = new Queue<PetDefinition>(4);
+        private ProgressionConfig _progression;
 
         public ProfileService(ISaveService save, PetCatalog pets)
         {
@@ -67,6 +69,7 @@ namespace EdgePals.Progression
             }
 
             UnlockEarnedPets(false);
+            UnlockEarnedCups(false);
         }
 
         public void Shutdown()
@@ -78,6 +81,7 @@ namespace EdgePals.Progression
 
             Changed = null;
             PetUnlocked = null;
+            _celebrations.Clear();
         }
 
         public void SetPetCatalog(PetCatalog pets)
@@ -109,6 +113,7 @@ namespace EdgePals.Progression
         private void HandleLoaded(SaveData data)
         {
             UnlockEarnedPets(false);
+            UnlockEarnedCups(false);
             Changed?.Invoke();
         }
 
@@ -188,7 +193,9 @@ namespace EdgePals.Progression
                 return false;
             }
 
-            return pet.UnlockRule == PetUnlockRule.Free || Data.IsPetUnlocked(pet.PetId);
+            UnlockRule rule = RuleFor(pet);
+            bool free = rule != null ? rule.condition == UnlockCondition.Free : pet.UnlockRule == PetUnlockRule.Free;
+            return free || Data.IsPetUnlocked(pet.PetId);
         }
 
         /// <summary>How far the player is towards a locked pet's milestone (same unit as UnlockAmount).</summary>
@@ -197,6 +204,12 @@ namespace EdgePals.Progression
             if (pet == null)
             {
                 return 0;
+            }
+
+            UnlockRule rule = RuleFor(pet);
+            if (rule != null)
+            {
+                return RuleProgress(rule);
             }
 
             switch (pet.UnlockRule)
@@ -228,27 +241,22 @@ namespace EdgePals.Progression
                     continue;
                 }
 
-                if (pet.UnlockRule == PetUnlockRule.Free || UnlockProgress(pet) >= pet.UnlockAmount)
+                UnlockRule rule = RuleFor(pet);
+                bool free = rule != null ? rule.condition == UnlockCondition.Free : pet.UnlockRule == PetUnlockRule.Free;
+                bool earned = free || (rule != null ? RuleMet(rule) : UnlockProgress(pet) >= pet.UnlockAmount);
+                if (earned)
                 {
                     Data.UnlockPet(pet.PetId);
-                    if (announce && pet.UnlockRule != PetUnlockRule.Free)
+                    if (announce && !free)
                     {
                         GameLog.Info("Pet unlocked: " + pet.DisplayName + ".");
-                        _newlyUnlocked.Enqueue(pet);
+                        Celebrate(CelebrationKind.PetUnlocked, pet.PetId);
                         PetUnlocked?.Invoke(pet);
                     }
                 }
             }
         }
 
-        /// <summary>
-        /// The next pet unlocked since the menu last asked (unlocks happen during a race; the
-        /// menu celebrates them when the player gets back). Null when there are none.
-        /// </summary>
-        public PetDefinition TakeNewlyUnlocked()
-        {
-            return _newlyUnlocked.Count > 0 ? _newlyUnlocked.Dequeue() : null;
-        }
 
         // -----------------------------------------------------------------
         // Races and cups
@@ -337,10 +345,24 @@ namespace EdgePals.Progression
             }
         }
 
-        /// <summary>A cup is open when it needs no other cup, or the cup it needs has been finished.</summary>
+        /// <summary>
+        /// A cup is open when its unlock rule is met (P12), or - without a rule - when it needs
+        /// no other cup or the cup it needs has been finished.
+        /// </summary>
         public bool IsCupUnlocked(CupDefinition cup)
         {
-            return cup != null && (string.IsNullOrEmpty(cup.RequiresCupId) || BestTrophy(cup.RequiresCupId) >= 0);
+            if (cup == null)
+            {
+                return false;
+            }
+
+            UnlockRule rule = Progression != null && Progression.Unlocks != null ? Progression.Unlocks.Find(UnlockTarget.Cup, cup.CupId) : null;
+            if (rule != null)
+            {
+                return RuleMet(rule);
+            }
+
+            return string.IsNullOrEmpty(cup.RequiresCupId) || BestTrophy(cup.RequiresCupId) >= 0;
         }
 
         // -----------------------------------------------------------------
@@ -391,13 +413,16 @@ namespace EdgePals.Progression
             }
 
             UnlockEarnedPets(false);
+            UnlockEarnedCups(false);
+            _celebrations.Clear();
             Commit();
         }
 
-        /// <summary>Saves and tells listeners. Also unlocks any pet whose milestone was just reached.</summary>
+        /// <summary>Saves and tells listeners. Also unlocks any pet or cup whose milestone was just reached.</summary>
         public void Commit()
         {
             UnlockEarnedPets(true);
+            UnlockEarnedCups(true);
             if (_save != null)
             {
                 _save.Save();

@@ -35,6 +35,8 @@ namespace EdgePals.EditorTools.UI
                 Save(Online(m)),
                 Save(Join(m)),
                 Save(Lobby(m)),
+                Save(EdgePalsProgressionScreens.Album(m, id => Screen<AlbumScreen>(id))),
+                Save(EdgePalsProgressionScreens.Trophies(m, id => Screen<TrophiesScreen>(id))),
                 Save(Confirm(m)),
                 Save(Message(m))
             };
@@ -90,6 +92,7 @@ namespace EdgePals.EditorTools.UI
             m.Tile(buttons, "Trophies", m.Menu.trophy, "menu.trophies", HudFactory.BottomLeft, new Vector2(760f, 130f), new Vector2(190f, 190f), t.mint);
             HudButton settings = m.H.RoundButton(buttons, "Settings", t.gear, HudFactory.TopRight, new Vector2(-100f, -100f), 130f, t.lavender, out _);
             settings.name = "Settings";
+            EdgePalsProgressionScreens.MissionPanel(m, root);
             return screen.gameObject;
         }
 

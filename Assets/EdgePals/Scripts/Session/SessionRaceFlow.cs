@@ -90,13 +90,9 @@ namespace EdgePals.Session
             Results = results;
             session.RecordRound(results);
 
-            // Banked now, race by race, so nothing is lost if the app is closed on the results.
-            var profile = EdgePals.Progression.ProfileService.Ensure();
-            profile.RecordRace(results);
-            if (session.Mode == GameModeType.Cup && session.IsComplete && session.Cup != null)
-            {
-                profile.RecordCup(session.Cup.CupId, session.PlayerTrophy, RaceSession.TrophyCoinBonus[(int)session.PlayerTrophy]);
-            }
+            // Banked now, race by race, so nothing is lost if the app is closed on the results
+            // (P12: the reward table, pet XP, stickers, missions; the cup trophy on the last round).
+            EdgePals.Progression.ProgressRaceTracker.Bank(results, session);
 
             CurrentScreen = session.Mode == GameModeType.Endless ? SessionScreen.EndlessResults
                 : session.Mode == GameModeType.Cup && session.IsComplete ? SessionScreen.CupPodium

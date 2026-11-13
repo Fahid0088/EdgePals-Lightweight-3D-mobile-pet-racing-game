@@ -74,6 +74,21 @@ namespace EdgePals.EditorTools.UI
             c.Fill(Shape.Polygon(V(0.62f, 0.18f), V(0.82f, 0.18f), V(0.82f, 0.38f)), new Color(0.85f, 0.85f, 0.9f));
         }
 
+        /// <summary>A wrapped gift box with a bow: the daily gift (P12).</summary>
+        public static void Gift(HudCell c)
+        {
+            Sdf box = Shape.Union(Shape.Box(V(0.5f, 0.36f), V(0.28f, 0.2f), 0.04f), Shape.Box(V(0.5f, 0.6f), V(0.32f, 0.07f), 0.03f));
+            c.Icon(box, new Color(1f, 0.48f, 0.42f), Edge, 0.045f);
+            c.Fill(Shape.Box(V(0.5f, 0.44f), V(0.05f, 0.27f)), HudIcons.Gold);
+            c.Icon(Shape.Union(Ring(V(0.4f, 0.74f), 0.07f, 0.05f), Ring(V(0.6f, 0.74f), 0.07f, 0.05f)), HudIcons.Gold, Edge, 0.035f);
+        }
+
+        /// <summary>A shining golden paw: hidden in tracks, gives album stickers (P12).</summary>
+        public static void GoldenPaw(HudCell c)
+        {
+            c.Icon(HudIcons.Paw(V(0.5f, 0.48f), 1.5f), HudIcons.Gold, Edge, 0.045f);
+        }
+
         public static void Lock(HudCell c)
         {
             Sdf shackle = Shape.Arc(V(0.5f, 0.56f), 0.15f, 0.07f, 0f, 180f);

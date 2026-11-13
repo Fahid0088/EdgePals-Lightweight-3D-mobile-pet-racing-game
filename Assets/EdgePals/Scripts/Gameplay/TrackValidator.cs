@@ -671,6 +671,53 @@ namespace EdgePals.Gameplay
             }
         }
 
+        /// <summary>
+        /// P12: golden paws and hunt letters must sit where a power-up bubble could - clear of the
+        /// neighbouring obstacle rows, in a lane safe in both - and away from every bubble.
+        /// </summary>
+        public static void ValidateSpecialPickups(IReadOnlyList<ObstacleRow> rows, IReadOnlyList<PlannedSpecial> specials,
+            IReadOnlyList<EdgePals.PowerUps.PlannedPowerUp> bubbles, TrackConfig config, List<ValidationIssue> issues)
+        {
+            float clearance = config.MinimumRowSpacing * 0.5f;
+            for (int s = 0; s < specials.Count; s++)
+            {
+                PlannedSpecial special = specials[s];
+                string context = special.Kind + " " + special.Index + " at " + special.Distance.ToString("0.0") + "m";
+                if (special.Lane < 0 || special.Lane >= config.LaneCount)
+                {
+                    issues.Add(new ValidationIssue(ValidationSeverity.Error, context, "is in lane " + special.Lane + ", which does not exist."));
+                    continue;
+                }
+
+                // Same spot rules as a bubble: checked through the bubble rule.
+                var asBubble = new EdgePals.PowerUps.PlannedPowerUp { Distance = special.Distance, Lane = special.Lane };
+                ObstacleRow before = null;
+                ObstacleRow after = null;
+                for (int r = 0; r < rows.Count; r++)
+                {
+                    if (rows[r].Distance <= special.Distance)
+                    {
+                        before = rows[r];
+                    }
+                    else
+                    {
+                        after = rows[r];
+                        break;
+                    }
+                }
+
+                CheckBubbleNeighbour(before, asBubble, clearance, context, "previous", issues);
+                CheckBubbleNeighbour(after, asBubble, clearance, context, "next", issues);
+                for (int b = 0; bubbles != null && b < bubbles.Count; b++)
+                {
+                    if (Mathf.Abs(bubbles[b].Distance - special.Distance) < clearance)
+                    {
+                        issues.Add(new ValidationIssue(ValidationSeverity.Error, context, "is on top of a power-up bubble."));
+                    }
+                }
+            }
+        }
+
         private static void CheckBubbleNeighbour(ObstacleRow row, EdgePals.PowerUps.PlannedPowerUp bubble, float clearance,
             string context, string which, List<ValidationIssue> issues)
         {

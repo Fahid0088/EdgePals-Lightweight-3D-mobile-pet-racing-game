@@ -235,6 +235,54 @@ namespace EdgePals.EditorTools.UI
             Add("net.hostleft", "Race ended - well done!");
             Add("net.backtoroom", "Back to room");
 
+            // ----- Progression (P12): rewards, missions, album, trophies, gifts, letters -----
+            Add("prog.today", "Today");
+            Add("prog.gift", "Gift");
+            Add("prog.gift.coins", "Daily gift: {coins} coins!");
+            Add("prog.gift.sticker", "Daily gift: a new sticker and {coins} coins!");
+            Add("prog.gift.tomorrow", "You opened today's gift. Another one tomorrow!");
+            Add("prog.pawlevel", "Paw Level {level}  (score x{x})");
+            Add("prog.missions.all", "All 3 missions done! Paw Level {level}: score x{x}");
+            Add("prog.letters.done", "You found P-A-W-S! +{coins} coins");
+            Add("prog.cup.unlocked", "New cup open: {name}!");
+            Add("prog.page.complete", "Album page complete: {name}!");
+            Add("prog.page.done", "Page complete!");
+            Add("prog.page.reward", "Fill the page to win this!");
+            Add("prog.reward.item", "You got: {name}");
+            Add("prog.reward.detail", "+{place} place\n+{score} score");
+            Add("prog.levelup", "{name} reached level {level}!");
+            Add("prog.levelup.short", "Level up!");
+            Add("prog.level", "Level {level}  +{xp} XP");
+            Add("prog.newbest", "New best!");
+            Add("prog.trophies", "Trophies");
+            Add("prog.trophy.none", "Not won yet");
+            Add("prog.trophy.locked", "Locked");
+            Add("prog.unlock.level", "Pet level: {0}/{1}");
+            Add("prog.unlock.page", "Album page: {0}/{1}");
+            Add("album.title", "Sticker album");
+            Add("album.page.meadow", "Sunny Meadow");
+            Add("album.page.river", "Splashy River");
+            Add("album.page.snow", "Frosty Peaks");
+            Add("album.page.desert", "Golden Desert");
+            Add("album.page.volcano", "Glow Volcano");
+            Add("album.page.trophies", "Trophies");
+            Add("album.page.treasures", "Treasures");
+            Add("mission.jumps", "Jump {0} times");
+            Add("mission.slides", "Slide {0} times");
+            Add("mission.coins", "Collect {0} coins");
+            Add("mission.powerups", "Use {0} power-ups");
+            Add("mission.top2.once", "Finish 2nd or better");
+            Add("mission.top2", "Finish 2nd or better {0} times");
+            Add("mission.perfect", "{0} perfect jumps or slides");
+            Add("mission.stars", "Collect {0} stars");
+            Add("mission.nearmiss", "{0} close dodges");
+            Add("mission.races", "Finish {0} races");
+            Add("mission.cup.meadow", "Race a cup round in Sunny Meadow");
+            Add("mission.cup.river", "Race a cup round by Splashy River");
+            Add("mission.cup.snow", "Race a cup round on Frosty Peaks");
+            Add("mission.cup.desert", "Race a cup round in Golden Desert");
+            Add("mission.cup.volcano", "Race a cup round at Glow Volcano");
+
             // ----- Signature moves -----
             Add("sig.happy_bark.desc", "Happy Bark: a bubble shield and bonus coins");
             Add("sig.cat_dash.desc", "Cat Dash: a super-quick lane hop");

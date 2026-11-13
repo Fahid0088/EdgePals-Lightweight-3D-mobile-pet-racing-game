@@ -1,3 +1,4 @@
+using UnityEngine;
 using EdgePals.Data;
 
 namespace EdgePals.UI
@@ -14,13 +15,23 @@ namespace EdgePals.UI
     /// Home (P10): the chosen pet idles on its podium behind big icon buttons - Play (Grand
     /// Prix), Quick Race, Endless, Friends, Wardrobe, Stickers, Trophies, Settings - with the
     /// coin and star counters top-right. Friends is online multiplayer (P11), only once a
-    /// parent has switched online play on; Stickers and Trophies (P12) open a friendly
-    /// "coming soon" card, so no button is ever dead.
+    /// parent has switched online play on. P12: the "Today" panel (daily missions, Paw
+    /// Level, letters, daily gift); Stickers opens the album, Trophies the trophy shelf.
     /// </summary>
     public sealed class MainMenuScreen : MenuScreen
     {
+        private MissionPanel _missions;
+        private GameObject _stickerBadge;
+
         protected override void OnAttach()
         {
+            _missions = transform.Find("Missions")?.GetComponent<MissionPanel>();
+            if (_missions != null)
+            {
+                _missions.Bind(Ctx, Router);
+            }
+
+            _stickerBadge = transform.Find("Buttons/Stickers/Art/New")?.gameObject;
             Button("Buttons/Play", Play);
             Button("Buttons/QuickRace", QuickRace);
             Button("Buttons/Endless", Endless);
@@ -34,11 +45,26 @@ namespace EdgePals.UI
         protected override void OnShow(object argument)
         {
             ShowPet();
+            RefreshProgress();
         }
 
         protected override void OnResume()
         {
             ShowPet();
+            RefreshProgress();
+        }
+
+        private void RefreshProgress()
+        {
+            if (_missions != null)
+            {
+                _missions.Refresh();
+            }
+
+            if (_stickerBadge != null)
+            {
+                _stickerBadge.SetActive(Ctx.Profile.NewStickerCount > 0);
+            }
         }
 
         private void ShowPet()
@@ -89,17 +115,12 @@ namespace EdgePals.UI
 
         public void Stickers()
         {
-            ComingSoon("menu.soon.stickers", Ctx.Menu.sticker);
+            Router.Push("album");
         }
 
         public void Trophies()
         {
-            ComingSoon("menu.soon.trophies", Ctx.Menu.trophy);
-        }
-
-        private void ComingSoon(string key, UnityEngine.Sprite icon)
-        {
-            Router.Push("message", new MessageRequest(T(key), icon));
+            Router.Push("trophies");
         }
     }
 }

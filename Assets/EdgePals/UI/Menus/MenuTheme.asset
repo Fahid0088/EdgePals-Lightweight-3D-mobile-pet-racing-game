@@ -27,6 +27,8 @@ MonoBehaviour:
   vibration: {fileID: 5724345386508495341, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
   globe: {fileID: -4195352488869587978, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
   hand: {fileID: -559323719547511051, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
+  gift: {fileID: 8275821790882011261, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
+  goldenPaw: {fileID: -3673244822926530992, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
   difficulty:
   - {fileID: -466313285030213939, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}
   - {fileID: -8679396308505410338, guid: 5481ad248a6bbe140a9bbaf5cc81d755, type: 3}

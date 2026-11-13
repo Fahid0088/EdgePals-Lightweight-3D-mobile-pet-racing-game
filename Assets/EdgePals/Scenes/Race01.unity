@@ -16103,6 +16103,9 @@ MonoBehaviour:
   validateOnStart: 1
   powerUpCatalog: {fileID: 11400000, guid: 75e1cf603fe35d346b5ab416157d266e, type: 2}
   powerUpBubblePrefab: {fileID: 4273078376097707111, guid: 4e6e605fe70714d4e8a4bd61efc5c40a, type: 3}
+  goldenPawPrefab: {fileID: 5832941706271104383, guid: ef412275170d32a4c9fcb4d02243ecf3, type: 3}
+  letterPrefab: {fileID: 6327975437637001081, guid: c4434edcdc9bb354b8e295ae73c50923, type: 3}
+  goldenPawsPerTrack: 2
   abortOnValidationError: 1
 --- !u!114 &555639381
 MonoBehaviour:

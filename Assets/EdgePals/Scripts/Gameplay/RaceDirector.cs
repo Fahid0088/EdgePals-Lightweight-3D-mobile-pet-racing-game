@@ -107,6 +107,20 @@ namespace EdgePals.Gameplay
         [SerializeField]
         private GameObject powerUpBubblePrefab;
 
+        [Header("Progression pickups (P12)")]
+        [Tooltip("The pooled golden paw prefab (album stickers). Leave empty for none.")]
+        [SerializeField]
+        private GameObject goldenPawPrefab;
+
+        [Tooltip("The pooled P-A-W-S letter prefab (weekly letter hunt). Leave empty for none.")]
+        [SerializeField]
+        private GameObject letterPrefab;
+
+        [Tooltip("Golden paws planned per track (a session sets this through ConfigureSpecials; without a session there are none).")]
+        [SerializeField]
+        [Range(0, 2)]
+        private int goldenPawsPerTrack = 2;
+
         [Tooltip("Refuse to start a race whose track has validation errors.")]
         [SerializeField]
         private bool abortOnValidationError = true;
@@ -122,6 +136,10 @@ namespace EdgePals.Gameplay
         private TrackPlan _plan;
         private readonly List<EdgePals.PowerUps.PlannedPowerUp> _plannedPowerUps = new List<EdgePals.PowerUps.PlannedPowerUp>(16);
         private readonly List<ValidationIssue> _powerUpIssues = new List<ValidationIssue>(8);
+        private readonly List<PlannedSpecial> _plannedSpecials = new List<PlannedSpecial>(4);
+        private int _skipPawMask;
+        private int _letter = -1;
+        private bool _specialsConfigured;
         private readonly List<ValidationIssue> _validationIssues = new List<ValidationIssue>(32);
         private readonly List<GameObject> _markers = new List<GameObject>(8);
         private readonly List<Checkpoint> _checkpoints = new List<Checkpoint>(8);
@@ -234,6 +252,32 @@ namespace EdgePals.Gameplay
         public IReadOnlyList<EdgePals.PowerUps.PlannedPowerUp> PlannedPowerUps => _plannedPowerUps;
 
         public GameObject PowerUpBubblePrefab => powerUpBubblePrefab;
+
+        /// <summary>Golden paws and the hunt letter on this track (P12), in distance order.</summary>
+        public IReadOnlyList<PlannedSpecial> PlannedSpecials => _plannedSpecials;
+
+        public GameObject GoldenPawPrefab => goldenPawPrefab;
+
+        public GameObject LetterPrefab => letterPrefab;
+
+        /// <summary>
+        /// P12, before the race is prepared: how many golden paws the track has, which ones the
+        /// child already found (bit per paw: not spawned), and the letter to hide (-1 for none).
+        /// </summary>
+        public void ConfigureSpecials(int pawCount, int skipPawMask, int letter)
+        {
+            goldenPawsPerTrack = Mathf.Clamp(pawCount, 0, 2);
+            _skipPawMask = skipPawMask;
+            _letter = letter;
+            _specialsConfigured = true;
+        }
+
+        /// <summary>True if this planned pickup should appear (found paws stay hidden).</summary>
+        public bool ShouldSpawn(PlannedSpecial special)
+        {
+            return special.Kind == SpecialPickupKind.Letter ? letterPrefab != null
+                : goldenPawPrefab != null && (_skipPawMask & (1 << special.Index)) == 0;
+        }
 
         public EdgePals.PowerUps.PowerUpCatalog PowerUpCatalog => powerUpCatalog;
 
@@ -413,6 +457,7 @@ namespace EdgePals.Gameplay
                 }
             }
 
+            PlanSpecials();
             streamer.Initialise(trackConfig, _plan, this);
             PlaceCheckpointsAndFinish();
             return true;
@@ -613,6 +658,38 @@ namespace EdgePals.Gameplay
         /// Runs the validator over the assembled track and logs a readable report.
         /// Returns false when the race must not start.
         /// </summary>
+        /// <summary>
+        /// P12: golden paws and the hunt letter, planned from the seed and checked like bubbles.
+        /// A failed check only drops them (with an error in the log): they are a bonus, never
+        /// a reason to cancel a race.
+        /// </summary>
+        private void PlanSpecials()
+        {
+            _plannedSpecials.Clear();
+
+            // Only races that belong to a session have a profile to bank paws and letters into;
+            // a scene played on its own (development, tests) races exactly as before P12.
+            bool wanted = _specialsConfigured && (goldenPawPrefab != null && goldenPawsPerTrack > 0 || letterPrefab != null && _letter >= 0);
+            if (!wanted || trackDefinition == null || trackDefinition.IsEndless)
+            {
+                return;
+            }
+
+            SpecialPickupPlanner.Build(_plan, trackConfig, trackDefinition, _plannedPowerUps,
+                goldenPawPrefab != null ? goldenPawsPerTrack : 0, letterPrefab != null ? _letter : -1, _plannedSpecials);
+            _powerUpIssues.Clear();
+            TrackValidator.ValidateSpecialPickups(_plan.Rows, _plannedSpecials, _plannedPowerUps, trackConfig, _powerUpIssues);
+            if (!TrackValidator.HasNoErrors(_powerUpIssues))
+            {
+                for (int i = 0; i < _powerUpIssues.Count; i++)
+                {
+                    GameLog.Error(_powerUpIssues[i].ToString(), this);
+                }
+
+                _plannedSpecials.Clear();
+            }
+        }
+
         private bool ValidateTrack()
         {
             _validationIssues.Clear();

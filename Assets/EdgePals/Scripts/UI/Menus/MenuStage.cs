@@ -21,7 +21,8 @@ namespace EdgePals.UI
         {
             Home = 0,
             Carousel = 1,
-            Wardrobe = 2
+            Wardrobe = 2,
+            Trophies = 3
         }
 
         private sealed class StagePet
@@ -38,6 +39,10 @@ namespace EdgePals.UI
         [Tooltip("Where the featured pet stands (top of the podium).")]
         [SerializeField]
         private Transform podiumSpot;
+
+        [Tooltip("P12: the trophy shelf, shown instead of the pets on the Trophies screen.")]
+        [SerializeField]
+        private TrophyShelf trophyShelf;
 
         [Tooltip("Turntable radius for pet select, metres.")]
         [SerializeField]
@@ -66,6 +71,20 @@ namespace EdgePals.UI
         public void EditorSetup(Transform spot)
         {
             podiumSpot = spot;
+        }
+
+        public void EditorSetShelf(TrophyShelf shelf)
+        {
+            trophyShelf = shelf;
+        }
+
+        public TrophyShelf Shelf => trophyShelf;
+
+        /// <summary>P12: the trophy shelf takes the stage (the pets step aside).</summary>
+        public void ShowTrophies()
+        {
+            _mode = Mode.Trophies;
+            Layout();
         }
 
         /// <summary>Puts every pet on the stage (once).</summary>
@@ -226,11 +245,16 @@ namespace EdgePals.UI
         {
             for (int i = 0; i < _pets.Count; i++)
             {
-                bool visible = _mode == Mode.Carousel || i == _selected;
+                bool visible = _mode == Mode.Carousel || _mode != Mode.Trophies && i == _selected;
                 if (_pets[i].Root.gameObject.activeSelf != visible)
                 {
                     _pets[i].Root.gameObject.SetActive(visible);
                 }
+            }
+
+            if (trophyShelf != null && trophyShelf.gameObject.activeSelf != (_mode == Mode.Trophies))
+            {
+                trophyShelf.gameObject.SetActive(_mode == Mode.Trophies);
             }
 
             Place(Time.unscaledDeltaTime, true);
@@ -257,7 +281,7 @@ namespace EdgePals.UI
 
         private void Place(float dt, bool snap)
         {
-            if (podiumSpot == null || _pets.Count == 0)
+            if (podiumSpot == null || _pets.Count == 0 || _mode == Mode.Trophies)
             {
                 return;
             }

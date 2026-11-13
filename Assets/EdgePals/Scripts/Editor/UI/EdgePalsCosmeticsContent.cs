@@ -102,6 +102,8 @@ namespace EdgePals.EditorTools.UI
             Add("vibration", MenuIcons.Vibration);
             Add("globe", MenuIcons.Globe);
             Add("hand", MenuIcons.Hand);
+            Add("gift", MenuIcons.Gift);
+            Add("goldenpaw", MenuIcons.GoldenPaw);
             for (int i = 1; i <= 3; i++)
             {
                 int count = i;
@@ -156,6 +158,8 @@ namespace EdgePals.EditorTools.UI
             theme.vibration = s["vibration"];
             theme.globe = s["globe"];
             theme.hand = s["hand"];
+            theme.gift = s["gift"];
+            theme.goldenPaw = s["goldenpaw"];
             theme.difficulty = new[] { s["paws_1"], s["paws_2"], s["paws_3"] };
             theme.stats = new[] { s["stat_speed"], s["stat_agility"], s["stat_jump"] };
             theme.gestures = new[] { s["gesture_0"], s["gesture_1"], s["gesture_2"], s["gesture_3"] };

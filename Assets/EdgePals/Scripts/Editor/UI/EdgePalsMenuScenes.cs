@@ -132,6 +132,7 @@ namespace EdgePals.EditorTools.UI
             spot.localRotation = Quaternion.Euler(0f, 160f, 0f);
             var stage = stageObject.AddComponent<MenuStage>();
             stage.EditorSetup(spot);
+            stage.EditorSetShelf(EdgePalsProgressionScreens.Shelf(stageObject.transform));
             world.SetParent(stageObject.transform, true);
 
             GameObject canvas = CreateCanvas("MenuCanvas", out Transform safe);

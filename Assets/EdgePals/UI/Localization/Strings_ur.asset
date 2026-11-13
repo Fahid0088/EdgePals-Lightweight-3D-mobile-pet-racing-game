@@ -336,6 +336,100 @@ MonoBehaviour:
     text: 'TODO(ur): Race ended - well done!'
   - key: net.backtoroom
     text: 'TODO(ur): Back to room'
+  - key: prog.today
+    text: 'TODO(ur): Today'
+  - key: prog.gift
+    text: 'TODO(ur): Gift'
+  - key: prog.gift.coins
+    text: 'TODO(ur): Daily gift: {coins} coins!'
+  - key: prog.gift.sticker
+    text: 'TODO(ur): Daily gift: a new sticker and {coins} coins!'
+  - key: prog.gift.tomorrow
+    text: 'TODO(ur): You opened today''s gift. Another one tomorrow!'
+  - key: prog.pawlevel
+    text: 'TODO(ur): Paw Level {level}  (score x{x})'
+  - key: prog.missions.all
+    text: 'TODO(ur): All 3 missions done! Paw Level {level}: score x{x}'
+  - key: prog.letters.done
+    text: 'TODO(ur): You found P-A-W-S! +{coins} coins'
+  - key: prog.cup.unlocked
+    text: 'TODO(ur): New cup open: {name}!'
+  - key: prog.page.complete
+    text: 'TODO(ur): Album page complete: {name}!'
+  - key: prog.page.done
+    text: 'TODO(ur): Page complete!'
+  - key: prog.page.reward
+    text: 'TODO(ur): Fill the page to win this!'
+  - key: prog.reward.item
+    text: 'TODO(ur): You got: {name}'
+  - key: prog.reward.detail
+    text: 'TODO(ur): +{place} place
+
+      +{score} score'
+  - key: prog.levelup
+    text: 'TODO(ur): {name} reached level {level}!'
+  - key: prog.levelup.short
+    text: 'TODO(ur): Level up!'
+  - key: prog.level
+    text: 'TODO(ur): Level {level}  +{xp} XP'
+  - key: prog.newbest
+    text: 'TODO(ur): New best!'
+  - key: prog.trophies
+    text: 'TODO(ur): Trophies'
+  - key: prog.trophy.none
+    text: 'TODO(ur): Not won yet'
+  - key: prog.trophy.locked
+    text: 'TODO(ur): Locked'
+  - key: prog.unlock.level
+    text: 'TODO(ur): Pet level: {0}/{1}'
+  - key: prog.unlock.page
+    text: 'TODO(ur): Album page: {0}/{1}'
+  - key: album.title
+    text: 'TODO(ur): Sticker album'
+  - key: album.page.meadow
+    text: 'TODO(ur): Sunny Meadow'
+  - key: album.page.river
+    text: 'TODO(ur): Splashy River'
+  - key: album.page.snow
+    text: 'TODO(ur): Frosty Peaks'
+  - key: album.page.desert
+    text: 'TODO(ur): Golden Desert'
+  - key: album.page.volcano
+    text: 'TODO(ur): Glow Volcano'
+  - key: album.page.trophies
+    text: 'TODO(ur): Trophies'
+  - key: album.page.treasures
+    text: 'TODO(ur): Treasures'
+  - key: mission.jumps
+    text: 'TODO(ur): Jump {0} times'
+  - key: mission.slides
+    text: 'TODO(ur): Slide {0} times'
+  - key: mission.coins
+    text: 'TODO(ur): Collect {0} coins'
+  - key: mission.powerups
+    text: 'TODO(ur): Use {0} power-ups'
+  - key: mission.top2.once
+    text: 'TODO(ur): Finish 2nd or better'
+  - key: mission.top2
+    text: 'TODO(ur): Finish 2nd or better {0} times'
+  - key: mission.perfect
+    text: 'TODO(ur): {0} perfect jumps or slides'
+  - key: mission.stars
+    text: 'TODO(ur): Collect {0} stars'
+  - key: mission.nearmiss
+    text: 'TODO(ur): {0} close dodges'
+  - key: mission.races
+    text: 'TODO(ur): Finish {0} races'
+  - key: mission.cup.meadow
+    text: 'TODO(ur): Race a cup round in Sunny Meadow'
+  - key: mission.cup.river
+    text: 'TODO(ur): Race a cup round by Splashy River'
+  - key: mission.cup.snow
+    text: 'TODO(ur): Race a cup round on Frosty Peaks'
+  - key: mission.cup.desert
+    text: 'TODO(ur): Race a cup round in Golden Desert'
+  - key: mission.cup.volcano
+    text: 'TODO(ur): Race a cup round at Glow Volcano'
   - key: sig.happy_bark.desc
     text: 'TODO(ur): Happy Bark: a bubble shield and bonus coins'
   - key: sig.cat_dash.desc

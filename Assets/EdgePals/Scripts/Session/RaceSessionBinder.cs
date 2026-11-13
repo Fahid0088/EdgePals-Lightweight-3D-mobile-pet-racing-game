@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EdgePals.AI;
 using EdgePals.Core;
+using EdgePals.Data;
 using EdgePals.Endless;
 using EdgePals.Gameplay;
 using EdgePals.Race;
@@ -92,6 +93,7 @@ namespace EdgePals.Session
                 ApplyDifficulty();
             }
 
+            SetUpProgression();
             GameLog.Info("Race scene set up for: " + SessionService.Describe(Session) + ".");
         }
 
@@ -101,6 +103,31 @@ namespace EdgePals.Session
             {
                 ServiceLocator.Unregister<SessionCatalog>();
             }
+        }
+
+        /// <summary>
+        /// P12: golden paws (the ones already found stay hidden), this race's hunt letter, and
+        /// the tracker that banks paws, letters, missions and pet XP when the race ends.
+        /// </summary>
+        private void SetUpProgression()
+        {
+            var profile = EdgePals.Progression.ProfileService.Ensure();
+            EdgePals.Progression.ProgressionConfig config = profile.Progression;
+            TrackDefinition track = director.TrackDefinition;
+            string trackId = track != null ? track.TrackId : string.Empty;
+            bool endless = Session.Mode == GameModeType.Endless;
+            int paws = config != null && !endless ? config.GoldenPawsPerTrack : 0;
+            int found = 0;
+            for (int i = 0; i < paws; i++)
+            {
+                if (profile.HasSticker(EdgePals.Progression.StickerAlbum.PawStickerId(trackId, i)))
+                {
+                    found |= 1 << i;
+                }
+            }
+
+            director.ConfigureSpecials(paws, found, endless ? -1 : profile.NextLetterForRace());
+            gameObject.AddComponent<EdgePals.Progression.ProgressRaceTracker>().Setup(Session, trackId);
         }
 
         /// <summary>Endless is solo: the rivals are sent home before the race manager sets up the field.</summary>

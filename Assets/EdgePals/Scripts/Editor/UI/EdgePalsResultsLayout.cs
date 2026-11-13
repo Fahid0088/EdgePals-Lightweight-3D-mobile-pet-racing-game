@@ -50,6 +50,7 @@ namespace EdgePals.EditorTools.UI
             m.Tile(buttons, "Again", t.restart, "menu.again", HudFactory.Bottom, new Vector2(-330f, 110f), new Vector2(420f, 160f), t.sky);
             m.Tile(buttons, "Menu", t.home, "menu.menu", HudFactory.Bottom, new Vector2(170f, 110f), new Vector2(420f, 160f), t.coral);
             Waiting(m, buttons, new Vector2(-330f, 110f));
+            EdgePalsProgressionScreens.RewardPanel(m, race);
 
             // ----- Cup page -----
             RectTransform cup = HudFactory.Stretch(page, "Cup");

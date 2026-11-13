@@ -33,7 +33,11 @@ namespace EdgePals.Race
         HeartsChanged = 21,
 
         // P11 online. REAL measurements, never simulated: ValueA = round-trip time in ms.
-        NetworkRtt = 22
+        NetworkRtt = 22,
+
+        // P12 progression pickups (the local player only). ValueA = paw index / letter index.
+        GoldenPawCollected = 23,
+        LetterCollected = 24
     }
 
     /// <summary>Bit flags carried by <see cref="RaceEventType.PositionSample"/> in <see cref="RaceEventData.ValueB"/>.</summary>
@@ -79,6 +83,8 @@ namespace EdgePals.Race
     /// | ComboChanged      | combo multiplier (1-5)      | combo steps             | -             |
     /// | HeartsChanged     | hearts left (Endless)       | hearts at start         | -             |
     /// | NetworkRtt        | REAL measured RTT, ms       | 1 = host, 0 = client    | -             |
+    /// | GoldenPawCollected| paw index on the track      | -                       | -             |
+    /// | LetterCollected   | letter (0 P, 1 A, 2 W, 3 S) | -                       | -             |
     ///
     /// RacerId is -1 for race-wide events (RaceStateChanged).
     /// </summary>

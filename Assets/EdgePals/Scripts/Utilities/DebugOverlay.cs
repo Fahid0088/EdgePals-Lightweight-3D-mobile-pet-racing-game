@@ -16,7 +16,9 @@ namespace EdgePals.Utilities
     /// Play was pressed in Bootstrap or straight in Race01.
     ///
     /// Toggle: F1, or a three-finger tap on a phone. F2 cycles the device tier
-    /// (Auto, Low, Medium, High). F3 logs every race event to the Console.
+    /// (Auto, Low, Medium, High). F3 logs every race event to the Console. P12: F9 / F10 move
+    /// "today" one day back / forward (daily missions, gift, letter hunt) - for testing only,
+    /// never saved.
     ///
     /// The text is rebuilt four times a second, not every frame, and the drawing component
     /// is disabled while hidden, so a hidden overlay costs nothing and allocates nothing.
@@ -267,6 +269,7 @@ namespace EdgePals.Utilities
 
                 HandlePowerUpKeys(keyboard);
                 HandleSessionKeys(keyboard);
+                HandleDateKeys(keyboard);
             }
 
             Touchscreen touchscreen = Touchscreen.current;
@@ -292,6 +295,20 @@ namespace EdgePals.Utilities
             }
 
             _wasThreeFingers = threeFingers;
+        }
+
+        /// <summary>P12: shift the progression date for testing daily missions and gifts.</summary>
+        private static void HandleDateKeys(Keyboard keyboard)
+        {
+            int step = keyboard.f9Key.wasPressedThisFrame ? -1 : keyboard.f10Key.wasPressedThisFrame ? 1 : 0;
+            if (step == 0)
+            {
+                return;
+            }
+
+            EdgePals.Progression.ProgressClock.OffsetDays += step;
+            GameLog.Info("Debug date: " + EdgePals.Progression.ProgressClock.Today.ToString("yyyy-MM-dd") +
+                         " (offset " + EdgePals.Progression.ProgressClock.OffsetDays + " days). Reopen the menu to see new missions.");
         }
 
         private void TrackFrameRate(float deltaTime)
@@ -361,6 +378,10 @@ namespace EdgePals.Utilities
             }
 
             b.Append("F1 hide  F2 tier  F3 log events").Append(LogRaceEvents ? " (ON)" : string.Empty);
+            if (EdgePals.Progression.ProgressClock.OffsetDays != 0)
+            {
+                b.Append("\nDate offset ").Append(EdgePals.Progression.ProgressClock.OffsetDays).Append(" days (F9/F10)");
+            }
 
             Text = b.ToString();
         }

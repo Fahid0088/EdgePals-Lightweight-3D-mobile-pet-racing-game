@@ -36,11 +36,16 @@ namespace EdgePals.Session
         [SerializeField]
         private AiProfile[] aiProfiles = new AiProfile[3];
 
+        [Tooltip("P12 progression: rewards, unlocks, missions, sticker album, daily gifts, pet levels.")]
+        [SerializeField]
+        private EdgePals.Progression.ProgressionConfig progression;
+
         public IReadOnlyList<GameModeDefinition> Modes => modes;
         public IReadOnlyList<CupDefinition> Cups => cups;
         public TrackCatalog Tracks => tracks;
         public TrackDefinition DefaultSingleTrack => defaultSingleTrack;
         public TrackDefinition EndlessTrack => endlessTrack;
+        public EdgePals.Progression.ProgressionConfig Progression => progression;
 
         public AiProfile ProfileFor(AiSkillTier tier)
         {
@@ -71,6 +76,11 @@ namespace EdgePals.Session
             defaultSingleTrack = single;
             endlessTrack = endless;
             aiProfiles = profiles;
+        }
+
+        public void EditorSetProgression(EdgePals.Progression.ProgressionConfig config)
+        {
+            progression = config;
         }
 #endif
     }

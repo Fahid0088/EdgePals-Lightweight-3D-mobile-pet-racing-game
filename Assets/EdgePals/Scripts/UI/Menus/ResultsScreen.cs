@@ -135,7 +135,20 @@ namespace EdgePals.UI
 
             FillPlacings(cup, endless);
             FillBreakdown();
-            StartCoins(_results.PawCoins, cup && _session.IsComplete ? RaceSession.TrophyCoinBonus[(int)_session.PlayerTrophy] : 0);
+
+            // P12: what the race earned (banked already): coins with bonuses, stars, pet XP.
+            ProfileService profile = ProfileService.Ensure();
+            RaceReward reward = profile.LastReward;
+            bool hasReward = reward.TotalCoins > 0 || reward.Xp > 0;
+            FillRewards(profile, reward, endless, hasReward);
+            if (hasReward)
+            {
+                StartCoins(reward.TotalCoins - reward.TrophyCoins, reward.TrophyCoins);
+            }
+            else
+            {
+                StartCoins(_results.PawCoins, cup && _session.IsComplete ? RaceSession.TrophyCoinBonus[(int)_session.PlayerTrophy] : 0);
+            }
         }
 
         private void FillPlacings(bool cup, bool endless)
@@ -197,6 +210,62 @@ namespace EdgePals.UI
             SetNumber("Race/Breakdown/Style/Value", "{0}", you.Stats.CleanPasses + you.Stats.PerfectActions + you.Stats.NearMisses);
             SetNumber("Race/Breakdown/Combo/Value", "x{0}", Mathf.Max(1, you.Stats.BestCombo));
             SetNumber("Race/Breakdown/Score/Value", "{0}", you.Stats.Score);
+        }
+
+        /// <summary>
+        /// P12 reward panel: total coins (collected + place + score), the race's stars (finish,
+        /// all stars, top 2) as filled or empty stars, the pet's level and XP bar (with a
+        /// "Level up!" badge), and "New best!" after an Endless personal best.
+        /// </summary>
+        private void FillRewards(ProfileService profile, RaceReward reward, bool endless, bool hasReward)
+        {
+            Transform panel = transform.Find("Race/Rewards");
+            if (panel == null)
+            {
+                return;
+            }
+
+            panel.gameObject.SetActive(hasReward);
+            if (!hasReward)
+            {
+                return;
+            }
+
+            panel.Find("Coins/Value").GetComponent<TMP_Text>().SetText("+{0}", reward.TotalCoins);
+            panel.Find("Coins/Detail").GetComponent<TMP_Text>().text = T("prog.reward.detail")
+                .Replace("{place}", reward.PlaceCoins.ToString()).Replace("{score}", reward.ScoreCoins.ToString());
+            Transform stars = panel.Find("Stars");
+            stars.gameObject.SetActive(!endless);
+            bool[] earned = { reward.StarFinish, reward.StarAllStars, reward.StarTopTwo };
+            for (int i = 0; i < 3; i++)
+            {
+                Image star = stars.Find("S" + i).GetComponent<Image>();
+                star.sprite = earned[i] ? theme.star : theme.starEmpty;
+            }
+
+            panel.Find("Best").gameObject.SetActive(endless && profile.LastRaceNewBest);
+
+            PetDefinition pet = pets != null ? pets.Find(profile.LastXpPetId) : null;
+            Transform level = panel.Find("Level");
+            level.gameObject.SetActive(pet != null);
+            if (pet == null)
+            {
+                return;
+            }
+
+            level.Find("Head").GetComponent<Image>().sprite = pet.Icon != null ? pet.Icon : theme.fallbackHead;
+            level.Find("Text").GetComponent<TMP_Text>().text = T("prog.level").Replace("{level}", profile.LastLevelAfter.ToString())
+                .Replace("{xp}", reward.Xp.ToString());
+            int into = 0;
+            int needed = 0;
+            PetLevelTable levels = profile.Progression != null ? profile.Progression.PetLevels : null;
+            if (levels != null)
+            {
+                levels.Progress(profile.PetXp(profile.LastXpPetId), out into, out needed);
+            }
+
+            level.Find("Bar/Fill").GetComponent<Image>().fillAmount = needed > 0 ? into / (float)needed : 1f;
+            level.Find("Up").gameObject.SetActive(profile.LastLevelAfter > profile.LastLevelBefore);
         }
 
         // -----------------------------------------------------------------

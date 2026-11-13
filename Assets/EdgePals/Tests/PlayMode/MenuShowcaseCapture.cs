@@ -151,7 +151,7 @@ namespace EdgePals.Tests
             SafeAreaFitter.SimulatedSafeArea = default;
         }
 
-        private static IEnumerator Capture(Canvas canvas, int width, int height, string path)
+        internal static IEnumerator Capture(Canvas canvas, int width, int height, string path)
         {
             Camera camera = Camera.main;
             var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);

@@ -336,6 +336,100 @@ MonoBehaviour:
     text: Race ended - well done!
   - key: net.backtoroom
     text: Back to room
+  - key: prog.today
+    text: Today
+  - key: prog.gift
+    text: Gift
+  - key: prog.gift.coins
+    text: 'Daily gift: {coins} coins!'
+  - key: prog.gift.sticker
+    text: 'Daily gift: a new sticker and {coins} coins!'
+  - key: prog.gift.tomorrow
+    text: You opened today's gift. Another one tomorrow!
+  - key: prog.pawlevel
+    text: Paw Level {level}  (score x{x})
+  - key: prog.missions.all
+    text: 'All 3 missions done! Paw Level {level}: score x{x}'
+  - key: prog.letters.done
+    text: You found P-A-W-S! +{coins} coins
+  - key: prog.cup.unlocked
+    text: 'New cup open: {name}!'
+  - key: prog.page.complete
+    text: 'Album page complete: {name}!'
+  - key: prog.page.done
+    text: Page complete!
+  - key: prog.page.reward
+    text: Fill the page to win this!
+  - key: prog.reward.item
+    text: 'You got: {name}'
+  - key: prog.reward.detail
+    text: '+{place} place
+
+      +{score} score'
+  - key: prog.levelup
+    text: '{name} reached level {level}!'
+  - key: prog.levelup.short
+    text: Level up!
+  - key: prog.level
+    text: Level {level}  +{xp} XP
+  - key: prog.newbest
+    text: New best!
+  - key: prog.trophies
+    text: Trophies
+  - key: prog.trophy.none
+    text: Not won yet
+  - key: prog.trophy.locked
+    text: Locked
+  - key: prog.unlock.level
+    text: 'Pet level: {0}/{1}'
+  - key: prog.unlock.page
+    text: 'Album page: {0}/{1}'
+  - key: album.title
+    text: Sticker album
+  - key: album.page.meadow
+    text: Sunny Meadow
+  - key: album.page.river
+    text: Splashy River
+  - key: album.page.snow
+    text: Frosty Peaks
+  - key: album.page.desert
+    text: Golden Desert
+  - key: album.page.volcano
+    text: Glow Volcano
+  - key: album.page.trophies
+    text: Trophies
+  - key: album.page.treasures
+    text: Treasures
+  - key: mission.jumps
+    text: Jump {0} times
+  - key: mission.slides
+    text: Slide {0} times
+  - key: mission.coins
+    text: Collect {0} coins
+  - key: mission.powerups
+    text: Use {0} power-ups
+  - key: mission.top2.once
+    text: Finish 2nd or better
+  - key: mission.top2
+    text: Finish 2nd or better {0} times
+  - key: mission.perfect
+    text: '{0} perfect jumps or slides'
+  - key: mission.stars
+    text: Collect {0} stars
+  - key: mission.nearmiss
+    text: '{0} close dodges'
+  - key: mission.races
+    text: Finish {0} races
+  - key: mission.cup.meadow
+    text: Race a cup round in Sunny Meadow
+  - key: mission.cup.river
+    text: Race a cup round by Splashy River
+  - key: mission.cup.snow
+    text: Race a cup round on Frosty Peaks
+  - key: mission.cup.desert
+    text: Race a cup round in Golden Desert
+  - key: mission.cup.volcano
+    text: Race a cup round at Glow Volcano
   - key: sig.happy_bark.desc
     text: 'Happy Bark: a bubble shield and bonus coins'
   - key: sig.cat_dash.desc

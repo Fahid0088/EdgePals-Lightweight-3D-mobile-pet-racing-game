@@ -74,6 +74,9 @@ namespace EdgePals.EditorTools
                 Debug.Log("[EdgePals] Build Everything: P09 race HUD (font, atlas, prefab)...");
                 EdgePals.EditorTools.UI.EdgePalsHudContent.BuildAll();
 
+                Debug.Log("[EdgePals] Build Everything: P12 progression (rewards, missions, album, golden paws)...");
+                EdgePalsProgressionContent.BuildAll();
+
                 Debug.Log("[EdgePals] Build Everything: P10 menus, Results scene, loading screen, languages...");
                 EdgePals.EditorTools.UI.EdgePalsMenuContent.BuildAll();
 

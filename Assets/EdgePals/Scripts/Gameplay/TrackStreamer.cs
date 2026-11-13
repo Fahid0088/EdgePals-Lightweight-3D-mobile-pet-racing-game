@@ -66,6 +66,7 @@ namespace EdgePals.Gameplay
 
         private int _nextSegmentToSpawn;
         private int _nextPowerUp;
+        private int _nextSpecial;
         private bool _hasPrewarmed;
 
         public bool IsReady { get; private set; }
@@ -78,6 +79,7 @@ namespace EdgePals.Gameplay
             _director = director;
             _nextSegmentToSpawn = 0;
             _nextPowerUp = 0;
+            _nextSpecial = 0;
 
             if (pool == null)
             {
@@ -99,6 +101,16 @@ namespace EdgePals.Gameplay
                 if (director != null && director.PowerUpBubblePrefab != null)
                 {
                     pool.Prewarm(director.PowerUpBubblePrefab, 4);
+                }
+
+                if (director != null && director.GoldenPawPrefab != null)
+                {
+                    pool.Prewarm(director.GoldenPawPrefab, 2);
+                }
+
+                if (director != null && director.LetterPrefab != null)
+                {
+                    pool.Prewarm(director.LetterPrefab, 1);
                 }
 
                 _decorator?.Prewarm(pool, plan,
@@ -291,6 +303,7 @@ namespace EdgePals.Gameplay
 
             PopulateSegment(record, planned);
             SpawnPowerUps(record, planned);
+            SpawnSpecials(record, planned);
 
             if (planned.HasSignature && planned.World != null && planned.World.SignaturePrefab != null)
             {
@@ -305,6 +318,42 @@ namespace EdgePals.Gameplay
 
             _active.Add(record);
             _nextSegmentToSpawn++;
+        }
+
+        /// <summary>P12: golden paws and the hunt letter planned inside this segment (found paws are skipped).</summary>
+        private void SpawnSpecials(ActiveSegment record, PlannedSegment planned)
+        {
+            if (_director == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<PlannedSpecial> specials = _director.PlannedSpecials;
+            float end = planned.StartDistance + planned.Length;
+            while (_nextSpecial < specials.Count && specials[_nextSpecial].Distance < end)
+            {
+                PlannedSpecial special = specials[_nextSpecial++];
+                if (special.Distance < planned.StartDistance || !_director.ShouldSpawn(special))
+                {
+                    continue;
+                }
+
+                GameObject prefab = special.Kind == SpecialPickupKind.Letter ? _director.LetterPrefab : _director.GoldenPawPrefab;
+                var position = new Vector3(_config.GetLaneX(special.Lane), 0f, special.Distance);
+                GameObject instance = pool.Get(prefab, position, Quaternion.identity, record.Instance.transform);
+                if (instance == null)
+                {
+                    continue;
+                }
+
+                var pickup = instance.GetComponent<SpecialPickup>();
+                if (pickup != null)
+                {
+                    pickup.Configure(special.Kind, special.Index);
+                }
+
+                record.Spawned.Add(instance);
+            }
         }
 
         /// <summary>

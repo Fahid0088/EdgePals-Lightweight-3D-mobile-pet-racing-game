@@ -200,6 +200,13 @@ namespace EdgePals.UI
                 _signatureIcon.sprite = move != null && move.Icon != null ? move.Icon : Ctx.Theme.star;
                 _signatureText.text = T(pet.SignatureDescriptionKey);
             }
+            else if (Ctx.Profile.RuleFor(pet) != null)
+            {
+                // P12: how to unlock, from the data rule (icon + short words + progress).
+                EdgePals.Progression.UnlockRule rule = Ctx.Profile.RuleFor(pet);
+                _lockedIcon.sprite = UnlockHints.Icon(rule, Ctx);
+                _lockedText.text = UnlockHints.Text(rule, Ctx);
+            }
             else
             {
                 _lockedIcon.sprite = pet.UnlockRule == PetUnlockRule.CollectStars ? Ctx.Theme.star

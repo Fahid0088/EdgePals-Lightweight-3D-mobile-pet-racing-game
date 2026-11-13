@@ -117,16 +117,32 @@ namespace EdgePals.UI
             CelebrateUnlocks();
         }
 
+        /// <summary>
+        /// P12: everything earned while away (new pets and cups, level-ups, finished album
+        /// pages, all missions done, the letter set) is celebrated one popup at a time.
+        /// </summary>
         private void CelebrateUnlocks()
         {
-            PetDefinition unlocked = Context.Profile.TakeNewlyUnlocked();
-            if (unlocked == null)
-            {
-                return;
-            }
+            router.Navigated -= HandleNavigated;
+            router.Navigated += HandleNavigated;
+            Celebrations.ShowNext(router, Context);
+        }
 
-            string text = Context.Strings.Get("menu.unlocked").Replace("{name}", Context.Strings.Get(unlocked.NameKey));
-            router.Push("message", new MessageRequest(text, unlocked.Icon));
+        private void HandleNavigated(MenuScreen top)
+        {
+            // The previous popup closed: the next one, if any.
+            if (top != null && !top.IsPopup && Context.Profile.PendingCelebrations > 0)
+            {
+                Celebrations.ShowNext(router, Context);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (router != null)
+            {
+                router.Navigated -= HandleNavigated;
+            }
         }
     }
 }

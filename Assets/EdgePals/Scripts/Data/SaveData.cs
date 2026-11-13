@@ -52,6 +52,43 @@ namespace EdgePals.Data
         public int bestTrophy = -1;
     }
 
+    /// <summary>XP of one pet (P12). The level is derived from it.</summary>
+    [Serializable]
+    public class PetProgress
+    {
+        public string petId = string.Empty;
+        public int xp;
+    }
+
+    /// <summary>Today's three daily missions and how far each has got (P12).</summary>
+    [Serializable]
+    public class MissionDay
+    {
+        /// <summary>yyyymmdd the missions belong to. A new date means new missions; nothing is lost.</summary>
+        public int dayKey;
+
+        public List<string> missionIds = new List<string>();
+        public List<int> progress = new List<int>();
+        public List<bool> done = new List<bool>();
+
+        /// <summary>The "all three done" Paw Level bonus was given for this day.</summary>
+        public bool allDoneRewarded;
+    }
+
+    /// <summary>The P-A-W-S letter hunt (P12). Letters found stay found until the set is complete.</summary>
+    [Serializable]
+    public class LetterHunt
+    {
+        /// <summary>Bit per letter found: P=1, A=2, W=4, S=8.</summary>
+        public int foundMask;
+
+        /// <summary>Week number the last full set was completed in (one set per week).</summary>
+        public int completedWeek = -1;
+
+        /// <summary>Full sets completed ever.</summary>
+        public int setsCompleted;
+    }
+
     /// <summary>
     /// The complete persistent player profile, serialised to JSON on disk by SaveService.
     ///
@@ -63,8 +100,10 @@ namespace EdgePals.Data
     public class SaveData
     {
         /// <summary>Increment whenever the shape of this class changes.</summary>
-        /// <remarks>2 (P10): cosmetics, loadouts, difficulty, parent settings, cup trophies, races finished.</remarks>
-        public const int CurrentSaveVersion = 2;
+        /// <remarks>2 (P10): cosmetics, loadouts, difficulty, parent settings, cup trophies, races finished.
+        /// 3 (P12): pet XP, stickers, daily missions, Paw Level, daily gift, letter hunt, unlocked cups,
+        /// completed album pages, pet level rewards, Endless best.</remarks>
+        public const int CurrentSaveVersion = 3;
 
         /// <summary>Version this file was written with, used for migration.</summary>
         public int saveVersion = CurrentSaveVersion;
@@ -109,6 +148,56 @@ namespace EdgePals.Data
 
         /// <summary>Best trophy per Grand Prix cup.</summary>
         public List<CupRecord> cupRecords = new List<CupRecord>();
+
+        // ----- Version 3 (P12) -----
+
+        /// <summary>XP per pet.</summary>
+        public List<PetProgress> petProgress = new List<PetProgress>();
+
+        /// <summary>Stickers collected.</summary>
+        public List<string> stickerIds = new List<string>();
+
+        /// <summary>Stickers already stuck in the album (the rest get the placing animation).</summary>
+        public List<string> placedStickerIds = new List<string>();
+
+        /// <summary>Album pages whose reward has been given.</summary>
+        public List<string> completedPageIds = new List<string>();
+
+        /// <summary>Cups that have been opened (so each is celebrated once).</summary>
+        public List<string> unlockedCupIds = new List<string>();
+
+        /// <summary>Pet level rewards given, as "petId:level".</summary>
+        public List<string> levelRewardsGiven = new List<string>();
+
+        /// <summary>Today's missions.</summary>
+        public MissionDay missionDay = new MissionDay();
+
+        /// <summary>Times all three daily missions were done (0 to the max); score multiplier hook.</summary>
+        public int pawLevel;
+
+        /// <summary>yyyymmdd of the last daily gift opened.</summary>
+        public int lastGiftDayKey;
+
+        public LetterHunt letterHunt = new LetterHunt();
+
+        /// <summary>Best Endless score and distance (the ghost run itself lives in its own file).</summary>
+        public int endlessBestScore;
+        public float endlessBestDistance;
+
+        public PetProgress GetOrCreatePetProgress(string petId)
+        {
+            for (int i = 0; i < petProgress.Count; i++)
+            {
+                if (string.Equals(petProgress[i].petId, petId, StringComparison.Ordinal))
+                {
+                    return petProgress[i];
+                }
+            }
+
+            var progressEntry = new PetProgress { petId = petId ?? string.Empty };
+            petProgress.Add(progressEntry);
+            return progressEntry;
+        }
 
         public PetLoadout GetOrCreateLoadout(string petId)
         {
@@ -171,6 +260,15 @@ namespace EdgePals.Data
                 racesFinished = Math.Max(racesFinished, finished);
                 selectedDifficulty = 1;
                 onlinePlayAllowed = false;
+            }
+
+            if (saveVersion < 3)
+            {
+                // v2 files have no P12 fields: JsonUtility leaves them empty, which is right
+                // (no stickers, level 1 pets, fresh missions). Cups already open are recorded
+                // as unlocked by the profile on load, so they are not celebrated again.
+                pawLevel = 0;
+                lastGiftDayKey = 0;
             }
 
             saveVersion = CurrentSaveVersion;
@@ -276,6 +374,21 @@ namespace EdgePals.Data
             {
                 racesFinished = 0;
             }
+
+            petProgress = petProgress ?? new List<PetProgress>();
+            petProgress.RemoveAll(p => p == null);
+            stickerIds = stickerIds ?? new List<string>();
+            placedStickerIds = placedStickerIds ?? new List<string>();
+            completedPageIds = completedPageIds ?? new List<string>();
+            unlockedCupIds = unlockedCupIds ?? new List<string>();
+            levelRewardsGiven = levelRewardsGiven ?? new List<string>();
+            missionDay = missionDay ?? new MissionDay();
+            missionDay.missionIds = missionDay.missionIds ?? new List<string>();
+            missionDay.progress = missionDay.progress ?? new List<int>();
+            missionDay.done = missionDay.done ?? new List<bool>();
+            letterHunt = letterHunt ?? new LetterHunt();
+            pawLevel = Math.Max(0, pawLevel);
+            endlessBestScore = Math.Max(0, endlessBestScore);
         }
     }
 }

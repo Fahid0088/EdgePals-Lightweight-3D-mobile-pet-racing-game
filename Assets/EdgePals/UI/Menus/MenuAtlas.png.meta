@@ -1,7 +1,13 @@
 fileFormatVersion: 2
 guid: 5481ad248a6bbe140a9bbaf5cc81d755
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 8275821790882011261
+    second: gift
+  - first:
+      213: -3673244822926530992
+    second: goldenpaw
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -103,6 +109,19 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
@@ -418,11 +437,55 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: paws_1
+      name: gift
       rect:
         serializedVersion: 2
         x: 1538
         y: 1538
+        width: 252
+        height: 252
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7895f55210a9d270800000000000000
+      internalID: 8275821790882011261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: goldenpaw
+      rect:
+        serializedVersion: 2
+        x: 1794
+        y: 1538
+        width: 252
+        height: 252
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 056eb649b43060dc0800000000000000
+      internalID: -3673244822926530992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: paws_1
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1282
         width: 252
         height: 252
       alignment: 9
@@ -443,8 +506,8 @@ TextureImporter:
       name: paws_2
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 1538
+        x: 258
+        y: 1282
         width: 252
         height: 252
       alignment: 9
@@ -465,7 +528,7 @@ TextureImporter:
       name: paws_3
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 1282
         width: 252
         height: 252
@@ -487,7 +550,7 @@ TextureImporter:
       name: stat_speed
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 1282
         width: 252
         height: 252
@@ -509,7 +572,7 @@ TextureImporter:
       name: stat_agility
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 1282
         width: 252
         height: 252
@@ -531,7 +594,7 @@ TextureImporter:
       name: stat_jump
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 1282
         width: 252
         height: 252
@@ -553,7 +616,7 @@ TextureImporter:
       name: gesture_0
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 1282
         width: 252
         height: 252
@@ -575,7 +638,7 @@ TextureImporter:
       name: gesture_1
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 1282
         width: 252
         height: 252
@@ -597,8 +660,8 @@ TextureImporter:
       name: gesture_2
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1282
+        x: 2
+        y: 1026
         width: 252
         height: 252
       alignment: 9
@@ -619,8 +682,8 @@ TextureImporter:
       name: gesture_3
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 1282
+        x: 258
+        y: 1026
         width: 252
         height: 252
       alignment: 9
@@ -641,7 +704,7 @@ TextureImporter:
       name: tab_0
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 1026
         width: 252
         height: 252
@@ -663,7 +726,7 @@ TextureImporter:
       name: tab_1
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 1026
         width: 252
         height: 252
@@ -685,7 +748,7 @@ TextureImporter:
       name: tab_2
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 1026
         width: 252
         height: 252
@@ -707,7 +770,7 @@ TextureImporter:
       name: tab_3
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 1026
         width: 252
         height: 252
@@ -729,7 +792,7 @@ TextureImporter:
       name: tab_4
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 1026
         width: 252
         height: 252
@@ -751,7 +814,7 @@ TextureImporter:
       name: tab_5
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 1026
         width: 252
         height: 252
@@ -773,8 +836,8 @@ TextureImporter:
       name: item_hat_party
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1026
+        x: 2
+        y: 770
         width: 252
         height: 252
       alignment: 9
@@ -795,8 +858,8 @@ TextureImporter:
       name: item_hat_beanie
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 1026
+        x: 258
+        y: 770
         width: 252
         height: 252
       alignment: 9
@@ -817,7 +880,7 @@ TextureImporter:
       name: item_hat_flowers
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 770
         width: 252
         height: 252
@@ -839,7 +902,7 @@ TextureImporter:
       name: item_hat_tophat
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 770
         width: 252
         height: 252
@@ -861,7 +924,7 @@ TextureImporter:
       name: item_hat_crown
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 770
         width: 252
         height: 252
@@ -883,7 +946,7 @@ TextureImporter:
       name: item_glasses_round
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 770
         width: 252
         height: 252
@@ -905,7 +968,7 @@ TextureImporter:
       name: item_glasses_star
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 770
         width: 252
         height: 252
@@ -927,7 +990,7 @@ TextureImporter:
       name: item_glasses_heart
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 770
         width: 252
         height: 252
@@ -949,8 +1012,8 @@ TextureImporter:
       name: item_glasses_cool
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 770
+        x: 2
+        y: 514
         width: 252
         height: 252
       alignment: 9
@@ -971,8 +1034,8 @@ TextureImporter:
       name: item_neck_scarf
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 770
+        x: 258
+        y: 514
         width: 252
         height: 252
       alignment: 9
@@ -993,7 +1056,7 @@ TextureImporter:
       name: item_neck_bowtie
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 514
         width: 252
         height: 252
@@ -1015,7 +1078,7 @@ TextureImporter:
       name: item_neck_bandana
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 514
         width: 252
         height: 252
@@ -1037,7 +1100,7 @@ TextureImporter:
       name: item_neck_bell
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 514
         width: 252
         height: 252
@@ -1059,7 +1122,7 @@ TextureImporter:
       name: item_fur_strawberry
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 514
         width: 252
         height: 252
@@ -1081,7 +1144,7 @@ TextureImporter:
       name: item_fur_mint
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 514
         width: 252
         height: 252
@@ -1103,7 +1166,7 @@ TextureImporter:
       name: item_fur_lavender
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 514
         width: 252
         height: 252
@@ -1125,8 +1188,8 @@ TextureImporter:
       name: item_fur_sunshine
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 514
+        x: 2
+        y: 258
         width: 252
         height: 252
       alignment: 9
@@ -1147,8 +1210,8 @@ TextureImporter:
       name: item_fur_sky
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 514
+        x: 258
+        y: 258
         width: 252
         height: 252
       alignment: 9
@@ -1169,7 +1232,7 @@ TextureImporter:
       name: item_trail_gold
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 258
         width: 252
         height: 252
@@ -1191,7 +1254,7 @@ TextureImporter:
       name: item_trail_bubblegum
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 258
         width: 252
         height: 252
@@ -1213,7 +1276,7 @@ TextureImporter:
       name: item_trail_ocean
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 258
         width: 252
         height: 252
@@ -1235,7 +1298,7 @@ TextureImporter:
       name: item_trail_rainbow
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 258
         width: 252
         height: 252
@@ -1257,7 +1320,7 @@ TextureImporter:
       name: item_dance_spin
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 258
         width: 252
         height: 252
@@ -1279,7 +1342,7 @@ TextureImporter:
       name: item_dance_swirl
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 258
         width: 252
         height: 252
@@ -1301,8 +1364,8 @@ TextureImporter:
       name: item_dance_hops
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 258
+        x: 2
+        y: 2
         width: 252
         height: 252
       alignment: 9
@@ -1323,8 +1386,8 @@ TextureImporter:
       name: item_dance_wiggle
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 258
+        x: 258
+        y: 2
         width: 252
         height: 252
       alignment: 9
@@ -1345,7 +1408,7 @@ TextureImporter:
       name: item_dance_jump
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 2
         width: 252
         height: 252
@@ -1367,7 +1430,7 @@ TextureImporter:
       name: item_dance_shimmy
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 2
         width: 252
         height: 252
@@ -1406,7 +1469,9 @@ TextureImporter:
       gesture_1: 438651751143700200
       gesture_2: -790375084321770822
       gesture_3: -948794265020003486
+      gift: 8275821790882011261
       globe: -4195352488869587978
+      goldenpaw: -3673244822926530992
       hand: -559323719547511051
       hanger: 7434271934933868450
       infinity: 2846455671358680284

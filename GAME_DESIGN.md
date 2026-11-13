@@ -76,7 +76,7 @@ Endless hearts, pause menu (Play, Restart, Settings, Home), FINISH banner with c
 "Luna passed you!" callouts.
 P10 added the whole menu flow: a loading screen with the logo and a pet running across the bar;
 the main menu (the chosen pet on a toy podium in the meadow; Grand Prix, Quick Race, Endless,
-Friends/Stickers/Trophies as friendly "coming soon" cards, Wardrobe, Settings; coin and star
+Friends/Stickers/Trophies (P11/P12 made these real), Wardrobe, Settings; coin and star
 counters); pet select (3D turntable, Speed/Agility/Jump as paws, signature move, locked pets as
 silhouettes with what unlocks them); cup and track select with Easy/Normal/Hard bots; the
 wardrobe (28 items in six tabs, tried on the 3D pet, bought with Paw Coins); a Results scene with
@@ -86,6 +86,9 @@ area behind an adult gate. The game plays from launch to race and back without t
 P11 turned Friends into online multiplayer (once a parent switches it on): make a room with a
 word code, join by tapping the code, or Quick Race; a lobby with four places, pets, Ready and
 emotes; races with up to 4 children where computer pets fill the rest; cups across rounds.
+P12 added progression: a "Today" panel (3 daily missions, Paw Level, P-A-W-S letters, daily
+gift), the sticker album, the 3D trophy shelf, golden paws on every track, pet levels, rewards
+on the results screen, celebration pop-ups, and an Endless ghost of the personal best.
 
 ### Remaining - executed through master prompts
 
@@ -104,7 +107,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P09 Race HUD (score, speed, coins, power-up timer, position, combo, round) - done 2026-10-09
 - [x] P10 Menus, pet select, wardrobe, settings, parent gate, localization - was M12 - done 2026-10-09
 - [x] P11 Online multiplayer (room codes, quick race, bots fill) - done 2026-11-13 (local test mode verified; Relay needs the UGS dashboard steps in DEVELOPMENT.md section 21)
-- [ ] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13
+- [x] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13 - done 2026-11-13
 - [ ] P13 Audio - was M14
 - [ ] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15
 - [ ] P15 Juice, tutorial, onboarding - was M16
@@ -129,6 +132,10 @@ where they differ.
   build on the Vivo Y20 in P16.
 - Online play on real phones needs the Unity Gaming Services steps in DEVELOPMENT.md section 21
   (Authentication, Relay and Lobby enabled for the linked Unity Cloud project).
+- Race01's worst frame is 97 draws without golden paws (budget 100); a session race can add up
+  to 4 (two paws, the letter and its text) while they are on screen. Re-measure in P16.
+- `Art/Materials/Progression/M_HuntLetterRim.mat` is unused since the letter was simplified;
+  delete it from the Unity Project window.
 
 ---
 
@@ -376,7 +383,7 @@ gateways (Meadow -> River -> Snow -> Desert -> Volcano -> ...), the base speed r
 20 s up to the validated top speed, and the segments come from validated pairs (the seam check
 of the track validator), seeded per run. 3 hearts: a stumble costs one, a Bubble Shield saves
 it. At 0 hearts the pet sits down for a rest (a cute "tired" pose) and the results show
-distance, score, coins and best combo. Ghost of personal best: P12 (needs saved runs).
+distance, score, coins and best combo. Ghost of personal best: done in P12 (own file).
 
 **Score** (never affects placing): 1 point per metre, Paw Coin 10, Star 100, power-up bubble
 25; style - clean obstacle pass 20, perfect jump/slide (started in the last 25% of its window,
@@ -428,14 +435,65 @@ each, well inside it. Without a linked Unity Cloud project the game uses a local
 
 ---
 
-## 10. Progression and economy
+## 10. Progression and economy (as built in P12)
 
-- **Paw Coins**: earned in races; spent on cosmetics.
-- **Stars**: 0-3 per track (finish, collect most stars, place top 2). Stars unlock tracks.
-- **Pets**: Biscuit free; others unlocked through play milestones (e.g. finish Track 1,
-  collect 15 stars). Never sold for real money in the base design.
-- No loot boxes, no timers that pressure, no "pay to continue".
-- Save: existing JSON `SaveData` (version bump + migration when fields are added).
+Lots of reasons to come back - collecting, unlocking, improving, playing with friends -
+without pressure, randomness-for-reward or spending. All numbers live in ScriptableObjects
+under `Data/Progression` (tunable without code).
+
+**Per race (RewardTable):** coins = the coins picked up + a place bonus (25/18/12/8) + a
+score bonus (1 per 250 points, at most 40). Up to **3 stars**: finishing, collecting every
+star on the track, finishing in the top 2. Pet XP: 20 for finishing + 20/15/10/5 by place
+(Endless: by distance), at most 80. A finished cup adds the trophy bonus (10/20/30/50) and a
+trophy sticker. Results show it all in a reward panel.
+
+**Unlocks (UnlockRuleSet):** Biscuit free; Luna after the Sunny Cup; Clover at 15 stars;
+Pepper after the Splash Cup. Each cup opens when the one before it is finished. A pop-up
+celebrates every new pet and cup; pet select and the trophies screen show how to unlock
+(icon + short words + progress).
+
+**Daily missions:** 3 a day from a pool of 17 (jump, slide, coins, power-ups, top 2,
+perfect actions, stars, close dodges, races, a cup round in a given world), picked from the
+date so everyone gets the same three and a restart never changes them. Rewards: coins (and a
+world sticker for the cup-round missions). Finishing all three raises the **Paw Level**
+(+0.1 score multiplier, up to x2 at level 10) - P08's score hook. **No streaks: missing days
+loses nothing**; a new day just brings new missions.
+
+**Daily gift:** one fixed gift per day from a 7-day cycle (coins, or coins + a sticker),
+shown before it is opened - never random. Opened from the "Today" panel.
+
+**Sticker album:** a page per world (2 golden paws per track starting in that world + a
+mission sticker), a Trophies page (one per cup) and a Treasures page (the letter hunt and 4
+gift stickers) - 7 pages, 49 stickers. Completing a page gives a wardrobe item. New stickers
+are "stuck in" with a bounce the first time the page is opened. Empty spots show where the
+sticker comes from.
+
+**Golden paws:** 2 per track, planned from the track seed in fair spots (a long gap between
+obstacle rows, a lane safe on both sides, away from power-up bubbles; checked by the track
+validator). Only the child's pet picks them up; a paw already found is not shown again.
+
+**Letter hunt (P-A-W-S):** at most one letter per race; letters found stay found (missing
+ones simply carry over, across weeks) and the full set gives 150 coins + an exclusive
+sticker, once per week.
+
+**Pet levels 1-20:** XP from racing that pet; rewards are fur colours and victory dances
+only. **Stats never change.**
+
+**Trophy shelf:** a wooden shelf on the menu stage with each cup's best trophy (gold, silver,
+bronze, or a ribbon), with a card per cup saying which (icon + word).
+
+**Endless best:** personal best score and a ghost of that run (distance and lane 4x a
+second, ~5 bytes a sample, in its own file - never the main save); the next Endless run shows
+it as a soft lavender paw to race.
+
+**Saving:** everything goes through `ProfileService` and is saved at safe points (end of a
+race, menu actions, app pause/quit). Save version 3 with migration; a corrupt save gives a
+fresh profile and keeps the broken file aside.
+
+**Forbidden-list check (P12):** no loot boxes or gacha (every reward is fixed and shown);
+no energy or timers (nothing counts down, nothing expires); no streak loss (missing days
+loses nothing; letters carry over); no paid items (coins are only earned in play; nothing
+in the game costs money); no push notifications; no limited-time pressure.
 
 ---
 
@@ -623,6 +681,12 @@ if the semester deadline requires it.
 | 2026-11-13 | P11 safety: no text input anywhere (room codes picked from 16+16 words and two digits; nicknames generated from word lists); four preset emotes, one per 2 s; online play needs the parent switch; anonymous sign-in, no personal data, Relay hides IP addresses; rooms filtered by game version. |
 | 2026-11-13 | P11: Unity Transport 2.7's built-in network simulator no longer works, so test latency/loss is **simulated in our own send layer** (editor and development builds only, logged as TEST CONDITIONS); REAL RTT is measured by the transport and logged separately. Tests run two copies (editor host + a Windows development build) in a local mode that needs no Unity Cloud. |
 | 2026-11-13 | P11 garbage: Netcode's `SendNamedMessage` hashes the message name into a new byte[] on every send; measured cost of online play is ~3 B/frame on the client over the same build racing offline, ~5 B/frame on the host. The ~80 B/frame a development player makes when racing offline is its own overhead (P16 item). |
+| 2026-11-13 | **P12 progression is data:** `ProgressionConfig` (reward table, unlock rules, mission pool, sticker album, daily gifts, pet levels) is linked from the `SessionCatalog`, so every scene and test that knows the catalog knows the rules. `ProfileService` stays the only writer of the save (split into partial files); save version 3 with migration. |
+| 2026-11-13 | P12 **stars are now earned per race** (finish, all stars collected, top 2 - up to 3) instead of counting collected star pickups; unlock thresholds were set for this (Clover at 15). Existing saves keep their stars and pets. |
+| 2026-11-13 | P12 unlocks changed to the brief: Luna after the Sunny Cup (was 1 race), Clover at 15 stars (was 10), Pepper after the Splash Cup (was any trophy). Pets without a rule fall back to their own setting, so older tests and data still work. |
+| 2026-11-13 | P12 daily missions are picked from the date (3 different kinds), the gift is a fixed 7-day cycle, and the letter hunt keeps found letters across weeks: no streaks, no timers, nothing lost for missing days. A debug date offset (overlay F9/F10) tests day changes; it is never saved. |
+| 2026-11-13 | P12 golden paws and letters are planned like power-up bubbles (seeded, widest safe gaps, validated) by `SpecialPickupPlanner`; a failed check only drops them, never cancels a race. Paws already found are not spawned; the plan stays the same so validation is stable. |
+| 2026-11-13 | P12 rewards for pet levels and album pages are existing wardrobe items given free (fur colours and dances for levels; one item per page) - looks only. The Endless ghost is a separate binary file (distance + lane at 4 Hz), so a broken ghost can never harm progress. |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 
 ---

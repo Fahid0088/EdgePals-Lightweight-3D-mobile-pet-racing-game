@@ -32,6 +32,10 @@ namespace EdgePals.UI
         public Sprite globe;
         public Sprite hand;
 
+        [Tooltip("P12: daily gift box and golden paw (album stickers).")]
+        public Sprite gift;
+        public Sprite goldenPaw;
+
         [Header("Race setup and pets")]
         [Tooltip("Easy, Normal, Hard: one, two, three paws.")]
         public Sprite[] difficulty = new Sprite[3];

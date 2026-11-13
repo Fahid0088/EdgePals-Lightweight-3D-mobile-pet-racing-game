@@ -504,7 +504,9 @@ namespace EdgePals.EditorTools
                 ("feedbackAudioSource", audioSource),
                 ("feedbackPool", pool),
                 ("powerUpCatalog", EdgePalsPowerUpContent.LoadCatalog()),
-                ("powerUpBubblePrefab", EdgePalsPowerUpContent.LoadBubblePrefab()));
+                ("powerUpBubblePrefab", EdgePalsPowerUpContent.LoadBubblePrefab()),
+                ("goldenPawPrefab", EdgePalsProgressionContent.LoadPawPrefab()),
+                ("letterPrefab", EdgePalsProgressionContent.LoadLetterPrefab()));
 
             // Every racer reads the shared pace from the director each frame. The two
             // implementations name that field differently, so each is wired by name.

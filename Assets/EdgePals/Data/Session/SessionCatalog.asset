@@ -29,3 +29,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7dcd013cde41d2942b0cb1df8f400161, type: 2}
   - {fileID: 11400000, guid: da41600096d225747abf7a4a845a37c8, type: 2}
   - {fileID: 11400000, guid: 2f59418698b4ff44c8c064babc1a699a, type: 2}
+  progression: {fileID: 11400000, guid: b7edaa80fc43505489e7e9b19e63b086, type: 2}
