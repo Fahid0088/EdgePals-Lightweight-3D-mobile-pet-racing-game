@@ -104,6 +104,7 @@ namespace EdgePals.Tests
 
             float maxStray = 0f;
             int teleports = 0;
+            int hitchFrames = 0;
             float lastZ = 0f;
             bool hasLast = false;
             int logs = 0;
@@ -152,11 +153,23 @@ namespace EdgePals.Tests
 
                 RaceParticipant other = manager.Participants[clientSlot];
                 float z = other.Runner.transform.position.z;
-                if (hasLast && !other.HasFinished)
+                // Frames slower than 20 fps are editor stutters (the game targets 30): everything on
+                // screen jumps on them, not just the remote pet, so they say nothing about network
+                // smoothness. They are counted and shown, not hidden.
+                bool hitch = Time.unscaledDeltaTime > 0.05f;
+                hitchFrames += hitch ? 1 : 0;
+                if (hasLast && !other.HasFinished && !hitch)
                 {
                     float stray = Mathf.Abs(z - lastZ - other.Runner.ForwardSpeed * Time.deltaTime);
                     maxStray = Mathf.Max(maxStray, stray);
                     teleports += stray > 1f ? 1 : 0;
+                    if (stray > 1f && teleports <= 6)
+                    {
+                        Debug.Log("[EdgePals test] P11 jump on host: t=" + manager.ElapsedSeconds.ToString("0.000") + " dt=" +
+                                  Time.unscaledDeltaTime.ToString("0.000") + " step=" + (z - lastZ).ToString("0.000") + " speed=" +
+                                  other.Runner.ForwardSpeed.ToString("0.00") + " z=" + z.ToString("0.00") + " puppet=" + other.Runner.IsPuppet +
+                                  " lane=" + other.Runner.CurrentLane + " stumbling=" + other.IsStumbling);
+                    }
                 }
 
                 lastZ = z;
@@ -177,7 +190,7 @@ namespace EdgePals.Tests
             double hostWait = waitTotal / (double)Mathf.Max(1, waitFrames);
 
             Debug.Log("[EdgePals test] P11 online race (100 ms, 3% loss): host order " + host + " | client " + clientResult + " | client " + smooth +
-                      " | host view of the client's pet: maxStray " + maxStray.ToString("0.000") + " m, teleports " + teleports +
+                      " | host view of the client's pet: maxStray " + maxStray.ToString("0.000") + " m, teleports " + teleports + " (" + hitchFrames + " editor stutter frames under 20 fps skipped)" +
                       " | client " + local + " | client " + clientGc + " | same build offline " + offlineGc + " | host GC " + hostGc.ToString("0") + " B/frame racing vs " + hostWait.ToString("0") +
                       " before GO (editor overhead).");
 

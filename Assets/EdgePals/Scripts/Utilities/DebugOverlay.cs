@@ -49,6 +49,12 @@ namespace EdgePals.Utilities
         /// <summary>The text the view draws. Replaced at most four times a second.</summary>
         public string Text { get; private set; } = string.Empty;
 
+        /// <summary>Extra lines from other development tools (e.g. the SIMULATED EDGE panel). Appended on each rebuild.</summary>
+        public static event System.Action<StringBuilder> ExtraText;
+
+        /// <summary>Extra keys for other development tools (F11 is free for them).</summary>
+        public static event System.Action<Key> ExtraKey;
+
         /// <summary>True while every race event is written to the Console.</summary>
         public bool LogRaceEvents { get; private set; }
 
@@ -270,6 +276,10 @@ namespace EdgePals.Utilities
                 HandlePowerUpKeys(keyboard);
                 HandleSessionKeys(keyboard);
                 HandleDateKeys(keyboard);
+                if (keyboard.f11Key.wasPressedThisFrame)
+                {
+                    ExtraKey?.Invoke(Key.F11);
+                }
             }
 
             Touchscreen touchscreen = Touchscreen.current;
@@ -378,6 +388,7 @@ namespace EdgePals.Utilities
             }
 
             b.Append("F1 hide  F2 tier  F3 log events").Append(LogRaceEvents ? " (ON)" : string.Empty);
+            ExtraText?.Invoke(b);
             if (EdgePals.Progression.ProgressClock.OffsetDays != 0)
             {
                 b.Append("\nDate offset ").Append(EdgePals.Progression.ProgressClock.OffsetDays).Append(" days (F9/F10)");

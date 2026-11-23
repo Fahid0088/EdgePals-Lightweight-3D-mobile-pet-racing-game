@@ -93,7 +93,7 @@ Assets/EdgePals/
         Audio/      music, sounds, race audio listener (P13)
         Network/    online multiplayer (P11): connection, room, online race, protocol, word lists
         Data/       ScriptableObject and save-model class definitions
-        Edge/       (empty) simulated Edge Computing layer - kept apart from gameplay
+        Edge/       SIMULATED edge environment (Simulation/) and experiment data (Experiments/), P14
         Utilities/  Shared helpers
         Editor/     Editor-only tooling (not shipped in builds)
     Tests/PlayMode/ Automated play-mode tests (excluded from player builds)
@@ -1815,8 +1815,9 @@ builds the table from them). Cup points therefore come from identical placings e
 **Snapshot interpolation.** Each remote pet keeps a 16-entry ring buffer. Render time =
 own race time - smoothed arrival lag - 100 ms; between two snapshots the distance is
 interpolated; past the newest it is extrapolated with the last speed for at most 0.25 s.
-The drawn distance then follows that position with an exponential catch-up (~0.2 s), so a
-late packet after a hiccup is eased in instead of snapping (a gap over 6 m still snaps).
+The drawn distance runs on at the pet's own speed and closes any gap to that position at a
+limited extra pace (at most ~35% faster or slower than the pet, +1.5 m/s), so after a stall the
+pet briefly hurries or eases off instead of jumping (only a gap over 8 m snaps).
 Race times line up because every phone's GO is the same server time.
 
 **Host authority (light).** A finish is accepted if the pet is at the line and the time is
@@ -2005,11 +2006,108 @@ PlayMode `AudioPlayModeTests`: the menu plays its theme and buttons click; a Sun
 plays meadow music, cross-fades to the river at the gateway, makes 100+ sounds and adds no
 per-frame garbage; Sounds Off plays nothing and Music Off / Quiet set the music volume.
 
-## 24. What is deliberately not included yet
+## 24. P14 - Edge Computing simulation layer and experiment data
 
-The tutorial (P15), real Urdu text, and the
-Edge Computing simulation. `Scripts/Edge/` is still an empty placeholder.
+Three layers, kept apart:
 
-When the Edge layer arrives it must stay strictly separated into three parts:
+| Layer | Where | Rule |
+|---|---|---|
+| REAL GAME | everything outside `Scripts/Edge/` | Raises `RaceEvents`; knows nothing about the edge layer. |
+| SIMULATED EDGE ENVIRONMENT | `Scripts/Edge/Simulation/` (`EdgePals.Edge.Simulation`) | A model. Nothing is sent to any server; every output says SIMULATED. |
+| EXPERIMENT DATA | `Scripts/Edge/Experiments/` (`EdgePals.Edge.Experiments`) | Recordings, experiment definitions, runner, CSV/JSON. |
+
+### Running an experiment
+
+1. (Once, or when the race changes) record the workload: run the explicit PlayMode test
+   `EdgePlayModeTests.RecordDefaultWorkload_SunnyCupTracks` - it races the three Sunny Cup tracks
+   and writes `Assets/EdgePals/Data/Edge/Recordings/<track>.bytes` (real event streams,
+   ~6,000 events each, committed). Or play a development build with `-edgeRecord` (files in
+   `persistentDataPath/Experiments/Recordings`) and copy them into that folder.
+2. Run it: **Tools > EdgePals > Edge > Run Experiment**, or with Unity closed:
+   `Unity.exe -batchmode -quit -projectPath <project> -executeMethod EdgePals.EditorTools.EdgeExperimentRunner.Run -experiment default -logFile run.log`
+   (about 20 s for the default experiment: 3 races x 5 seeds x 4 strategies + a 3-point weight
+   sweep on seed 1 = 415,000 simulated tasks).
+3. Results: `persistentDataPath/Experiments/<yyyyMMdd_HHmmss>_<name>/` (Windows:
+   `%USERPROFILE%/AppData/LocalLow/EdgePals/EdgePals/Experiments/...`), copied to
+   `_TempPlanning/ExperimentResults/` (git-ignored). The same experiment and recordings give
+   byte-identical files; only the folder name has a timestamp.
+
+New experiments: duplicate `Data/Edge/Experiment_default.asset`, change `experimentName`,
+seeds, strategies, recordings, the weight sweep or point it at other node/task assets
+(`Create > EdgePals > Edge > ...`). **Build Default Edge Assets** recreates the defaults.
+
+### The model
+
+- `TaskGenerator`: event -> task (see the table in GAME_DESIGN.md §13), per-racer per-type
+  rate limits (positions at `positionUpdateHz`), a 1,024/4,096-slot ring buffer, no allocation.
+- `EdgeEnvironment` (seeded, ticks every 100 ms): per node one-way latency = base +/- triangular
+  jitter, bandwidth +/- variation, background load (Constant / Sine / Step / Bursty), failures
+  (chance per second, down for `recoverySeconds`), `capacity` processing slots.
+- Response (ms) = one-way + upload (bytes x 8 / Mbps / 1000) + queue wait (earliest free slot)
+  + processing (compute / speed x (1 + penalty x background load)) + download (64 B) +
+  one-way. Local: no network part, slow CPU, battery = processing x mJ/ms. A down node: miss,
+  response = 2 x deadline.
+- Observations for a decision: round-trip latency, bandwidth, load = background + queued
+  backlog per slot (100 ms units), estimated response. Normalisation: min-max over the
+  available candidates per decision; equal values -> 0.
+- Strategies: Cloud-Only; Nearest-Edge (lowest base latency of Edge1/Edge2 that is up, else
+  Cloud); Load-Based (lowest load of the edges that are up, else Cloud); Adaptive (score above
+  over all available nodes, lowest among those expected to meet the deadline; none -> lowest
+  score, `sim_deadline_risk` = 1).
+
+Default profile (assumptions, not measurements):
+
+| Node | One-way latency | Bandwidth | Speed | Slots | Background load | Failure |
+|---|---|---|---|---|---|---|
+| Local (phone) | 0 | 1000 Mbps internal | 0.35 | 1 | 0.25 constant | none; 1.2 mJ/ms |
+| Edge 1 (same city) | 8 +/- 3 ms | 50 Mbps +/- 20% | 1.0 | 4 | sine 0.45 +/- 0.35, 30 s | 0.3%/s, 3 s |
+| Edge 2 (regional) | 14 +/- 5 ms | 80 Mbps +/- 15% | 1.5 | 6 | bursty 0.3 (+0.6 for 4 s, ~15 s apart) | 0.2%/s, 4 s |
+| Cloud | 45 +/- 15 ms | 100 Mbps +/- 10% | 3.0 | 64 | 0.2 constant | 0.02%/s, 5 s |
+
+Tasks: position 64 B / 2 ms / 100 ms deadline; action 96 B / 4 / 80; collision 256 B / 12 /
+120; checkpoint 512 B / 8 / 200; power-up 128 B / 6 / 150; race state 1 KB / 10 / 250 (max
+10/s); finish 2 KB / 20 / 500. Weights 0.5 / 0.3 / 0.2; sweep 0.8/0.1/0.1, 0.1/0.8/0.1,
+0.1/0.1/0.8.
+
+### CSV columns
+
+`tasks.csv` (one row per simulated task): `recording`, `strategy`, `weights` (Adaptive only),
+`seed`, `task_id`, `task_type`, `racer_id` (-1 = race-wide), `created_ms` (race time),
+`payload_bytes`, `deadline_ms`, `node`, `sim_node_available`, `sim_latency_ms` (round trip),
+`sim_bandwidth_mbps`, `sim_load`, `sim_upload_ms`, `sim_queue_wait_ms`, `sim_processing_ms`,
+`sim_response_ms`, `sim_deadline_met`, `sim_deadline_risk`, `sim_battery_mj` (Local),
+`score_local` / `score_edge1` / `score_edge2` / `score_cloud` (Adaptive; empty = not scored),
+`real_rtt_ms` (REAL round trip measured by P11 online play for that racer, when the recording
+contains `NetworkRtt` events; empty otherwise).
+
+`summary.csv`: `scope` (all / seed), `strategy`, `weights`, `seed`, `tasks`,
+`sim_mean_response_ms`, `sim_median_response_ms`, `sim_p95_response_ms`,
+`sim_deadline_miss_pct`, `sim_deadline_risk_decisions`, `share_local/edge1/edge2/cloud`,
+`sim_throughput_tasks_per_s` (deadline met per second of race time), `sim_battery_mj_total`.
+`summary.txt` reads the numbers in plain words (including when Adaptive is not the best);
+`config.json` holds every parameter.
+
+### Live mode (development builds and the editor only)
+
+`-edgeLive` (or **F11** in the debug overlay) runs the environment and the live config's
+strategy (`Data/Edge/Resources/EdgePals/EdgeLiveConfig`) during real play; the overlay (F1)
+shows "-- SIMULATED EDGE (no real offloading) --": strategy, tasks, miss rate, last node per
+task type, node loads. `-edgeRecord` saves each race's event stream. Both are off by default
+and compiled out of release builds.
+
+### Tests
+
+EditMode `EdgeSimulationTests`: min-max normalisation; Adaptive scores against hand-computed
+values, deadline validity and the risk fallback; every strategy's fallback; task mapping and
+rate limits; recording round trip; same seed -> SHA-256-identical files, different seed
+differs; Adaptive beats Cloud-Only; weights shift node shares; honest labels. PlayMode
+`EdgePlayModeTests`: places, hits and every AI action identical with the layer off, off again
+and on (finish times only differ by editor frame timing, ~25 ms, the same off vs off).
+
+## 25. What is deliberately not included yet
+
+The tutorial (P15) and real Urdu text.
+
+The Edge layer (P14) stays strictly separated into three parts:
 the **real game**, the **simulated edge environment**, and the **experiment data**.
 Simulated remote processing must never be presented as though it were real.

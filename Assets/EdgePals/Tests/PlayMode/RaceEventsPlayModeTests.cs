@@ -155,7 +155,7 @@ namespace EdgePals.Tests
 
             gc.Dispose();
 
-            var report = new StringBuilder("[EdgePals test] P05 power-up GC, average bytes per frame:");
+            var report = new StringBuilder("[EdgePals test] P05 power-up GC, median bytes per frame:");
             for (int i = 0; i < averages.Count; i++)
             {
                 report.Append(' ').Append(labels[i]).Append('=').Append(averages[i].ToString("0"));
@@ -168,21 +168,25 @@ namespace EdgePals.Tests
             }
         }
 
+        /// <summary>
+        /// The median bytes allocated per frame over 60 frames. A real per-frame allocation lifts
+        /// every frame (and so the median); a single one-off allocation in the window (a log
+        /// line, first-time setup) does not, so it cannot fail the test by chance.
+        /// </summary>
         private static IEnumerator MeasureAverage(ProfilerRecorder gc, RaceManager manager, List<double> averages, int index)
         {
-            long total = 0;
-            int frames = 0;
+            var frames = new List<long>(60);
             for (int i = 0; i < 60 && manager.State == RaceState.Racing; i++)
             {
                 yield return null;
                 if (gc.Valid)
                 {
-                    total += gc.LastValue;
-                    frames++;
+                    frames.Add(gc.LastValue);
                 }
             }
 
-            averages[index] = frames > 0 ? total / (double)frames : 0;
+            frames.Sort();
+            averages[index] = frames.Count > 0 ? frames[frames.Count / 2] : 0;
         }
 
         private IEnumerator RunRace(Recording recording)

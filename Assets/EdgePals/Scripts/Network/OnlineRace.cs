@@ -100,8 +100,10 @@ namespace EdgePals.Network
         // update after a hiccup is eased in over ~0.2 s instead of snapping.
         private readonly float[] _shown = new float[Slots];
         private readonly bool[] _hasShown = new bool[Slots];
-        private const float CatchUpRate = 12f;
-        private const float SnapDistance = 6f;
+        private const float CatchUpRate = 6f;
+        private const float MaxCatchUpFraction = 0.35f;
+        private const float MinCatchUpSpeed = 1.5f;
+        private const float SnapDistance = 8f;
 
         // Host: reported results.
         private readonly NetPlacing[] _reports = new NetPlacing[Slots];
@@ -440,9 +442,15 @@ namespace EdgePals.Network
                 return target;
             }
 
-            float predicted = _shown[slot] + Mathf.Max(0f, speed) * dt;
-            float blend = 1f - Mathf.Exp(-CatchUpRate * dt);
-            _shown[slot] = Mathf.Max(_shown[slot], Mathf.Lerp(predicted, target, blend));
+            // Run on at the pet's own speed, then close the gap to the network position at a
+            // limited extra pace (at most ~35% faster or slower than the pet itself): after a
+            // stall the pet visibly hurries or eases off for a moment, it never jumps.
+            float pace = Mathf.Max(0f, speed);
+            float predicted = _shown[slot] + pace * dt;
+            float error = target - predicted;
+            float wanted = error * (1f - Mathf.Exp(-CatchUpRate * dt));
+            float limit = (MinCatchUpSpeed + pace * MaxCatchUpFraction) * dt;
+            _shown[slot] = Mathf.Max(_shown[slot], predicted + Mathf.Clamp(wanted, -limit, limit));
             return _shown[slot];
         }
 
