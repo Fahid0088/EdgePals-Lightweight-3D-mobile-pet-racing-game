@@ -17,6 +17,10 @@ namespace EdgePals.Core
         private const string OverrideKey = "edgepals.settings.deviceTierOverride";
         private const int NoOverride = -1;
 
+        // P16: the automatic tier is capped here after the frame-rate guard found the device too
+        // slow for it (for example a phone that runs hot), so later launches start lower.
+        private const string AutoCapKey = "edgepals.settings.deviceTierAutoCap";
+
         /// <summary>At or below this much system RAM (MB) a device is Low tier.</summary>
         public const int LowTierMaxMemoryMb = 4608;
 
@@ -41,6 +45,11 @@ namespace EdgePals.Core
         public void Initialize()
         {
             DetectedTier = Detect();
+            int cap = PlayerPrefs.GetInt(AutoCapKey, (int)DeviceTier.High);
+            if (cap >= (int)DeviceTier.Low && cap < (int)DetectedTier)
+            {
+                DetectedTier = (DeviceTier)cap;
+            }
 
             _overrideValue = PlayerPrefs.GetInt(OverrideKey, NoOverride);
             if (_overrideValue < NoOverride || _overrideValue > (int)DeviceTier.High)
@@ -75,6 +84,22 @@ namespace EdgePals.Core
             PlayerPrefs.DeleteKey(OverrideKey);
             PlayerPrefs.Save();
             ChangeTier(DetectedTier);
+        }
+
+        public bool Demote()
+        {
+            if (!IsAutomatic || CurrentTier == DeviceTier.Low)
+            {
+                return false;
+            }
+
+            DeviceTier lower = CurrentTier - 1;
+            DetectedTier = lower;
+            PlayerPrefs.SetInt(AutoCapKey, (int)lower);
+            PlayerPrefs.Save();
+            GameLog.Info("Frame-rate guard: automatic graphics tier lowered to " + lower + ".");
+            ChangeTier(lower);
+            return true;
         }
 
         private void ChangeTier(DeviceTier tier)

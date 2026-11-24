@@ -45,6 +45,22 @@ namespace EdgePals.Data
         [Range(30, 120)]
         private int targetFrameRate = 60;
 
+        [Tooltip("P16: frame rate in menus on Medium and High tier devices.")]
+        [SerializeField]
+        [Range(30, 120)]
+        private int menuFrameRate = 60;
+
+        [Tooltip("P16: frame rate everywhere on Low tier devices (Vivo Y20 class). A locked 30 is smoother " +
+                 "and cooler than a phone wavering between 35 and 50.")]
+        [SerializeField]
+        [Range(30, 120)]
+        private int lowTierFrameRate = 30;
+
+        [Tooltip("P16: shader variants compiled during the loading screen, so the first coin, power-up or " +
+                 "gateway does not hitch. Built by Tools > EdgePals > Build > Build Shader Warm-up.")]
+        [SerializeField]
+        private ShaderVariantCollection shaderWarmup;
+
         [Tooltip("VSync must be off on mobile, otherwise Application.targetFrameRate is ignored.")]
         [SerializeField]
         private bool disableVSync = true;
@@ -63,6 +79,19 @@ namespace EdgePals.Data
         public int TargetFrameRate => targetFrameRate;
 
         public bool DisableVSync => disableVSync;
+
+        public int MenuFrameRate => menuFrameRate;
+
+        public int LowTierFrameRate => lowTierFrameRate;
+
+        public ShaderVariantCollection ShaderWarmup => shaderWarmup;
+
+#if UNITY_EDITOR
+        public void EditorSetShaderWarmup(ShaderVariantCollection collection)
+        {
+            shaderWarmup = collection;
+        }
+#endif
 
         public bool KeepScreenAwake => keepScreenAwake;
 

@@ -771,6 +771,18 @@ namespace EdgePals.EditorTools
                 {
                     property.objectReferenceValue = null;
                 }
+                else if (value is float floatValue)
+                {
+                    property.floatValue = floatValue;
+                }
+                else if (value is int intValue)
+                {
+                    property.intValue = intValue;
+                }
+                else if (value is bool boolValue)
+                {
+                    property.boolValue = boolValue;
+                }
                 else
                 {
                     Debug.LogError("[EdgePals] Unsupported value for '" + name + "'.", target);

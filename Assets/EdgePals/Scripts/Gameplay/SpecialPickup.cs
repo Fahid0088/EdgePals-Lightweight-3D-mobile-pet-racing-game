@@ -71,6 +71,7 @@ namespace EdgePals.Gameplay
 
         private void Awake()
         {
+            EdgePals.Core.PhysicsLayers.MakeTrackTrigger(gameObject);
             GetComponent<SphereCollider>().isTrigger = true;
         }
 

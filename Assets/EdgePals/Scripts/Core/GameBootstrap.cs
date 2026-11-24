@@ -65,6 +65,26 @@ namespace EdgePals.Core
             ApplyPerformanceSettings();
             CreateAndRegisterServices();
 
+            // P16: frame pacing and screen sleep per scene, and the adaptive-quality guard.
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            FramePacer.Apply(SceneManager.GetActiveScene().name, _deviceTierService.CurrentTier);
+            FrameRateGuard.Create(transform);
+            ShaderWarmup.Run(config.ShaderWarmup);
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            // P16: per-scene FPS / memory / load-time report in development builds (and in the
+            // editor with -perfProbe). Compiled out of release builds.
+            if (Debug.isDebugBuild && (!Application.isEditor || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-perfProbe") >= 0))
+            {
+                PerfProbe.Create(transform);
+            }
+
+            if (EdgePals.Session.PerfAutoRun.Requested)
+            {
+                PerfProbe.Create(transform);
+                EdgePals.Session.PerfAutoRun.Create(transform);
+            }
+#endif
+
             IsReady = true;
             GameLog.Info("EdgePals bootstrap complete.");
         }
@@ -106,9 +126,30 @@ namespace EdgePals.Core
                 return;
             }
 
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
             ShutdownServices();
             _instance = null;
             IsReady = false;
+        }
+
+        /// <summary>
+        /// The player's save file - except in a P16 performance run, which plays with a throwaway
+        /// profile so it never adds races and coins to the real one.
+        /// </summary>
+        private string SaveFileName()
+        {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if (EdgePals.Session.PerfAutoRun.Requested)
+            {
+                return "edgepals_perfrun_save.json";
+            }
+#endif
+            return config.SaveFileName;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            FramePacer.Apply(scene.name, _deviceTierService != null ? _deviceTierService.CurrentTier : DeviceTier.Medium);
         }
 
         /// <summary>Android may kill the process after a pause, so progress is flushed here.</summary>
@@ -160,16 +201,14 @@ namespace EdgePals.Core
                 QualitySettings.vSyncCount = 0;
             }
 
+            // P16: the frame rate and screen sleep are set per scene by the FramePacer (Low tier:
+            // a steady 30 everywhere; otherwise the race and menu targets below).
+            FramePacer.Configure(config.TargetFrameRate, config.MenuFrameRate, config.LowTierFrameRate, config.KeepScreenAwake);
             Application.targetFrameRate = config.TargetFrameRate;
 
-            if (config.KeepScreenAwake)
-            {
-                Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            }
-
             GameLog.Info(
-                "Target frame rate set to " + config.TargetFrameRate +
-                " (vSyncCount " + QualitySettings.vSyncCount + ").");
+                "Target frame rate " + config.TargetFrameRate + " in races, " + config.MenuFrameRate + " in menus, " +
+                config.LowTierFrameRate + " on Low tier (vSyncCount " + QualitySettings.vSyncCount + ").");
         }
 
         private void CreateAndRegisterServices()
@@ -177,7 +216,7 @@ namespace EdgePals.Core
             _gameStateService = new GameStateService();
             _settingsService = new SettingsService();
             _deviceTierService = new DeviceTierService();
-            _saveService = new SaveService(config.SaveFileName);
+            _saveService = new SaveService(SaveFileName());
 
             // The scene loader needs a coroutine host, so it rides on this persistent object.
             _sceneLoadService = gameObject.AddComponent<SceneLoadService>();

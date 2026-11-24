@@ -250,6 +250,7 @@ namespace EdgePals.Player
 
         private void Awake()
         {
+            PhysicsLayers.MakeRacer(gameObject);
             _lane = GetComponent<LaneMovementController>();
             _jump = GetComponent<JumpController>();
             _slide = GetComponent<SlideController>();

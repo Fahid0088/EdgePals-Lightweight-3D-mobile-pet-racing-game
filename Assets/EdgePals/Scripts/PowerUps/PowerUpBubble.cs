@@ -69,6 +69,7 @@ namespace EdgePals.PowerUps
 
         private void Awake()
         {
+            EdgePals.Core.PhysicsLayers.MakeTrackTrigger(gameObject);
             var sphere = GetComponent<SphereCollider>();
             sphere.isTrigger = true;
         }

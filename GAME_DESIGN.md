@@ -22,7 +22,7 @@ Design pillars:
    happy pets, bouncy reactions.
 2. **Fair and learnable.** Every track is validated to be completable. Same seed = same race.
    Winning comes from playing better, never from paying or luck.
-3. **Light and smooth.** Stable 30 FPS on a Vivo Y20 (4 GB, low-end Adreno), 60 on stronger
+3. **Light and smooth.** Stable 30 FPS on a Vivo Y20 (4 GB, Helio P35 / PowerVR GE8320), 60 on stronger
    phones. Small download. Looks come from art direction and cheap shaders, not polygons.
 4. **Safe.** No violence, no scary imagery, no gambling, no loot boxes, no chat, no dark
    patterns, few or no ads (see `CLAUDE.md`).
@@ -113,7 +113,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P13 Audio - was M14 - done 2026-11-13 (all CC0, 3.1 MB in the build)
 - [x] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15 - done 2026-11-23
 - [x] P15 Juice, tutorial, onboarding - was M16 - done 2026-11-24 (Puppy School, juice, Calm / Big HUD / Tap buttons)
-- [ ] P16 Performance pass + Android build (Vivo Y20) - was M17
+- [x] P16 Performance pass + Android build (Vivo Y20) - was M17 - done 2026-11-24: build pipeline (dev APK, release AAB, release size-check APK), adaptive quality, frame pacing, shader stripping and warm-up, physics layers, perf probe and auto-run. Measured on the Vivo Y20: 30 FPS cap held in every world and Endless, memory flat at ~255 MB, cold start 5.0-6.6 s, race load 0.3 s, release APK 50 MB (section 15, "Measured (P16)"; DEVELOPMENT.md section 26). Not measured on a stronger phone (none available)
 - [ ] P17 Release preparation (Google Play Families) - was M18
 
 Section 15's M-numbered table below is the original roadmap; the P-prompts supersede it
@@ -140,8 +140,26 @@ where they differ.
   run on a busy PC, then pass when rerun: `Race01_RaisesIdentifiedEvents_AndReplaysIdentically`
   (AI decisions use frame time) and the P11 online smoothness check (now logs each jump's timing
   when it happens). Neither touches the edge layer. Make AI decisions frame-rate independent in P16.
-- P15 acceptance "Low tier >= 30 FPS" can only be confirmed on the Vivo Y20 in P16 (no Android
-  module yet). In the editor the juice adds 0 B/frame over the race's own baseline, its particles
+- P16: Endless on the Vivo Y20 had 3 frames over 50 ms in 5 minutes when it ran after 11 minutes
+  of races; a fresh 5-minute rerun had none (longest 33.7 ms). Not reproduced, so the cause is
+  unknown (most likely phone background work). The probe now logs hitch times (`hitchList`) to
+  catch it if it comes back.
+- P16: every scene's first frame takes 150-630 ms on the Vivo (first GPU upload after loading). It is
+  hidden by the loading overlay. Hiding it better (or prewarming the next scene's meshes) is polish.
+- P16: the main menu makes 8.4 KB of garbage per frame in the development player (races 200-850 B).
+  Harmless with incremental GC, but worth a look before release.
+- P16: Android builds cannot be made from Claude's sandboxed shell (Gradle needs a loopback
+  socket); build from the Editor menu. adb install and the perf runs work from the shell.
+- P16: the PC stand-in Endless 5-minute capture is invalid (the window lost focus and the player
+  paused). The phone capture replaces it.
+- P16: the Windows development player reports 180-290 B of garbage per frame while racing,
+  measured by its own profiler. The editor tests show the game code adds 0 B over the baseline,
+  so this is the development player's own overhead. Confirm with a release build on the device.
+- P16: the first PC perf run (before the fix below) used the normal save file, the same one the
+  editor uses. It banked 5 races of coins into that profile and overwrote its `.bak`. Perf runs now
+  use `edgepals_perfrun_save.json`.
+- P15 acceptance "Low tier >= 30 FPS": confirmed on the Vivo Y20 in P16 (29.8-29.9 FPS in every
+  world with all juice on). In the editor the juice adds 0 B/frame over the race's own baseline, its particles
   share one draw call (max 128 alive, halved on Low), and the prop wobble and butterflies are off
   on Low.
 - P15 coin magnetic snap covers the last 1 m, not the brief's 0.3 m (0.3 m is a single frame at race
@@ -673,7 +691,74 @@ if the semester deadline requires it.
 | Real-time lights / shadows | 1 directional; shadows off on Low |
 | Post-processing | Off on Low |
 | GC allocations during race | 0 per frame |
-| Install size | target < 80 MB |
+| Install size | target < 80 MB (measured P16: 50 MB release APK) |
+
+### Measured (P16)
+
+**Vivo Y20** (V2043_21, Android 11, MediaTek Helio P35 with a **PowerVR GE8320** GPU, not Adreno,
+3.9 GB RAM). Development APK, tier auto-detected as **Low** (render scale 0.85, 30 FPS cap),
+`-perfRace -perfEndless 300`, 4 pets, 2026-11-24. The worst second and the longest frame include
+the first frames after loading, which the loading overlay still covers (see the notes).
+
+| Scene | FPS avg / 1% low | Worst second | Longest frame (behind overlay) | Hitches > 50 ms in play | Batches / SetPass | Triangles | Load |
+|---|---|---|---|---|---|---|---|
+| Cold start to menu | - | - | - | - | - | - | **6.6 s** |
+| Main menu | 27 / 50 ms | 17-19 | 400-450 ms | 0 | 11-16 / 10-13 | 10k | 0.43-0.49 s |
+| Meadow Dash | 29.8 / 33.5 ms | 16.0 | 468 ms | 0 | 79 / 15 | 65k | 0.36 s |
+| Riverside Run | 29.8 / 33.6 ms | 16.0 | 484 ms | 0 | 78 / 19 | 67k | 0.32 s |
+| Frosty Trail | 29.8 / 33.5 ms | 16.7 | 451 ms | 0 | 76 / 17 | 62k | 0.31 s |
+| Pyramid Path | 29.8 / 33.5 ms | 17.0 | 451 ms | 0 | 70 / 16 | 69k | 0.31 s |
+| Glow Valley | 29.8 / 33.5 ms | 17.0 | 451 ms | 0 | 78 / 16 | 57k | 0.31 s |
+| Grand Tour (167 s) | 29.9 / 33.5 ms | 15.7 | 484 ms | 0 | 80 / 18 | 68k | 0.31 s |
+| Endless (300 s, after 11 min of races) | 29.9 / 33.6 ms | 11.8 | 635 ms | 3 | 74 / 16 | 55k | 0.28 s |
+| Endless (300 s, fresh start, rerun) | 29.9 / 33.5 ms | 14.0 | 551 ms | **0** (longest 33.7 ms) | 75 / 17 | 55k | 0.31 s |
+| Results | 28 / 150-217 ms | 24-26 | 150-217 ms | 0 | 14 / 11 | 23k | 0.17-0.22 s |
+
+- **Every race holds the 30 FPS cap**: 1% low is 33.5 ms, so 99% of frames are on time. The
+  frame-rate guard never had to lower the render scale (0 downgrades).
+- **Memory does not grow**: total used stays at 252-257 MB and system used falls from 502 MB to
+  455 MB over 7 races and 5 minutes of Endless (budget ~1 GB).
+- GC: 690-850 B/frame in races and 320 B/frame in Endless (development player), 8.4 KB/frame in
+  the menu.
+- Thermal after 16 minutes of racing: CPU/GPU 42.8 C, skin 32 C, no throttling status.
+- **The first frame of every scene is long** (150-630 ms, at 0.2-0.7 s into the visit). It is the
+  first render after loading (uploading meshes and textures, creating GPU pipelines). The loading
+  overlay is fully opaque until its bar reaches 100% and only then fades, so the player sees the
+  bar pause, not the game stutter. The probe now reports it separately (`firstFramesMaxMs`) from
+  the longest frame during play (`playMaxFrameMs`).
+- Cold start was 6.6 s on the first run after install and 5.0 s on the rerun.
+- **Install size: release APK 50.0 MB** (`Android Release APK (size check, debug key)`): code
+  libraries 30 MB compressed (IL2CPP 20.6 MB, engine 9.9 MB), game data about 19 MB (meshes 30 MB,
+  textures 10.6 MB, audio 3.1 MB before packing). Within the 80 MB budget. Google Play's per-device
+  download from the AAB is about the same, since the build is ARM64 only.
+- The development APK is 105-180 MB because `libil2cpp.so` keeps its full debug symbols
+  (240 MB uncompressed, 70 MB compressed). It is for testing only.
+
+**PC stand-in** (Windows development build, High tier, i7-13th gen / RTX 4050, 1280x720,
+60 FPS target, `-perfRace`, 4 pets). It shows the content's own cost and the absence of hitches;
+it says nothing about phone GPU speed.
+
+| Scene | FPS avg / worst second | Longest frame | Batches | Triangles | System memory | Load |
+|---|---|---|---|---|---|---|
+| Cold start to menu | - | - | - | - | - | 3.3 s |
+| Main menu | 59.9 / 59.8 | 18 ms | 13 | 17k | 680 MB | 0.04 s |
+| Meadow Dash (1st race after start) | 59.7 / 41.8 | 230 ms (1 hitch) | 81 | 111k | 678 MB | 0.07 s |
+| Riverside Run | 59.9 / 59.7 | 20 ms | 79 | 112k | 681 MB | 0.04 s |
+| Frosty Trail | 59.9 / 59.8 | 18 ms | 71 | 85k | 685 MB | 0.04 s |
+| Pyramid Path | 59.9 / 59.7 | 19 ms | 70 | 110k | 688 MB | 0.04 s |
+| Glow Valley | 59.9 / 59.8 | 19 ms | 76 | 89k | 691 MB | 0.04 s |
+| Grand Tour (4 gateways, fresh start) | 59.8 / 55.6 | 89 ms (1 hitch) | 79 | 93k | 664 MB | 0.07 s |
+| Results | 59.9 / 59.9 | 18 ms | 15 | 52k | 690 MB | 0.04 s |
+
+- Memory after five races back to back grew 13 MB, from 678 MB to 691 MB (process total, including the Windows player).
+- Batches stay under the 100 budget everywhere.
+- The only hitches are in the first race after start-up (one frame each). Later races peak under
+  20 ms, so this is a first-use cost. The probe now records when the worst frame happens
+  (`maxFrameAtS`) so it can be pinned down on the phone.
+- Size of the Windows development build: 116 MB of player data. Of that, packed assets are about
+  52 MB: meshes 30 MB, textures 17 MB, audio 3.1 MB, shaders 0.9 MB (73 variants stripped, 1,376
+  compiled), fonts 0.4 MB. An Android build compresses textures to ASTC and is packed, so the
+  APK/AAB size is measured on the Android build.
 
 ---
 
@@ -757,6 +842,11 @@ if the semester deadline requires it.
 | 2026-11-24 | **P15 Puppy School reads the real obstacle rows** instead of using a scripted track. Each lesson starts when a row needs that move from the child's lane. A jump or slide still to learn one lane over triggers a "Swipe this way!" lesson first. The track seed is searched so the first rows contain all three moves. The lesson slows the game to 30%, and at the move's real timing to 6% until the child acts. Only the move being taught gets through (`RunnerController.CommandFilter`), so a wrong swipe cannot cause a stumble mid-lesson. Verified by a PlayMode test where a simulated child only copies the ghost hand. |
 | 2026-11-24 | P15 onboarding state lives in the save file (v4: `tutorialDone`, `firstRealRaceDone`, `seenHintIds`), not PlayerPrefs. Players who already raced are migrated as done. Hints are recorded in memory and written when the race is banked, so no disk work happens mid-race. The first-launch auto start is off in batch mode (tests); `MenuRoot.AutoStartTutorialOverride` controls it. |
 | 2026-11-24 | P15 juice is event-driven (`RaceJuice` listens to `RaceEvents`), so gameplay never calls into effects. One shared world-space particle system is used for sparkles, oops stars, confetti and butterflies (one draw call). The photo finish slows game time (0.3 s at 35%), which leaves every recorded time and place unchanged; it never runs online or with Calm. Calm (reduce motion) is read once when the race starts. |
+| 2026-11-24 | **P16 frame pacing:** Low tier is locked at 30 FPS everywhere, races included. A phone that can almost manage 60 judders between 35 and 50 FPS and runs hot; a steady 30 is smoother and cooler. Medium and High use 60 in races and the menu target in menus. The screen never sleeps in a race and follows the phone setting in menus. |
+| 2026-11-24 | **P16 adaptive quality** never changes what is on screen mid-race. When 5 seconds average slower than the target, only the render scale drops (0.1 steps, down to 0.7). If that is not enough, the tier drops at the next scene change and is remembered for later launches. It never raises quality by itself (no see-sawing), and a tier picked by hand in Settings is never touched. |
+| 2026-11-24 | P16 physics: pets on a Racer layer and every track trigger on TrackTrigger. Objects set their own layer in Awake, so no prefab was edited. Default still collides with everything as a safety net. There are no physics queries in the game, so nothing else needed layers. The fixed step stays at 0.02 s (inside the 0.02-0.033 brief); the max catch-up is 0.1 s. |
+| 2026-11-24 | P16 build hygiene: the graphics default render pipeline was still the template's PC asset (its SSAO and other variants were compiled into every build). It is now the EdgePals Medium asset. Release signing comes only from environment variables, so no keystore or password is ever in the project. The performance probe and auto-run exist only in development builds. |
+| 2026-11-24 | **P16 device result:** the Vivo Y20 holds the Low tier's 30 FPS cap in every world (1% low 33.5 ms) with GPU headroom left (the guard never lowered the render scale), so the tiers stay as they are; no hotspot needed fixing. Its GPU is a PowerVR GE8320, not Adreno. Install size is measured on a release APK (50 MB), since a development APK carries the IL2CPP debug symbols. No stronger phone was available, so the second column of the report is the PC stand-in. |
 | 2026-11-24 | P15 tests measure in game time, not frames: batch mode runs uncapped (about 0.3 ms per frame), so "600 frames" was only 0.2 s of race. |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 

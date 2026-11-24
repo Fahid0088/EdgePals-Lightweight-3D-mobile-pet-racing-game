@@ -43,5 +43,12 @@ namespace EdgePals.Core
 
         /// <summary>Drops the override and returns to the detected tier.</summary>
         void ClearOverride();
+
+        /// <summary>
+        /// P16 adaptive quality: steps the automatic tier down one level (remembered for later
+        /// launches). Does nothing with a tier chosen by hand in Settings, or already on Low.
+        /// Call between races, never mid-gameplay. Returns true if the tier changed.
+        /// </summary>
+        bool Demote();
     }
 }

@@ -42,6 +42,7 @@ namespace EdgePals.Gameplay
 
         private void Awake()
         {
+            EdgePals.Core.PhysicsLayers.MakeTrackTrigger(gameObject);
             _visual = transform.childCount > 0 ? transform.GetChild(0) : null;
             if (_visual != null)
             {

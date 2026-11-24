@@ -73,6 +73,12 @@ namespace EdgePals.Gameplay
             _director = null;
         }
 
+        private void Awake()
+        {
+            // P16: on the TrackTrigger layer, so physics only pairs it with pets.
+            EdgePals.Core.PhysicsLayers.MakeTrackTrigger(gameObject);
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             if (definition == null)

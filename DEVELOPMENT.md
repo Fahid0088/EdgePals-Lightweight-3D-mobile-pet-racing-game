@@ -2180,7 +2180,124 @@ PlayMode `OnboardingPlayModeTests`:
   and the flash (and the punch works with Calm off);
 - juice at one effect event per frame allocates nothing over the race's own baseline.
 
-## 26. What is deliberately not included yet
+## 26. P16 - Building for Android, and performance
+
+### One-time setup (you)
+
+1. **Unity Hub > Installs > 6000.3.23f1 > (⋯) Add modules > Android Build Support**, with
+   **OpenJDK** and **Android SDK & NDK Tools** ticked under it.
+2. **Vivo Y20:** Settings > About phone, tap *Software version* 7 times. Then Settings > System >
+   Developer options > **USB debugging** on. Connect the USB cable and accept *Allow USB debugging*.
+   `adb devices` (in `<Unity>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools`)
+   must list it.
+3. **Tools > EdgePals > Build > Configure Android Player Settings** (the build menu items run it
+   too). The first Android build switches the editor to Android and reimports textures as ASTC,
+   which takes several minutes once.
+
+### Builds (Tools > EdgePals > Build, or batch)
+
+| Menu | Batch `-executeMethod` | Output |
+|---|---|---|
+| Android Dev APK (Vivo Y20 testing) | `EdgePals.EditorTools.Build.EdgePalsAndroidBuild.BuildDevApk` | `Builds/Android/EdgePals-dev.apk` - development build, profiler auto-connect, debug key |
+| Android Release AAB (Google Play) | `...EdgePalsAndroidBuild.BuildReleaseAab` | `Builds/Android/EdgePals-release.aab` - signed with your upload key |
+| Windows Perf Build (PC profiling) | `...EdgePalsAndroidBuild.BuildWindowsPerf` | `Builds/WindowsPerf/EdgePals.exe` |
+
+Every build first rebuilds the shader warm-up collection and writes a **size report**
+(`Builds/Reports/<name>_size.txt`): the output size, the packed assets by category and the 20
+largest files.
+
+**Settings applied:**
+- IL2CPP, ARM64 only, min API 25, target API *Auto* (the newest SDK installed with Unity, which is
+  what Google Play requires).
+- ASTC textures, optimized frame pacing, landscape only.
+- Managed stripping Medium plus engine-code stripping. `Assets/EdgePals/link.xml` keeps the game
+  assembly, Netcode and Unity Gaming Services.
+- The graphics default render pipeline is set to the EdgePals Medium asset. It was still the
+  template's PC asset, which compiled its SSAO variants into every build.
+
+**Release signing:** the keystore is never in the project. Create it once with
+`keytool -genkeypair -v -keystore edgepals-upload.keystore -alias edgepals -keyalg RSA -keysize 2048 -validity 10000`,
+keep it outside the repository (and backed up), and set before building:
+`EDGEPALS_KEYSTORE` (full path), `EDGEPALS_KEYSTORE_PASS`, `EDGEPALS_KEY_ALIAS`, `EDGEPALS_KEY_PASS`.
+
+**Install and run the dev APK:** `adb install -r Builds/Android/EdgePals-dev.apk`. Open the Unity
+Profiler (Window > Analysis > Profiler); the development build connects by itself (same Wi-Fi or
+USB with `adb forward`).
+
+### Performance tools in the game
+
+- **Frame pacing** (`FramePacer`):
+  - Low tier: a locked 30 FPS everywhere.
+  - Medium/High: 60 in races and the menu target in menus (`GameConfig`).
+  - The screen stays on in races and follows the phone's sleep setting in menus.
+- **Adaptive quality** (`FrameRateGuard`):
+  - When 5 seconds in a row average slower than the target (over 33 ms at 30 FPS, with 10% slack),
+    the render scale drops by 0.1, down to 0.7.
+  - If that is still too slow, the tier drops one level at the next scene change (never
+    mid-race), and the lower tier is remembered for later launches.
+  - It never raises quality by itself. A tier picked by hand in Settings is never changed.
+- **Shader warm-up** (`ShaderWarmup`): every EdgePals material's variant is compiled during the
+  loading screen. It is complete on OpenGL ES; on Vulkan the first draw still finishes the pipeline
+  state.
+- **Shader stripping** (`EdgePalsShaderStripper`): drops lightmap, cascade, SSAO, decal, light-layer,
+  cookie, Forward+ and debug variants (all off in every tier).
+- **Physics layers:** pets on *Racer*, track triggers on *TrackTrigger*. Only those two collide
+  (plus Default, as a safety net). Max physics catch-up is 0.1 s.
+- **Performance report** (`PerfProbe`, development builds only): one line per scene visit with
+  - FPS average, worst 1-second window and 1% low;
+  - the longest frame and hitches over 50 ms;
+  - batches, set-pass calls, triangles;
+  - memory (system used, total used) and GC bytes per frame;
+  - load time, tier, render scale and guard downgrades;
+  - plus the cold start time.
+
+  It goes to the log (`[EdgePals perf]`) and to `perf_report.csv` in persistent data.
+- **Automatic performance run** (`PerfAutoRun`, development builds only): races Meadow, River,
+  Snow, Desert, Volcano and the Grand Tour with 4 pets, then Endless for N seconds, then quits.
+
+  On the PC:
+  `Builds/WindowsPerf/EdgePals.exe -perfRace -perfEndless 300`
+  (report in `%USERPROFILE%/AppData/LocalLow/EdgePals/EdgePals/perf_report.csv`).
+
+  On the phone:
+  `adb shell am start -S -n com.edgepals.game/com.unity3d.player.UnityPlayerGameActivity -e unity "'-perfRace -perfEndless 300'"`
+  (the inner single quotes keep the arguments together on the phone's shell). Then
+  `adb pull /sdcard/Android/data/com.edgepals.game/files/perf_report.csv`, or watch it live with
+  `adb logcat -s Unity | findstr "EdgePals perf"`. Vivo phones filter app log lines out of
+  logcat, so on the Vivo Y20 use the CSV. From Git Bash, set `MSYS_NO_PATHCONV=1` first or
+  `/sdcard/...` paths get rewritten to Windows paths.
+
+  `-perfTracks none -perfEndless 300` runs Endless only; `-perfTracks meadow_01,river_01` races
+  only those.
+
+  Reading a row: `maxFrameMs` includes the first frames after loading (covered by the loading
+  overlay); `firstFramesMaxMs` is those frames alone; `playMaxFrameMs` is the longest frame
+  during play; `hitchList` gives the time into the visit and length of the first 8 frames over
+  50 ms.
+
+**Install size:** `Tools > EdgePals > Build > Android Release APK (size check, debug key)` builds
+`Builds/Android/EdgePals-release-check.apk`, a release build signed with the debug key. Use it
+only to measure size (report in `Builds/Reports/android_release_check_apk_size.txt`) or to
+try a release build on the phone; never upload it. The dev APK is much larger because its IL2CPP
+library keeps full debug symbols.
+
+**Claude's shell cannot run Gradle** (its sandbox blocks the loopback socket Gradle needs), so
+Android builds are started from the Editor menu. adb install and perf runs work from the shell.
+
+### Tests
+
+EditMode `PerformanceP16Tests`:
+- Low tier locked at 30 FPS in races and menus; Medium/High use the race and menu targets;
+  screen sleep is right per scene;
+- demotion steps the automatic tier down and is remembered, but never touches a tier picked in
+  Settings;
+- the physics matrix: only Racer x TrackTrigger (plus Default) collide; max catch-up 0.1 s;
+- the shader warm-up asset is assigned, and `link.xml` keeps the game assembly.
+
+PlayMode `PerformancePlayModeTests`: in Race01 every pet is on Racer and every obstacle and coin
+on TrackTrigger, and they still meet (bumps and pickups happen).
+
+## 27. What is deliberately not included yet
 
 Real Urdu text. The FPS of the Low tier on the Vivo Y20 itself is measured in P16 (no Android
 module installed yet).
