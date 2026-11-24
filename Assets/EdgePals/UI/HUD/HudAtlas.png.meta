@@ -1,7 +1,13 @@
 fileFormatVersion: 2
 guid: 99c559fbd320a4b499f2b4ef1b6a81ce
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: -559323719547511051
+    second: hand
+  - first:
+      213: -2043017983467968750
+    second: arrow
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -717,10 +723,54 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: confetti_rect
+      name: hand
       rect:
         serializedVersion: 2
         x: 770
+        y: 1026
+        width: 252
+        height: 252
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fe9bed5a02ec38f0800000000000000
+      internalID: -559323719547511051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 1026
+        width: 252
+        height: 252
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21728a9e7fdb5a3e0800000000000000
+      internalID: -2043017983467968750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: confetti_rect
+      rect:
+        serializedVersion: 2
+        x: 1282
         y: 1026
         width: 252
         height: 252
@@ -742,7 +792,7 @@ TextureImporter:
       name: confetti_dot
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 1026
         width: 252
         height: 252
@@ -764,7 +814,7 @@ TextureImporter:
       name: confetti_strip
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 1026
         width: 252
         height: 252
@@ -786,8 +836,8 @@ TextureImporter:
       name: head_fallback
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1026
+        x: 2
+        y: 770
         width: 252
         height: 252
       alignment: 9
@@ -808,8 +858,8 @@ TextureImporter:
       name: head_biscuit
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 1026
+        x: 258
+        y: 770
         width: 252
         height: 252
       alignment: 9
@@ -830,7 +880,7 @@ TextureImporter:
       name: head_luna
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 770
         width: 252
         height: 252
@@ -852,7 +902,7 @@ TextureImporter:
       name: head_clover
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 770
         width: 252
         height: 252
@@ -874,7 +924,7 @@ TextureImporter:
       name: head_pepper
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 770
         width: 252
         height: 252
@@ -896,7 +946,7 @@ TextureImporter:
       name: world_meadow
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 770
         width: 252
         height: 252
@@ -918,7 +968,7 @@ TextureImporter:
       name: world_river
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 770
         width: 252
         height: 252
@@ -940,7 +990,7 @@ TextureImporter:
       name: world_snow
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 770
         width: 252
         height: 252
@@ -962,8 +1012,8 @@ TextureImporter:
       name: world_desert
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 770
+        x: 2
+        y: 514
         width: 252
         height: 252
       alignment: 9
@@ -984,8 +1034,8 @@ TextureImporter:
       name: world_volcano
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 770
+        x: 258
+        y: 514
         width: 252
         height: 252
       alignment: 9
@@ -1006,7 +1056,7 @@ TextureImporter:
       name: power_zoomies
       rect:
         serializedVersion: 2
-        x: 2
+        x: 514
         y: 514
         width: 252
         height: 252
@@ -1028,7 +1078,7 @@ TextureImporter:
       name: power_magnet
       rect:
         serializedVersion: 2
-        x: 258
+        x: 770
         y: 514
         width: 252
         height: 252
@@ -1050,7 +1100,7 @@ TextureImporter:
       name: power_spring
       rect:
         serializedVersion: 2
-        x: 514
+        x: 1026
         y: 514
         width: 252
         height: 252
@@ -1072,7 +1122,7 @@ TextureImporter:
       name: power_double
       rect:
         serializedVersion: 2
-        x: 770
+        x: 1282
         y: 514
         width: 252
         height: 252
@@ -1094,7 +1144,7 @@ TextureImporter:
       name: sig_bark
       rect:
         serializedVersion: 2
-        x: 1026
+        x: 1538
         y: 514
         width: 252
         height: 252
@@ -1116,7 +1166,7 @@ TextureImporter:
       name: sig_dash
       rect:
         serializedVersion: 2
-        x: 1282
+        x: 1794
         y: 514
         width: 252
         height: 252
@@ -1138,8 +1188,8 @@ TextureImporter:
       name: sig_hop
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 514
+        x: 2
+        y: 258
         width: 252
         height: 252
       alignment: 9
@@ -1160,8 +1210,8 @@ TextureImporter:
       name: sig_zoomies
       rect:
         serializedVersion: 2
-        x: 1794
-        y: 514
+        x: 258
+        y: 258
         width: 252
         height: 252
       alignment: 9
@@ -1192,6 +1242,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      arrow: -2043017983467968750
       back: 1187961194834725857
       circle: 4635883900927747720
       coin: -4937799242134460900
@@ -1203,6 +1254,7 @@ TextureImporter:
       flag: 4372971727497871311
       gear: -1762156721356421273
       glow: -7294848491456821512
+      hand: -559323719547511051
       head_biscuit: 193353044001803548
       head_clover: 4242660025116121165
       head_fallback: 4885766957804698427

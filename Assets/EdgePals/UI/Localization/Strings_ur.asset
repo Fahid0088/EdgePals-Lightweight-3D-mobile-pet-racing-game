@@ -220,6 +220,54 @@ MonoBehaviour:
     text: 'TODO(ur): Left hand: On'
   - key: menu.lefthanded.off
     text: 'TODO(ur): Left hand: Off'
+  - key: menu.reducemotion.on
+    text: 'TODO(ur): Calm: On'
+  - key: menu.reducemotion.off
+    text: 'TODO(ur): Calm: Off'
+  - key: menu.largehud.on
+    text: 'TODO(ur): Big HUD: On'
+  - key: menu.largehud.off
+    text: 'TODO(ur): Big HUD: Off'
+  - key: menu.tapcontrols.on
+    text: 'TODO(ur): Tap buttons: On'
+  - key: menu.tapcontrols.off
+    text: 'TODO(ur): Tap buttons: Off'
+  - key: menu.tutorial
+    text: 'TODO(ur): Puppy School'
+  - key: tutorial.lane
+    text: 'TODO(ur): Swipe left or right!'
+  - key: tutorial.dodge
+    text: 'TODO(ur): Swipe to move away!'
+  - key: tutorial.thisway
+    text: 'TODO(ur): Swipe this way!'
+  - key: tutorial.jump
+    text: 'TODO(ur): Swipe up to jump!'
+  - key: tutorial.slide
+    text: 'TODO(ur): Swipe down to slide!'
+  - key: tutorial.coins
+    text: 'TODO(ur): Grab the Paw Coins!'
+  - key: tutorial.zoomies
+    text: 'TODO(ur): Zoomies! Super speed!'
+  - key: tutorial.signature
+    text: 'TODO(ur): Tap your star move!'
+  - key: tutorial.finish
+    text: 'TODO(ur): Run to the finish!'
+  - key: tutorial.great
+    text: 'TODO(ur): Great!'
+  - key: tutorial.done
+    text: 'TODO(ur): You did it! Well done!'
+  - key: tutorial.skip
+    text: 'TODO(ur): Skip'
+  - key: hint.powerup.zoomies
+    text: 'TODO(ur): Zoomies: super speed!'
+  - key: hint.powerup.bubble_shield
+    text: 'TODO(ur): Bubble: one bump is free!'
+  - key: hint.powerup.paw_magnet
+    text: 'TODO(ur): Magnet: coins fly to you!'
+  - key: hint.powerup.spring_paws
+    text: 'TODO(ur): Spring Paws: big jumps!'
+  - key: hint.powerup.double_coins
+    text: 'TODO(ur): Double coins!'
   - key: menu.howto
     text: 'TODO(ur): How to play'
   - key: menu.howto.0

@@ -89,12 +89,22 @@ namespace EdgePals.Session
             {
                 SetUpEndless();
             }
+            else if (Session.IsTutorial)
+            {
+                SetUpTutorial();
+            }
             else
             {
+                SetUpFirstRealRace();
                 ApplyDifficulty();
             }
 
-            SetUpProgression();
+            if (!Session.IsTutorial)
+            {
+                SetUpProgression();
+                gameObject.AddComponent<EdgePals.Onboarding.PowerUpHints>();
+            }
+
             GameLog.Info("Race scene set up for: " + SessionService.Describe(Session) + ".");
         }
 
@@ -132,7 +142,38 @@ namespace EdgePals.Session
         }
 
         /// <summary>Endless is solo: the rivals are sent home before the race manager sets up the field.</summary>
+        /// <summary>P15: Puppy School - the child's pet alone on the track, coached by the TutorialDirector.</summary>
+        private void SetUpTutorial()
+        {
+            KeepOnlyThePlayer();
+            director.ConfigureSpecials(0, 0, -1);
+            gameObject.AddComponent<EdgePals.Onboarding.TutorialDirector>();
+        }
+
+        /// <summary>
+        /// P15: the first real race after the tutorial (offline, not Endless) uses Easy bots and
+        /// an extra-generous catch-up, so the first race against others is a happy one.
+        /// </summary>
+        private void SetUpFirstRealRace()
+        {
+            if (Session.IsOnline || Session.RoundIndex > 0 || (!Session.IsFirstRealRace && EdgePals.Progression.ProfileService.Ensure().FirstRealRaceDone))
+            {
+                return;
+            }
+
+            Session.IsFirstRealRace = true;
+            Session.Difficulty = AiSkillTier.Easy;
+            manager.CatchUpBoost = 2f;
+            GameLog.Info("First real race: Easy rivals and extra catch-up.");
+        }
+
         private void SetUpEndless()
+        {
+            KeepOnlyThePlayer();
+            manager.SetEndless(true);
+        }
+
+        private void KeepOnlyThePlayer()
         {
             var soloField = new List<RaceParticipant>(1);
             IReadOnlyList<RaceParticipant> field = manager.Participants;
@@ -157,7 +198,6 @@ namespace EdgePals.Session
             }
 
             manager.SetParticipants(soloField);
-            manager.SetEndless(true);
         }
 
         private void ApplyDifficulty()

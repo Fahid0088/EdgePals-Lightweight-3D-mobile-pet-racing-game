@@ -196,6 +196,26 @@ namespace EdgePals.EditorTools.UI
             c.Icon(Shape.Union(shaft, head), White, Edge, 0.045f);
         }
 
+        /// <summary>P15: the tutorial's ghost hand (pointing finger up).</summary>
+        public static void Hand(HudCell c)
+        {
+            Sdf palm = Shape.Box(V(0.5f, 0.34f), V(0.17f, 0.15f), 0.08f);
+            Sdf fingers = Shape.Union(
+                Shape.Segment(V(0.47f, 0.46f), V(0.47f, 0.84f), 0.055f),
+                Shape.Segment(V(0.57f, 0.44f), V(0.59f, 0.58f), 0.05f),
+                Shape.Segment(V(0.65f, 0.40f), V(0.67f, 0.52f), 0.045f),
+                Shape.Segment(V(0.36f, 0.30f), V(0.24f, 0.46f), 0.05f));
+            c.Icon(Shape.Union(palm, fingers), White, Edge, 0.045f);
+        }
+
+        /// <summary>P15: a chunky up arrow for the tap controls (rotated for the other directions).</summary>
+        public static void Arrow(HudCell c)
+        {
+            Sdf shaft = Shape.Segment(V(0.5f, 0.26f), V(0.5f, 0.6f), 0.08f);
+            Sdf head = Shape.Round(Shape.Polygon(V(0.5f, 0.8f), V(0.74f, 0.52f), V(0.26f, 0.52f)), 0.03f);
+            c.Icon(Shape.Union(shaft, head), White, Edge, 0.045f);
+        }
+
         public static void Music(HudCell c)
         {
             Sdf note = Shape.Union(

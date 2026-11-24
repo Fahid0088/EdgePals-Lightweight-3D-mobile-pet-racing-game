@@ -143,6 +143,8 @@ namespace EdgePals.EditorTools.UI
             Add("music", HudIcons.Music);
             Add("sound", HudIcons.Sound);
             Add("sparkle", HudIcons.Sparkle);
+            Add("hand", HudIcons.Hand);
+            Add("arrow", HudIcons.Arrow);
             Add("confetti_rect", HudIcons.ConfettiRect);
             Add("confetti_dot", HudIcons.ConfettiDot);
             Add("confetti_strip", HudIcons.ConfettiStrip);

@@ -15,6 +15,9 @@ namespace EdgePals.Core
         private const string VibrationKey = "edgepals.settings.vibration";
         private const string LanguageKey = "edgepals.settings.language";
         private const string LeftHandedKey = "edgepals.settings.leftHanded";
+        private const string ReduceMotionKey = "edgepals.settings.reduceMotion";
+        private const string LargeHudKey = "edgepals.settings.largeHud";
+        private const string TapControlsKey = "edgepals.settings.tapControls";
 
         private const float DefaultMusicVolume = 0.7f;
         private const float DefaultSfxVolume = 1f;
@@ -26,6 +29,9 @@ namespace EdgePals.Core
         private bool _vibrationEnabled = DefaultVibration;
         private string _languageCode = DefaultLanguage;
         private bool _leftHanded;
+        private bool _reduceMotion;
+        private bool _largeHud;
+        private bool _tapControls;
         private bool _isDirty;
 
         public event Action SettingsChanged;
@@ -113,6 +119,36 @@ namespace EdgePals.Core
             }
         }
 
+        public bool ReduceMotion
+        {
+            get => _reduceMotion;
+            set => SetFlag(ref _reduceMotion, value, ReduceMotionKey);
+        }
+
+        public bool LargeHud
+        {
+            get => _largeHud;
+            set => SetFlag(ref _largeHud, value, LargeHudKey);
+        }
+
+        public bool TapControls
+        {
+            get => _tapControls;
+            set => SetFlag(ref _tapControls, value, TapControlsKey);
+        }
+
+        private void SetFlag(ref bool field, bool value, string key)
+        {
+            if (value == field)
+            {
+                return;
+            }
+
+            field = value;
+            PlayerPrefs.SetInt(key, value ? 1 : 0);
+            MarkChanged();
+        }
+
         public void Initialize()
         {
             _musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, DefaultMusicVolume));
@@ -120,6 +156,9 @@ namespace EdgePals.Core
             _vibrationEnabled = PlayerPrefs.GetInt(VibrationKey, DefaultVibration ? 1 : 0) == 1;
             _languageCode = PlayerPrefs.GetString(LanguageKey, DefaultLanguage);
             _leftHanded = PlayerPrefs.GetInt(LeftHandedKey, 0) == 1;
+            _reduceMotion = PlayerPrefs.GetInt(ReduceMotionKey, 0) == 1;
+            _largeHud = PlayerPrefs.GetInt(LargeHudKey, 0) == 1;
+            _tapControls = PlayerPrefs.GetInt(TapControlsKey, 0) == 1;
 
             if (string.IsNullOrWhiteSpace(_languageCode))
             {
@@ -156,6 +195,9 @@ namespace EdgePals.Core
             VibrationEnabled = DefaultVibration;
             LanguageCode = DefaultLanguage;
             LeftHanded = false;
+            ReduceMotion = false;
+            LargeHud = false;
+            TapControls = false;
             Save();
         }
 

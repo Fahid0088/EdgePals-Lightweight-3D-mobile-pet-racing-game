@@ -81,6 +81,12 @@ namespace EdgePals.UI
         [Tooltip("Sparkle/quality icon (settings).")]
         public Sprite sparkle;
 
+        [Tooltip("P15: the tutorial's ghost hand.")]
+        public Sprite hand;
+
+        [Tooltip("P15: up arrow for the tap controls (rotated for left, right and down).")]
+        public Sprite arrow;
+
         [Tooltip("Confetti shapes; each confetti piece picks one.")]
         public Sprite[] confetti = new Sprite[0];
 

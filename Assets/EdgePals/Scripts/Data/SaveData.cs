@@ -103,7 +103,7 @@ namespace EdgePals.Data
         /// <remarks>2 (P10): cosmetics, loadouts, difficulty, parent settings, cup trophies, races finished.
         /// 3 (P12): pet XP, stickers, daily missions, Paw Level, daily gift, letter hunt, unlocked cups,
         /// completed album pages, pet level rewards, Endless best.</remarks>
-        public const int CurrentSaveVersion = 3;
+        public const int CurrentSaveVersion = 4;
 
         /// <summary>Version this file was written with, used for migration.</summary>
         public int saveVersion = CurrentSaveVersion;
@@ -183,6 +183,17 @@ namespace EdgePals.Data
         /// <summary>Best Endless score and distance (the ghost run itself lives in its own file).</summary>
         public int endlessBestScore;
         public float endlessBestDistance;
+
+        // ----- Version 4 (P15) -----
+
+        /// <summary>Puppy School (the tutorial) finished or skipped once; it no longer starts on its own.</summary>
+        public bool tutorialDone;
+
+        /// <summary>The first real race after the tutorial has been run (it uses Easy bots and extra catch-up).</summary>
+        public bool firstRealRaceDone;
+
+        /// <summary>First-time hints already shown (power-up ids), so each is shown only once.</summary>
+        public List<string> seenHintIds = new List<string>();
 
         public PetProgress GetOrCreatePetProgress(string petId)
         {
@@ -269,6 +280,14 @@ namespace EdgePals.Data
                 // as unlocked by the profile on load, so they are not celebrated again.
                 pawLevel = 0;
                 lastGiftDayKey = 0;
+            }
+
+            if (saveVersion < 4)
+            {
+                // Players who already raced never see the tutorial or the gentle first race again.
+                bool veteran = racesFinished > 0;
+                tutorialDone = veteran;
+                firstRealRaceDone = veteran;
             }
 
             saveVersion = CurrentSaveVersion;
@@ -389,6 +408,7 @@ namespace EdgePals.Data
             letterHunt = letterHunt ?? new LetterHunt();
             pawLevel = Math.Max(0, pawLevel);
             endlessBestScore = Math.Max(0, endlessBestScore);
+            seenHintIds = seenHintIds ?? new List<string>();
         }
     }
 }

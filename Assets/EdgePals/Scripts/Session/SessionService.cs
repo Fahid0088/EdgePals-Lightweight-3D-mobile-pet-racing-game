@@ -108,6 +108,18 @@ namespace EdgePals.Session
             return Begin(RaceSession.ForEndless(endless, petId, runSeed));
         }
 
+        /// <summary>P15: starts Puppy School, the tutorial, on its own short Meadow track.</summary>
+        public bool StartTutorial(TrackDefinition track, string petId = null)
+        {
+            if (track == null)
+            {
+                GameLog.Warning("StartTutorial: no tutorial track in the session catalog.");
+                return false;
+            }
+
+            return Begin(RaceSession.ForTutorial(track, petId));
+        }
+
         /// <summary>P11: starts an online race (or cup) that the network layer has set up.</summary>
         public bool StartOnline(RaceSession session)
         {
@@ -191,6 +203,11 @@ namespace EdgePals.Session
             }
 
             Current = null;
+            if (previous.IsTutorial)
+            {
+                return StartTutorial(previous.SingleTrack, previous.PlayerPetId);
+            }
+
             switch (previous.Mode)
             {
                 case GameModeType.Cup:
@@ -238,6 +255,8 @@ namespace EdgePals.Session
                            (session.RoundIndex + 1) + " of " + session.RoundCount;
                 case GameModeType.Endless:
                     return "Endless Adventure (seed " + session.RunSeed + ")";
+                case GameModeType.SingleRace when session.IsTutorial:
+                    return "Puppy School (tutorial)";
                 default:
                     return "Single Race '" + (session.SingleTrack != null ? session.SingleTrack.DisplayName : "?") + "'";
             }

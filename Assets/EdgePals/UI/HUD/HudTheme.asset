@@ -42,6 +42,8 @@ MonoBehaviour:
   music: {fileID: 8810006810511930541, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   sound: {fileID: 6493222095853719535, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   sparkle: {fileID: -6212248581696056474, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
+  hand: {fileID: -559323719547511051, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
+  arrow: {fileID: -2043017983467968750, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   confetti:
   - {fileID: 2934839952434949177, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}
   - {fileID: -5411023601684004213, guid: 99c559fbd320a4b499f2b4ef1b6a81ce, type: 3}

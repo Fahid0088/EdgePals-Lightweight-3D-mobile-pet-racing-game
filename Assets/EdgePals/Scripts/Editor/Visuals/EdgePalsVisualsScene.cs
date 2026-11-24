@@ -73,7 +73,7 @@ namespace EdgePals.EditorTools.Visuals
             {
                 AddWorldAprons(meadowApron, trackStartDistance);
             }
-            AddPropScatterer(trackEdge);
+            PropScatterer scatterer = AddPropScatterer(trackEdge);
 
             var blobs = new List<Object>();
             var casters = new List<Object>();
@@ -115,6 +115,64 @@ namespace EdgePals.EditorTools.Visuals
             SetArray(tierVisuals, "blobShadows", blobs);
             SetArray(tierVisuals, "shadowCasters", casters);
             SetArray(tierVisuals, "dustEmitters", dust);
+
+            AddRaceJuice(follow, scatterer, dustMaterial);
+        }
+
+        /// <summary>
+        /// P15: the race juice - one shared effect particle system (sparkles, oops stars,
+        /// confetti, butterflies) and the roadside prop wobbler.
+        /// </summary>
+        private static void AddRaceJuice(RaceCameraFollow follow, PropScatterer scatterer, Material material)
+        {
+            var juiceObject = new GameObject("[RaceJuice]");
+            var system = juiceObject.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = system.main;
+            main.duration = 1f;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.maxParticles = 128;
+            main.startLifetime = 0.6f;
+            main.startSpeed = 0f;
+            main.startSize = 0.2f;
+            main.gravityModifier = 0.35f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = 0f;
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = false;
+
+            ParticleSystem.ColorOverLifetimeModule colour = system.colorOverLifetime;
+            colour.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            colour.color = gradient;
+
+            ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.4f));
+
+            var renderer = juiceObject.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            PropWobbler wobbler = null;
+            if (scatterer != null)
+            {
+                wobbler = scatterer.gameObject.AddComponent<PropWobbler>();
+                SetProperties(scatterer, ("wobbler", wobbler));
+            }
+
+            var juice = juiceObject.AddComponent<RaceJuice>();
+            juice.EditorSetup(system, follow, wobbler);
+            EditorUtility.SetDirty(juice);
         }
 
         /// <summary>
@@ -225,18 +283,19 @@ namespace EdgePals.EditorTools.Visuals
         }
 
         /// <summary>Hero props (flags, signs) spawned per segment from the pool, from the meadow PropSet.</summary>
-        private static void AddPropScatterer(float trackEdge)
+        private static PropScatterer AddPropScatterer(float trackEdge)
         {
             var props = AssetDatabase.LoadAssetAtPath<PropSet>(EdgePalsVisualsContent.MeadowPropSetPath);
             TrackStreamer streamer = Object.FindFirstObjectByType<TrackStreamer>();
             if (props == null || streamer == null)
             {
-                return;
+                return null;
             }
 
             var scatterer = streamer.gameObject.AddComponent<PropScatterer>();
             SetProperties(scatterer, ("propSet", props), ("trackEdge", (object)trackEdge));
             SetProperties(streamer, ("segmentDecorator", scatterer));
+            return scatterer;
         }
 
         private static void AddApronPart(GameObject parent, string partName, Mesh mesh, Material material, Vector3 position)

@@ -21,13 +21,13 @@ MonoBehaviour:
   segmentLibrary: {fileID: 11400000, guid: 3bd21bb387104264eb745aa5ca8d96ff, type: 2}
   obstacleSkins:
   - kind: 0
-    prefab: {fileID: 5758533505333656077, guid: fc3a7416952d17e4db2aeb2d1c44fa0d, type: 3}
+    prefab: {fileID: 5758533505333656077, guid: f8104aa4db17a054c829e422f9e3f896, type: 3}
   - kind: 1
-    prefab: {fileID: 7325497065184831516, guid: 60d4bfb706c0ab0468c8a91f7f2d67de, type: 3}
+    prefab: {fileID: 7325497065184831516, guid: 8fd9616246e63044e971f242740a8ca4, type: 3}
   - kind: 2
-    prefab: {fileID: 7056729829304571196, guid: 70dd0c5b1c2865c49adab7a35b038875, type: 3}
+    prefab: {fileID: 7056729829304571196, guid: 25c0b275b5d91e441888890c2f27f434, type: 3}
   - kind: 3
-    prefab: {fileID: 5268791265741253854, guid: 1de1369c846d4514493a15ac284f675c, type: 3}
+    prefab: {fileID: 5268791265741253854, guid: 0114b0c981c528c4ea6c80729b179c42, type: 3}
   collectibleSkins: []
   backdropPrefab: {fileID: 3033331972412192565, guid: 3b118d2867b93fb41a204d7627adb9ce, type: 3}
   weatherPrefab: {fileID: 457729447248712695, guid: 32b5f0ffbbea17c4fa344875be72f492, type: 3}

@@ -18,6 +18,9 @@ namespace EdgePals.UI
         private HudButton _language;
         private HudButton _graphics;
         private HudButton _leftHanded;
+        private HudButton _reduceMotion;
+        private HudButton _largeHud;
+        private HudButton _tapControls;
 
         protected override void OnAttach()
         {
@@ -27,6 +30,10 @@ namespace EdgePals.UI
             _language = Button("Grid/Language", NextLanguage);
             _graphics = Button("Grid/Graphics", CycleGraphics);
             _leftHanded = Button("Grid/LeftHanded", ToggleLeftHanded);
+            _reduceMotion = Button("Grid/ReduceMotion", ToggleReduceMotion);
+            _largeHud = Button("Grid/LargeHud", ToggleLargeHud);
+            _tapControls = Button("Grid/TapControls", ToggleTapControls);
+            Button("Grid/Tutorial", StartTutorial);
             Button("Grid/HowTo", () => Router.Push("howto"));
             Button("Grid/Credits", () => Router.Push("credits"));
             Button("Grid/Parents", () => Router.Push("parentgate"));
@@ -124,6 +131,49 @@ namespace EdgePals.UI
         }
 
         /// <summary>Switches to the next language right away; every text on screen follows.</summary>
+        /// <summary>P15: no shakes, flashes, slow motion or camera swings.</summary>
+        public void ToggleReduceMotion()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.ReduceMotion = !Settings.ReduceMotion;
+            Settings.Save();
+            Refresh();
+        }
+
+        public void ToggleLargeHud()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.LargeHud = !Settings.LargeHud;
+            Settings.Save();
+            Refresh();
+        }
+
+        public void ToggleTapControls()
+        {
+            if (Settings == null)
+            {
+                return;
+            }
+
+            Settings.TapControls = !Settings.TapControls;
+            Settings.Save();
+            Refresh();
+        }
+
+        /// <summary>P15: replay Puppy School from Settings.</summary>
+        public void StartTutorial()
+        {
+            MenuRoot.StartTutorial(Ctx);
+        }
+
         public void NextLanguage()
         {
             string next = Ctx.Strings.NextLanguage();
@@ -168,11 +218,17 @@ namespace EdgePals.UI
             _sounds.Interactable = has;
             _vibration.Interactable = has;
             _leftHanded.Interactable = has;
+            _reduceMotion.Interactable = has;
+            _largeHud.Interactable = has;
+            _tapControls.Interactable = has;
             _graphics.Interactable = Ctx.Tiers != null;
             SetLabel(_music, T("menu.music." + (has ? LevelKey(Settings.MusicVolume) : "off")));
             SetLabel(_sounds, T("menu.sound." + (has ? LevelKey(Settings.SfxVolume) : "off")));
             SetLabel(_vibration, T(has && Settings.VibrationEnabled ? "menu.vibration.on" : "menu.vibration.off"));
             SetLabel(_leftHanded, T(has && Settings.LeftHanded ? "menu.lefthanded.on" : "menu.lefthanded.off"));
+            SetLabel(_reduceMotion, T(has && Settings.ReduceMotion ? "menu.reducemotion.on" : "menu.reducemotion.off"));
+            SetLabel(_largeHud, T(has && Settings.LargeHud ? "menu.largehud.on" : "menu.largehud.off"));
+            SetLabel(_tapControls, T(has && Settings.TapControls ? "menu.tapcontrols.on" : "menu.tapcontrols.off"));
             SetLabel(_language, Ctx.Strings.LanguageName(Ctx.Strings.LanguageCode));
             IDeviceTierService tiers = Ctx.Tiers;
             SetLabel(_graphics, T(tiers == null || tiers.IsAutomatic ? "hud.graphics.auto"

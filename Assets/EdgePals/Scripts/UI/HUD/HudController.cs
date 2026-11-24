@@ -82,6 +82,32 @@ namespace EdgePals.UI
             }
         }
 
+        /// <summary>Large HUD multiplies every HUD element's size by this (P15 accessibility).</summary>
+        public const float LargeHudScale = 1.2f;
+
+        public bool IsLarge { get; private set; }
+
+        /// <summary>
+        /// P15 Large HUD: the canvas is scaled up by shrinking its reference resolution, so every
+        /// element grows by the same amount and stays anchored to its corner.
+        /// </summary>
+        private void ApplyLargeHud(ISettingsService settings)
+        {
+            if (settings == null || !settings.LargeHud || IsLarge)
+            {
+                return;
+            }
+
+            var scaler = GetComponent<UnityEngine.UI.CanvasScaler>();
+            if (scaler == null)
+            {
+                return;
+            }
+
+            IsLarge = true;
+            scaler.referenceResolution /= LargeHudScale;
+        }
+
         private void Update()
         {
             if (_context == null)
@@ -109,6 +135,7 @@ namespace EdgePals.UI
             ServiceLocator.TryGet(out IDeviceTierService tiers);
             ServiceLocator.TryGet(out ISettingsService settings);
             ApplyHandedness(settings);
+            ApplyLargeHud(settings);
 
             _context = new HudContext
             {

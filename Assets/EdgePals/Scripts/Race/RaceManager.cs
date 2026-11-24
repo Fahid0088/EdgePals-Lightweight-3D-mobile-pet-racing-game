@@ -136,6 +136,13 @@ namespace EdgePals.Race
         /// <summary>Where the race is in its lifecycle.</summary>
         public RaceState State => _state;
 
+        /// <summary>
+        /// P15: how generous the friendly catch-up is (1 = normal). The child's very first real
+        /// race uses 2: rivals ahead ease off twice as much and the help starts at half the gap.
+        /// Still only the rivals are touched, never the child's own pet.
+        /// </summary>
+        public float CatchUpBoost { get; set; } = 1f;
+
         /// <summary>Seconds since GO. Zero until the countdown finishes.</summary>
         public float ElapsedSeconds { get; private set; }
 
@@ -718,8 +725,10 @@ namespace EdgePals.Race
             }
 
             float playerDistance = _player.DistanceTravelled;
-            float deadzone = catchUpDeadzoneMetres;
-            float full = Mathf.Max(deadzone + 1f, catchUpFullEffectMetres);
+            float boost = Mathf.Max(1f, CatchUpBoost);
+            float deadzone = catchUpDeadzoneMetres / boost;
+            float full = Mathf.Max(deadzone + 1f, catchUpFullEffectMetres / boost);
+            float slowdown = Mathf.Min(0.3f, maxRivalSlowdown * boost);
 
             for (int i = 0; i < participants.Count; i++)
             {
@@ -739,7 +748,7 @@ namespace EdgePals.Race
                 }
 
                 rival.AssistMultiplier = gap > 0f
-                    ? 1f - maxRivalSlowdown * strength   // rival ahead: ease off
+                    ? 1f - slowdown * strength           // rival ahead: ease off
                     : 1f + maxRivalSpeedUp * strength;   // rival behind: close up
             }
         }

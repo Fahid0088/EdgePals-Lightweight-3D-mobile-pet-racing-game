@@ -44,6 +44,12 @@ namespace EdgePals.Session
         [SerializeField]
         private EdgePals.Audio.AudioLibrary audio;
 
+        [Tooltip("P15: Puppy School, the tutorial's short Meadow track (not listed in Single Race).")]
+        [SerializeField]
+        private TrackDefinition tutorialTrack;
+
+        public TrackDefinition TutorialTrack => tutorialTrack;
+
         public IReadOnlyList<GameModeDefinition> Modes => modes;
         public IReadOnlyList<CupDefinition> Cups => cups;
         public TrackCatalog Tracks => tracks;
@@ -91,6 +97,11 @@ namespace EdgePals.Session
         public void EditorSetAudio(EdgePals.Audio.AudioLibrary library)
         {
             audio = library;
+        }
+
+        public void EditorSetTutorial(TrackDefinition track)
+        {
+            tutorialTrack = track;
         }
 #endif
     }

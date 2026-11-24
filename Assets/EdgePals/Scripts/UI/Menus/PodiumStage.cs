@@ -18,7 +18,20 @@ namespace EdgePals.UI
         [SerializeField]
         private Transform[] spots = new Transform[4];
 
+        [Tooltip("P15: the podium slowly swings to and fro so the camera seems to orbit it. Degrees either side; 0 = still.")]
+        [SerializeField]
+        [Range(0f, 30f)]
+        private float orbitDegrees = 12f;
+
+        [Tooltip("Seconds for one full swing.")]
+        [SerializeField]
+        [Range(2f, 30f)]
+        private float orbitSeconds = 9f;
+
         private readonly List<GameObject> _pets = new List<GameObject>(4);
+        private Quaternion _restRotation;
+        private bool _hasRest;
+        private float _orbitTime;
 
         public int PetCount => _pets.Count;
 
@@ -52,6 +65,29 @@ namespace EdgePals.UI
 
             _pets.Add(instance);
             return instance;
+        }
+
+        private void Update()
+        {
+            if (!_hasRest)
+            {
+                _restRotation = transform.localRotation;
+                _hasRest = true;
+            }
+
+            // Reduce Motion (Settings) keeps the podium still.
+            bool still = _pets.Count == 0 || orbitDegrees <= 0f ||
+                         (EdgePals.Core.ServiceLocator.TryGet(out EdgePals.Core.ISettingsService settings) && settings.ReduceMotion);
+            if (still)
+            {
+                transform.localRotation = _restRotation;
+                _orbitTime = 0f;
+                return;
+            }
+
+            _orbitTime += Time.unscaledDeltaTime;
+            float angle = Mathf.Sin(_orbitTime / orbitSeconds * Mathf.PI * 2f) * orbitDegrees;
+            transform.localRotation = _restRotation * Quaternion.Euler(0f, angle, 0f);
         }
 
         public void Clear()

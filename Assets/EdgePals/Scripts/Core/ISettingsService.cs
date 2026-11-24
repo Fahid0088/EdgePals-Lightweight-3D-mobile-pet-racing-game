@@ -24,6 +24,15 @@ namespace EdgePals.Core
         /// <summary>Mirror the race HUD: signature button and power-ups on the left (P10).</summary>
         bool LeftHanded { get; set; }
 
+        /// <summary>P15: no camera shakes, screen flashes, slow-motion or camera orbit (comfort / sensitive players).</summary>
+        bool ReduceMotion { get; set; }
+
+        /// <summary>P15: the race HUD drawn larger.</summary>
+        bool LargeHud { get; set; }
+
+        /// <summary>P15: on-screen buttons for left, right, jump and slide (instead of / as well as swipes).</summary>
+        bool TapControls { get; set; }
+
         /// <summary>Raised whenever any setting changes, so audio/UI can react.</summary>
         event Action SettingsChanged;
 

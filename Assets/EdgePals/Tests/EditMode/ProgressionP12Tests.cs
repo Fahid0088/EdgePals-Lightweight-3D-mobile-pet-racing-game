@@ -479,7 +479,7 @@ namespace EdgePals.Tests
                         "\"cupRecords\":[{\"cupId\":\"sunny_cup\",\"bestTrophy\":2}],\"ownedCosmeticIds\":[\"hat_party\"]}";
             SaveData data = JsonUtility.FromJson<SaveData>(v2);
             Assert.IsTrue(data.MigrateToCurrent());
-            Assert.AreEqual(3, data.saveVersion);
+            Assert.AreEqual(SaveData.CurrentSaveVersion, data.saveVersion);
             Assert.AreEqual(120, data.pawCoins);
             Assert.AreEqual(9, data.totalStars);
             CollectionAssert.Contains(data.unlockedPetIds, "luna");

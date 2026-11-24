@@ -117,7 +117,41 @@ namespace EdgePals.Player
         private float collectSeconds = 0.2f;
 
         /// <summary>Seconds the "that lane does not exist" nudge takes to go out and come back.</summary>
+        [Header("P15 juice")]
+        [Tooltip("Quick squash as the pet pushes off into a jump (anticipation), as a fraction of its height.")]
+        [SerializeField]
+        [Range(0f, 0.5f)]
+        private float anticipationSquash = 0.22f;
+
+        [Tooltip("Coins in a row (each within Streak Gap of the last) that earn a happy hop.")]
+        [SerializeField]
+        [Range(2, 20)]
+        private int hopEveryCoins = 5;
+
+        [Tooltip("Seconds between coins that still counts as a streak.")]
+        [SerializeField]
+        [Range(0.2f, 2f)]
+        private float streakGapSeconds = 0.7f;
+
+        [Tooltip("Height of the happy hop, in metres.")]
+        [SerializeField]
+        [Range(0f, 0.6f)]
+        private float happyHopHeight = 0.28f;
+
+        [Tooltip("Seconds of the 'oops' spin after a stumble (one full turn).")]
+        [SerializeField]
+        [Range(0.2f, 1.2f)]
+        private float oopsSpinSeconds = 0.5f;
+
+        [Tooltip("Height of the leap over the finish line, in metres.")]
+        [SerializeField]
+        [Range(0f, 1.5f)]
+        private float finishLeapHeight = 0.7f;
+
         private const float BlockedNudgeSeconds = 0.18f;
+        private const float AnticipationSeconds = 0.09f;
+        private const float HappyHopSeconds = 0.32f;
+        private const float FinishLeapSeconds = 0.6f;
 
         private RunnerController _runner;
         private LaneMovementController _lane;
@@ -138,6 +172,27 @@ namespace EdgePals.Player
         private float _blockedTimer;
         private float _blockedDirection;
         private float _landingStrength = 1f;
+        private float _anticipationTimer;
+        private float _hopTimer;
+        private float _spinTimer;
+        private float _leapTimer;
+        private float _lastCoinTime = -10f;
+        private int _streak;
+
+        /// <summary>Coins collected in the current streak (P15).</summary>
+        public int CoinStreak => _streak;
+
+        /// <summary>Happy hops played (tests).</summary>
+        public int HappyHops { get; private set; }
+
+        /// <summary>
+        /// P15: the leap over the finish line (the victory dance follows on the rig). Called by
+        /// the race juice when the child's pet finishes.
+        /// </summary>
+        public void PlayFinishLeap()
+        {
+            _leapTimer = FinishLeapSeconds;
+        }
 
         private bool _ready;
 
@@ -180,6 +235,7 @@ namespace EdgePals.Player
 
             _lane.LaneChangeBlocked += OnLaneChangeBlocked;
             _jump.Landed += OnLanded;
+            _jump.Jumped += OnJumped;
             _runner.Stumbled += OnStumbled;
             _runner.Collected += OnCollected;
         }
@@ -193,6 +249,7 @@ namespace EdgePals.Player
 
             _lane.LaneChangeBlocked -= OnLaneChangeBlocked;
             _jump.Landed -= OnLanded;
+            _jump.Jumped -= OnJumped;
             _runner.Stumbled -= OnStumbled;
             _runner.Collected -= OnCollected;
         }
@@ -232,6 +289,8 @@ namespace EdgePals.Player
             TickSlide(tuning, deltaTime, ref squash, ref widen, ref tiltX);
             TickLean(tuning, deltaTime, ref leanZ);
             TickReactions(deltaTime, ref squash, ref widen, ref offsetX, ref leanZ);
+            float spinY = 0f;
+            TickJuice(deltaTime, ref squash, ref widen, ref offsetY, ref spinY);
 
             body.localPosition = new Vector3(
                 _bodyBasePosition.x + offsetX,
@@ -243,7 +302,7 @@ namespace EdgePals.Player
                 _bodyBaseScale.y * squash,
                 _bodyBaseScale.z * widen);
 
-            body.localRotation = _bodyBaseRotation * Quaternion.Euler(tiltX, 0f, leanZ);
+            body.localRotation = _bodyBaseRotation * Quaternion.Euler(tiltX, spinY, leanZ);
 
             if (tail != null)
             {
@@ -370,6 +429,42 @@ namespace EdgePals.Player
         /// Zero at the start, one in the middle, zero at the end, given a remaining fraction
         /// counting down from 1. Used for the little there-and-back reactions.
         /// </summary>
+        private void TickJuice(float deltaTime, ref float squash, ref float widen, ref float offsetY, ref float spinY)
+        {
+            if (_anticipationTimer > 0f)
+            {
+                // A crouch on push-off, overlapping the start of the stretch: reads as "ready... boing".
+                _anticipationTimer -= deltaTime;
+                float a = Pulse(_anticipationTimer / AnticipationSeconds) * anticipationSquash;
+                squash *= 1f - a;
+                widen *= 1f + a * 0.6f;
+            }
+
+            if (_hopTimer > 0f)
+            {
+                _hopTimer -= deltaTime;
+                float h = Pulse(_hopTimer / HappyHopSeconds);
+                offsetY += h * happyHopHeight;
+                squash *= 1f + h * 0.08f;
+            }
+
+            if (_spinTimer > 0f)
+            {
+                _spinTimer -= deltaTime;
+                float k = 1f - Mathf.Clamp01(_spinTimer / oopsSpinSeconds);
+                spinY += 360f * (1f - (1f - k) * (1f - k));
+            }
+
+            if (_leapTimer > 0f)
+            {
+                _leapTimer -= deltaTime;
+                float l = Pulse(_leapTimer / FinishLeapSeconds);
+                offsetY += l * finishLeapHeight;
+                squash *= 1f + l * 0.12f;
+                widen *= 1f - l * 0.06f;
+            }
+        }
+
         private static float Pulse(float remainingFraction)
         {
             return Mathf.Sin(Mathf.Clamp01(1f - remainingFraction) * Mathf.PI);
@@ -396,14 +491,34 @@ namespace EdgePals.Player
             _blockedTimer = BlockedNudgeSeconds;
         }
 
+        private void OnJumped()
+        {
+            _anticipationTimer = AnticipationSeconds;
+        }
+
         private void OnStumbled(ObstacleKind kind)
         {
             _stumbleTimer = stumbleSeconds;
+            _spinTimer = oopsSpinSeconds;
+            _streak = 0;
         }
 
         private void OnCollected(CollectibleKind kind)
         {
             _collectTimer = collectSeconds;
+            if (kind != CollectibleKind.PawCoin)
+            {
+                return;
+            }
+
+            float now = Time.time;
+            _streak = now - _lastCoinTime <= streakGapSeconds ? _streak + 1 : 1;
+            _lastCoinTime = now;
+            if (_streak % hopEveryCoins == 0 && !_jump.IsAirborne && !_slide.IsSliding)
+            {
+                _hopTimer = HappyHopSeconds;
+                HappyHops++;
+            }
         }
     }
 }

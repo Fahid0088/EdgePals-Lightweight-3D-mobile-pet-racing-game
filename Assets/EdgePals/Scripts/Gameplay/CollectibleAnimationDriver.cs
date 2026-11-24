@@ -37,6 +37,16 @@ namespace EdgePals.Gameplay
         /// <summary>Seconds a magnetised coin takes to fly into the pet.</summary>
         private const float FlySeconds = 0.28f;
 
+        // P15 magnetic snap: a coin in the child's lane is pulled into the pet over its last
+        // stretch, so collecting reads as a satisfying "zip". The brief's 0.3 m is a single frame
+        // at race speed (invisible), so the pull covers the last metre and only bends coins the
+        // pet was going to collect anyway (same lane) - it never changes what is collected.
+        private const float SnapDistance = 1f;
+        private const float SnapLaneHalfWidth = 0.7f;
+
+        /// <summary>P15: the child's pet; its own coins snap in over the last metre. Null = off.</summary>
+        public Transform SnapTarget { get; set; }
+
         private void Awake()
         {
             EdgePals.Core.ServiceLocator.Register(this);
@@ -164,6 +174,8 @@ namespace EdgePals.Gameplay
 
             float deltaTime = Time.deltaTime;
             float time = Time.time;
+            bool snap = SnapTarget != null;
+            Vector3 snapTo = snap ? SnapTarget.position + Vector3.up * 0.6f : Vector3.zero;
 
             for (int i = 0; i < count; i++)
             {
@@ -210,6 +222,17 @@ namespace EdgePals.Gameplay
                 Vector3 position = entry.BasePosition;
                 position.y += Mathf.Sin((time + entry.PhaseOffset) * entry.BobFrequency * Mathf.PI * 2f)
                               * entry.BobAmplitude;
+
+                if (snap)
+                {
+                    float ahead = position.z - snapTo.z;
+                    if (ahead > 0f && ahead < SnapDistance && Mathf.Abs(position.x - snapTo.x) < SnapLaneHalfWidth &&
+                        Mathf.Abs(position.y - snapTo.y) < 0.6f)
+                    {
+                        float k = 1f - ahead / SnapDistance;
+                        position = Vector3.Lerp(position, snapTo, k * k * 0.8f);
+                    }
+                }
 
                 // One combined write instead of separate position and rotation writes.
                 entry.Transform.SetPositionAndRotation(position, Quaternion.Euler(0f, entry.SpinAngle, 0f));

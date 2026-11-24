@@ -31,3 +31,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2f59418698b4ff44c8c064babc1a699a, type: 2}
   progression: {fileID: 11400000, guid: b7edaa80fc43505489e7e9b19e63b086, type: 2}
   audio: {fileID: 11400000, guid: 2d1eb9ce378954240b0b2c827f8f78b6, type: 2}
+  tutorialTrack: {fileID: 11400000, guid: 9cb7ad6ca7c70cb47924ed2642bdd2b2, type: 2}

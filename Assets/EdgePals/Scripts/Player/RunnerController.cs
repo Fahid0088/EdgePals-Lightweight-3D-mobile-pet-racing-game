@@ -132,6 +132,15 @@ namespace EdgePals.Player
         /// </summary>
         public bool InputEnabled { get; set; } = true;
 
+        /// <summary>
+        /// P15: an optional gate in front of every command (Puppy School uses it to hold back a
+        /// wrong swipe while it is teaching one move). Null lets everything through.
+        /// </summary>
+        public Predicate<RunnerCommand> CommandFilter { get; set; }
+
+        /// <summary>P15: a command that passed every gate (whatever device it came from).</summary>
+        public event Action<RunnerCommand> CommandAccepted;
+
         /// <summary>Raised when the pet fails to avoid an obstacle, for the stumble reaction.</summary>
         public event Action<ObstacleKind> Stumbled;
 
@@ -473,6 +482,13 @@ namespace EdgePals.Player
             {
                 return;
             }
+
+            if (CommandFilter != null && !CommandFilter(command))
+            {
+                return;
+            }
+
+            CommandAccepted?.Invoke(command);
 
             switch (command)
             {

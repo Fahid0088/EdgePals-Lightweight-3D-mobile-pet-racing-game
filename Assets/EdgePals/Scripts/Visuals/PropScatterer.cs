@@ -31,6 +31,10 @@ namespace EdgePals.Visuals
         [Min(1f)]
         private float segmentLength = 30f;
 
+        [Tooltip("P15: optional wobbler that makes these props bounce as the child's pet passes.")]
+        [SerializeField]
+        private PropWobbler wobbler;
+
         private readonly List<PropInstance> _placements = new List<PropInstance>(64);
         private int _trackSeed;
 
@@ -98,6 +102,10 @@ namespace EdgePals.Visuals
                 GameObject prop = pool.Get(placement.Entry.prefab, position, Quaternion.Euler(0f, placement.Yaw, 0f), parent);
                 prop.transform.localScale = Vector3.one * placement.Scale;
                 spawned.Add(prop);
+                if (wobbler != null)
+                {
+                    wobbler.Track(prop.transform, placement.Scale);
+                }
             }
         }
     }

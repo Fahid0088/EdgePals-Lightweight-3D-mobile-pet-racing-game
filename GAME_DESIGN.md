@@ -112,7 +112,7 @@ Run one prompt per session, in order. Mark each one here when it is done.
 - [x] P12 Progression and hooks (missions, stickers, trophies, unlocks) - was M13 - done 2026-11-13
 - [x] P13 Audio - was M14 - done 2026-11-13 (all CC0, 3.1 MB in the build)
 - [x] P14 Edge Computing simulation layer (semester-critical, can move earlier) - was M15 - done 2026-11-23
-- [ ] P15 Juice, tutorial, onboarding - was M16
+- [x] P15 Juice, tutorial, onboarding - was M16 - done 2026-11-24 (Puppy School, juice, Calm / Big HUD / Tap buttons)
 - [ ] P16 Performance pass + Android build (Vivo Y20) - was M17
 - [ ] P17 Release preparation (Google Play Families) - was M18
 
@@ -140,6 +140,13 @@ where they differ.
   run on a busy PC, then pass when rerun: `Race01_RaisesIdentifiedEvents_AndReplaysIdentically`
   (AI decisions use frame time) and the P11 online smoothness check (now logs each jump's timing
   when it happens). Neither touches the edge layer. Make AI decisions frame-rate independent in P16.
+- P15 acceptance "Low tier >= 30 FPS" can only be confirmed on the Vivo Y20 in P16 (no Android
+  module yet). In the editor the juice adds 0 B/frame over the race's own baseline, its particles
+  share one draw call (max 128 alive, halved on Low), and the prop wobble and butterflies are off
+  on Low.
+- P15 coin magnetic snap covers the last 1 m, not the brief's 0.3 m (0.3 m is a single frame at race
+  speed, so it would be invisible). It only bends coins in the pet's own lane and height, so it
+  never changes what is collected.
 - `Art/Materials/Progression/M_HuntLetterRim.mat` is unused since the letter was simplified;
   delete it from the Unity Project window.
 
@@ -518,6 +525,20 @@ power-up slot, signature-move button, pause. Big countdown "3-2-1-GO!".
 Rules: icon + short word, large rounded buttons, high contrast, localization table from the
 start (English first; Urdu and others later), safe-area aware for notches.
 
+### Onboarding and accessibility (as built in P15)
+
+- **Puppy School** (the tutorial): a ~30 s Meadow race with no rivals. The first time each move
+  is needed, the game slows to 30% and a ghost hand shows the swipe; right at the obstacle it
+  almost stops and waits for the child. Lessons: change lane, jump, slide, coins, Zoomies, the
+  signature move, finish. It starts by itself on first launch, can be skipped, and can be
+  replayed from Settings. It gives no rewards and has no results screen.
+- **First real race:** Easy rivals and twice the friendly catch-up (rivals only). First-time
+  power-up hints appear once per power-up, ever.
+- **Settings:** Calm (reduce motion: no shakes, flashes, slow motion or camera swings), Big HUD
+  (1.2x), Tap buttons (on-screen left / right / jump / slide, mirrored for Left hand), Left hand.
+- **Juice:** see DEVELOPMENT.md section 25. Every effect is pooled and tier-scaled, and adds no
+  per-frame garbage.
+
 ---
 
 ## 12. Audio (as built in P13)
@@ -733,6 +754,10 @@ if the semester deadline requires it.
 | 2026-11-23 | P14 model choices: response = 2 x one-way latency + upload + queue wait + processing x (1 + penalty x background load) + download; a down node times out (miss, 2 x deadline). Node load = background load + queued backlog per slot in 100 ms units (first version used busy slots / capacity, which hid a backed-up single-slot phone). Normalisation: min-max over the available candidates per decision, equal values -> 0. |
 | 2026-11-23 | P14 honest result: Adaptive (0.5/0.3/0.2) beats Cloud-Only (86 vs 101 ms mean, 0.02% vs 12.3% misses) but not Nearest-Edge (34 ms) or Load-Based (37 ms), because the specified score has no processing-time term and favours the phone. Reported as measured in summary.txt and here; the formula was not changed. |
 | 2026-11-23 | P11 smoothing refined during P14 testing: after a ~0.5 s stall the eased catch-up could still move a remote pet 1.5-2.8 m in a frame. The catch-up is now speed-limited (pet pace +35% +1.5 m/s); three consecutive runs at 100 ms / 3% loss: worst wobble 0.13 m. The P05 power-up garbage test now compares the median bytes per frame, so a single one-off allocation cannot fail it by chance. |
+| 2026-11-24 | **P15 Puppy School reads the real obstacle rows** instead of using a scripted track. Each lesson starts when a row needs that move from the child's lane. A jump or slide still to learn one lane over triggers a "Swipe this way!" lesson first. The track seed is searched so the first rows contain all three moves. The lesson slows the game to 30%, and at the move's real timing to 6% until the child acts. Only the move being taught gets through (`RunnerController.CommandFilter`), so a wrong swipe cannot cause a stumble mid-lesson. Verified by a PlayMode test where a simulated child only copies the ghost hand. |
+| 2026-11-24 | P15 onboarding state lives in the save file (v4: `tutorialDone`, `firstRealRaceDone`, `seenHintIds`), not PlayerPrefs. Players who already raced are migrated as done. Hints are recorded in memory and written when the race is banked, so no disk work happens mid-race. The first-launch auto start is off in batch mode (tests); `MenuRoot.AutoStartTutorialOverride` controls it. |
+| 2026-11-24 | P15 juice is event-driven (`RaceJuice` listens to `RaceEvents`), so gameplay never calls into effects. One shared world-space particle system is used for sparkles, oops stars, confetti and butterflies (one draw call). The photo finish slows game time (0.3 s at 35%), which leaves every recorded time and place unchanged; it never runs online or with Calm. Calm (reduce motion) is read once when the race starts. |
+| 2026-11-24 | P15 tests measure in game time, not frames: batch mode runs uncapped (about 0.3 ms per frame), so "600 frames" was only 0.2 s of race. |
 | 2026-10-05 | AI seeds now derive from the track seed (`SeedUtility.Combine(trackSeed, aiSeed, slot)`). Verified by a PlayMode test: two runs give identical AI decisions and finishing order. |
 
 ---

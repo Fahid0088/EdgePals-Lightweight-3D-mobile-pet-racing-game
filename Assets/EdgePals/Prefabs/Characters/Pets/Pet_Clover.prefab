@@ -621,6 +621,12 @@ MonoBehaviour:
   stumbleSeconds: 0.4
   collectPop: 0.12
   collectSeconds: 0.2
+  anticipationSquash: 0.22
+  hopEveryCoins: 5
+  streakGapSeconds: 0.7
+  happyHopHeight: 0.28
+  oopsSpinSeconds: 0.5
+  finishLeapHeight: 0.7
 --- !u!114 &2315454469775277781
 MonoBehaviour:
   m_ObjectHideFlags: 0

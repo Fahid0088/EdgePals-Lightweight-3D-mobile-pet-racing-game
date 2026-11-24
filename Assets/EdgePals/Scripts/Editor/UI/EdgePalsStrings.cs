@@ -173,6 +173,32 @@ namespace EdgePals.EditorTools.UI
             Add("menu.vibration.off", "Buzz: Off");
             Add("menu.lefthanded.on", "Left hand: On");
             Add("menu.lefthanded.off", "Left hand: Off");
+
+            // P15: accessibility settings and Puppy School.
+            Add("menu.reducemotion.on", "Calm: On");
+            Add("menu.reducemotion.off", "Calm: Off");
+            Add("menu.largehud.on", "Big HUD: On");
+            Add("menu.largehud.off", "Big HUD: Off");
+            Add("menu.tapcontrols.on", "Tap buttons: On");
+            Add("menu.tapcontrols.off", "Tap buttons: Off");
+            Add("menu.tutorial", "Puppy School");
+            Add("tutorial.lane", "Swipe left or right!");
+            Add("tutorial.dodge", "Swipe to move away!");
+            Add("tutorial.thisway", "Swipe this way!");
+            Add("tutorial.jump", "Swipe up to jump!");
+            Add("tutorial.slide", "Swipe down to slide!");
+            Add("tutorial.coins", "Grab the Paw Coins!");
+            Add("tutorial.zoomies", "Zoomies! Super speed!");
+            Add("tutorial.signature", "Tap your star move!");
+            Add("tutorial.finish", "Run to the finish!");
+            Add("tutorial.great", "Great!");
+            Add("tutorial.done", "You did it! Well done!");
+            Add("tutorial.skip", "Skip");
+            Add("hint.powerup.zoomies", "Zoomies: super speed!");
+            Add("hint.powerup.bubble_shield", "Bubble: one bump is free!");
+            Add("hint.powerup.paw_magnet", "Magnet: coins fly to you!");
+            Add("hint.powerup.spring_paws", "Spring Paws: big jumps!");
+            Add("hint.powerup.double_coins", "Double coins!");
             Add("menu.howto", "How to play");
             Add("menu.howto.0", "Swipe left or right to change lanes");
             Add("menu.howto.1", "Swipe up to jump");

@@ -220,6 +220,54 @@ MonoBehaviour:
     text: 'Left hand: On'
   - key: menu.lefthanded.off
     text: 'Left hand: Off'
+  - key: menu.reducemotion.on
+    text: 'Calm: On'
+  - key: menu.reducemotion.off
+    text: 'Calm: Off'
+  - key: menu.largehud.on
+    text: 'Big HUD: On'
+  - key: menu.largehud.off
+    text: 'Big HUD: Off'
+  - key: menu.tapcontrols.on
+    text: 'Tap buttons: On'
+  - key: menu.tapcontrols.off
+    text: 'Tap buttons: Off'
+  - key: menu.tutorial
+    text: Puppy School
+  - key: tutorial.lane
+    text: Swipe left or right!
+  - key: tutorial.dodge
+    text: Swipe to move away!
+  - key: tutorial.thisway
+    text: Swipe this way!
+  - key: tutorial.jump
+    text: Swipe up to jump!
+  - key: tutorial.slide
+    text: Swipe down to slide!
+  - key: tutorial.coins
+    text: Grab the Paw Coins!
+  - key: tutorial.zoomies
+    text: Zoomies! Super speed!
+  - key: tutorial.signature
+    text: Tap your star move!
+  - key: tutorial.finish
+    text: Run to the finish!
+  - key: tutorial.great
+    text: Great!
+  - key: tutorial.done
+    text: You did it! Well done!
+  - key: tutorial.skip
+    text: Skip
+  - key: hint.powerup.zoomies
+    text: 'Zoomies: super speed!'
+  - key: hint.powerup.bubble_shield
+    text: 'Bubble: one bump is free!'
+  - key: hint.powerup.paw_magnet
+    text: 'Magnet: coins fly to you!'
+  - key: hint.powerup.spring_paws
+    text: 'Spring Paws: big jumps!'
+  - key: hint.powerup.double_coins
+    text: Double coins!
   - key: menu.howto
     text: How to play
   - key: menu.howto.0

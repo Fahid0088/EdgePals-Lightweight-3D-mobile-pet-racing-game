@@ -41,6 +41,7 @@ namespace EdgePals.UI
         private Flight[] _flights = new Flight[0];
         private int _next;
         private int _shown = -1;
+        private float _rolling;
         private UiPulse _bounce;
 
         public void EditorSetup(RectTransform coinIcon, TMP_Text count, RectTransform layer, RectTransform[] pool)
@@ -80,6 +81,7 @@ namespace EdgePals.UI
         public override void OnRaceReset()
         {
             _shown = -1;
+            _rolling = 0f;
             for (int i = 0; i < flyers.Length; i++)
             {
                 _flights[i].Time.Stop();
@@ -116,14 +118,26 @@ namespace EdgePals.UI
                 return;
             }
 
+            // P15: the counter rolls up to the new total rather than jumping (a bonus of ten
+            // coins visibly counts up), fast enough never to lag far behind.
+            float dt = Time.deltaTime;
             int coins = Ctx.Director != null ? Ctx.Director.PawCoins : 0;
-            if (coins != _shown)
+            if (_shown < 0 || _rolling > coins)
             {
-                _shown = coins;
-                countText.SetText("{0}", coins);
+                _rolling = coins;
+            }
+            else if (_rolling < coins)
+            {
+                _rolling = Mathf.Min(coins, _rolling + Mathf.Max(12f, (coins - _rolling) * 8f) * dt);
             }
 
-            float dt = Time.deltaTime;
+            int display = (int)_rolling;
+            if (display != _shown)
+            {
+                _shown = display;
+                countText.SetText("{0}", display);
+            }
+
             Vector2 target = flyLayer.InverseTransformPoint(icon.position);
             for (int i = 0; i < _flights.Length; i++)
             {

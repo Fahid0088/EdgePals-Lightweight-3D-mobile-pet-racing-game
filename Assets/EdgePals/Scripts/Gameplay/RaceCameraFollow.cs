@@ -89,12 +89,38 @@ namespace EdgePals.Gameplay
         private float _smoothedSpeed;
         private float _shakeTimer;
         private float _shakeStrength;
+        private float _punchApplied;
 
         /// <summary>Multiplier on the landing shake, set per device tier. 0 disables it.</summary>
         public float ShakeScale { get; set; } = 1f;
 
         /// <summary>Extra degrees of field of view, e.g. the Zoomies kick (P05). Smoothed like the speed FOV.</summary>
         public float FovBoost { get; set; }
+
+        /// <summary>
+        /// P15 Reduce Motion (Settings): no landing shake, no lane-change roll and no punch. The
+        /// camera still follows the pet, just calmly.
+        /// </summary>
+        public bool ReduceMotion { get; set; }
+
+        private float _punch;
+        private const float PunchSeconds = 0.35f;
+        private float _punchTimer;
+
+        /// <summary>
+        /// P15 juice: a quick lens "punch" (the view widens then settles) - a power-up starting.
+        /// Strength is in degrees of field of view. Ignored with Reduce Motion.
+        /// </summary>
+        public void Punch(float degrees)
+        {
+            if (ReduceMotion)
+            {
+                return;
+            }
+
+            _punch = degrees * ShakeScale;
+            _punchTimer = PunchSeconds;
+        }
 
         public void SetTarget(Transform racerTransform)
         {
@@ -144,7 +170,7 @@ namespace EdgePals.Gameplay
 
         private void HandleLanded(float impactSpeed)
         {
-            _shakeStrength = Mathf.Clamp01(impactSpeed / 8f) * landingShakeAmplitude * ShakeScale;
+            _shakeStrength = ReduceMotion ? 0f : Mathf.Clamp01(impactSpeed / 8f) * landingShakeAmplitude * ShakeScale;
             _shakeTimer = landingShakeDuration;
         }
 
@@ -180,7 +206,7 @@ namespace EdgePals.Gameplay
                 offset.y * 0.35f,
                 targetPosition.z + lookAheadDistance);
 
-            float bank = Mathf.Clamp(-_horizontalVelocity * bankPerSidewaysSpeed, -maxBankDegrees, maxBankDegrees);
+            float bank = ReduceMotion ? 0f : Mathf.Clamp(-_horizontalVelocity * bankPerSidewaysSpeed, -maxBankDegrees, maxBankDegrees);
             transform.rotation = Quaternion.LookRotation(lookAt - transform.position, Vector3.up) *
                                  Quaternion.Euler(0f, 0f, bank);
 
@@ -202,7 +228,19 @@ namespace EdgePals.Gameplay
 
             float t = Mathf.InverseLerp(slowSpeed, fastSpeed, _smoothedSpeed);
             float wanted = Mathf.Lerp(slowFieldOfView, fastFieldOfView, t) + FovBoost;
-            _camera.fieldOfView = Mathf.SmoothDamp(_camera.fieldOfView, wanted, ref _fieldOfViewVelocity, fieldOfViewSmoothing);
+            float fov = Mathf.SmoothDamp(_camera.fieldOfView - _punchApplied, wanted, ref _fieldOfViewVelocity, fieldOfViewSmoothing);
+
+            // The punch sits on top of the smoothed lens, so it snaps out and eases back
+            // without disturbing the speed-driven widening underneath.
+            _punchApplied = 0f;
+            if (_punchTimer > 0f)
+            {
+                _punchTimer -= deltaTime;
+                float k = Mathf.Clamp01(_punchTimer / PunchSeconds);
+                _punchApplied = _punch * Mathf.Sin(k * Mathf.PI * 0.5f) * k;
+            }
+
+            _camera.fieldOfView = fov + _punchApplied;
         }
     }
 }

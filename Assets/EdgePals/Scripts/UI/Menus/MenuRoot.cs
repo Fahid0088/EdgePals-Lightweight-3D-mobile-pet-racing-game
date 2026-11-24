@@ -116,7 +116,41 @@ namespace EdgePals.UI
                 router.Push("online");
             }
 
+            // P15: a brand-new player goes straight to Puppy School (it can be skipped).
+            if (ShouldAutoStartTutorial(Context) && StartTutorial(Context))
+            {
+                return;
+            }
+
             CelebrateUnlocks();
+        }
+
+        /// <summary>
+        /// P15: whether the menu starts Puppy School on its own for a player who has never done
+        /// it. Null (the default) means "yes, except in batch mode": automated tests drive the
+        /// menu with fresh profiles and must not be sent into the tutorial. Tests that check the
+        /// first-launch behaviour set this to true.
+        /// </summary>
+        public static bool? AutoStartTutorialOverride { get; set; }
+
+        private static bool ShouldAutoStartTutorial(MenuContext context)
+        {
+            bool allowed = AutoStartTutorialOverride ?? !Application.isBatchMode;
+            return allowed && context.Profile != null && !context.Profile.TutorialDone &&
+                   (EdgePals.Network.NetworkService.Existing == null || EdgePals.Network.NetworkService.Existing.Room == null);
+        }
+
+        /// <summary>Starts Puppy School with the selected pet (first launch, or Settings).</summary>
+        public static bool StartTutorial(MenuContext context)
+        {
+            if (context == null || context.Sessions == null || context.Catalog == null || context.Catalog.TutorialTrack == null)
+            {
+                EdgePals.Utilities.GameLog.Warning("Puppy School is not built (no tutorial track in the session catalog).");
+                return false;
+            }
+
+            PetDefinition pet = context.Profile != null ? context.Profile.SelectedPet : null;
+            return context.Sessions.StartTutorial(context.Catalog.TutorialTrack, pet != null ? pet.PetId : null);
         }
 
         /// <summary>

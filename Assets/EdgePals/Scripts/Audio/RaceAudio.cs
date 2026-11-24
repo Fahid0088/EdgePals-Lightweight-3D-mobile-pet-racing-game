@@ -28,6 +28,11 @@ namespace EdgePals.Audio
         private readonly List<int> _worldHashes = new List<int>(8);
         private readonly List<AudioClip> _worldClips = new List<AudioClip>(8);
         private int _zoomiesIndex = -1;
+
+        // P15 coin streak: coins within this many seconds of each other count as a streak.
+        private const float CoinStreakGap = 0.7f;
+        private int _coinStreak;
+        private float _lastCoinTime = -10f;
         private int _lastPosition;
         private bool _wasAirborne;
 
@@ -101,12 +106,19 @@ namespace EdgePals.Audio
 
             switch (e.Type)
             {
-                case RaceEventType.CoinCollected: _audio.Play(_library.coin); break;
+                case RaceEventType.CoinCollected:
+                    // P15: each coin in a quick streak rings a little higher (up to about +40%).
+                    _coinStreak = e.RaceTime - _lastCoinTime <= CoinStreakGap ? _coinStreak + 1 : 0;
+                    _lastCoinTime = e.RaceTime;
+                    _audio.Play(_library.coin, 1f + Mathf.Min(_coinStreak, 10) * 0.04f);
+                    break;
+                case RaceEventType.CheckpointReached: _audio.Play(_library.star, 0.8f); break;
                 case RaceEventType.StarCollected: _audio.Play(_library.star); break;
                 case RaceEventType.Jumped: _audio.Play(_library.jump); break;
                 case RaceEventType.Slid: _audio.Play(_library.slide); break;
                 case RaceEventType.LaneChanged: _audio.Play(_library.laneSwish); break;
                 case RaceEventType.ObstacleHit:
+                    _coinStreak = 0;
                     _audio.Play(_library.stumble);
                     PlayVoice(1.25f);
                     break;
@@ -140,6 +152,9 @@ namespace EdgePals.Audio
                 case RaceEventType.WorldChanged:
                     // Cross-fade over the gateway (about two seconds of running).
                     _audio.PlayMusic(ClipForWorldHash(e.ValueB), 2f);
+
+                    // P15: the gateway "whoosh" - the lane swish, slowed right down.
+                    _audio.Play(_library.laneSwish, 0.55f);
                     break;
             }
         }

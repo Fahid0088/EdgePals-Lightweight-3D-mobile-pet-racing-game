@@ -46,6 +46,21 @@ namespace EdgePals.Session
 
         public bool IsOnline => Online != null;
 
+        /// <summary>P15: Puppy School, the tutorial (a single race with no rivals and no rewards).</summary>
+        public bool IsTutorial { get; private set; }
+
+        /// <summary>P15: the child's first real race (Easy bots, extra-generous catch-up). Set by the binder.</summary>
+        public bool IsFirstRealRace { get; set; }
+
+        public static RaceSession ForTutorial(TrackDefinition track, string petId)
+        {
+            return new RaceSession
+            {
+                Mode = GameModeType.SingleRace, SingleTrack = track, PlayerPetId = petId ?? string.Empty,
+                Difficulty = AiSkillTier.Easy, IsTutorial = true
+            };
+        }
+
         public static RaceSession ForCup(CupDefinition cup, string petId, AiSkillTier difficulty)
         {
             return new RaceSession { Mode = GameModeType.Cup, Cup = cup, PlayerPetId = petId ?? string.Empty, Difficulty = difficulty };

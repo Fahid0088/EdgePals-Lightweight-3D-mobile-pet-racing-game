@@ -90,9 +90,25 @@ namespace EdgePals.Session
             Results = results;
             session.RecordRound(results);
 
+            // P15: Puppy School earns no rewards and has no results screen; it just counts as done.
+            if (session.IsTutorial)
+            {
+                EdgePals.Progression.ProfileService.Ensure().MarkTutorialDone();
+                CurrentScreen = SessionScreen.RoundResults;
+                _timer = celebrationSeconds;
+                _resultsRequested = false;
+                GameLog.Info("Puppy School finished.");
+                ScreenShown?.Invoke(CurrentScreen, session, results);
+                return;
+            }
+
             // Banked now, race by race, so nothing is lost if the app is closed on the results
             // (P12: the reward table, pet XP, stickers, missions; the cup trophy on the last round).
             EdgePals.Progression.ProgressRaceTracker.Bank(results, session);
+            if (session.IsFirstRealRace)
+            {
+                EdgePals.Progression.ProfileService.Ensure().MarkFirstRealRaceDone();
+            }
 
             CurrentScreen = session.Mode == GameModeType.Endless ? SessionScreen.EndlessResults
                 : session.Mode == GameModeType.Cup && session.IsComplete ? SessionScreen.CupPodium
@@ -124,7 +140,14 @@ namespace EdgePals.Session
             CurrentScreen = SessionScreen.None;
             if (_service != null && _service.Current != null)
             {
-                _service.ShowResults();
+                if (_service.Current.IsTutorial)
+                {
+                    _service.EndSession();
+                }
+                else
+                {
+                    _service.ShowResults();
+                }
             }
         }
 

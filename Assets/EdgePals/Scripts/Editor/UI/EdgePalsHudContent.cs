@@ -222,6 +222,8 @@ namespace EdgePals.EditorTools.UI
             theme.music = s["music"];
             theme.sound = s["sound"];
             theme.sparkle = s["sparkle"];
+            theme.hand = s["hand"];
+            theme.arrow = s["arrow"];
             theme.confetti = new[] { s["confetti_rect"], s["confetti_dot"], s["confetti_strip"] };
             theme.fallbackHead = s["head_fallback"];
             EditorUtility.SetDirty(theme);

@@ -37,6 +37,12 @@ namespace EdgePals.UI
 
         public event Action Clicked;
 
+        /// <summary>
+        /// P15: raised the moment a finger goes down (not on release). The tap controls use it
+        /// so a jump has no extra delay.
+        /// </summary>
+        public event Action Pressed;
+
         /// <summary>Any button anywhere was clicked (P13: the tap sound). Allocation-free.</summary>
         public static event Action<HudButton> AnyClicked;
 
@@ -110,6 +116,19 @@ namespace EdgePals.UI
         public void OnPointerDown(PointerEventData eventData)
         {
             _pressed = interactable;
+            if (interactable)
+            {
+                Pressed?.Invoke();
+            }
+        }
+
+        /// <summary>Tests: as if a finger went down on the button.</summary>
+        public void SimulatePress()
+        {
+            if (interactable)
+            {
+                Pressed?.Invoke();
+            }
         }
 
         public void OnPointerUp(PointerEventData eventData)

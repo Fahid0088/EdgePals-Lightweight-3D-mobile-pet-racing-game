@@ -45,6 +45,7 @@ namespace EdgePals.EditorTools.UI
 
             var widgets = new List<HudWidget>
             {
+                Flash(f, dyn),
                 Position(f, dyn),
                 Coins(f, stat, dyn),
                 Stars(f, dyn),
@@ -63,6 +64,11 @@ namespace EdgePals.EditorTools.UI
                 Widget<HapticsWidget>(dyn, "Haptics")
             };
 
+            // P15: tap controls and the coach (Puppy School, first-time hints) go on top of the
+            // race HUD but under the pause menu's overlay.
+            widgets.Add(TapControls(f, dyn));
+            widgets.Add(Coach(f, dyn, root.transform.Find("SafeArea/Dynamic/Signature/SignatureButton") as RectTransform));
+
             // Left-handed players get the signature button and power-ups on the left, the speedometer on the right.
             var mirrored = new List<RectTransform>();
             foreach (string partPath in new[]
@@ -70,7 +76,9 @@ namespace EdgePals.EditorTools.UI
                          "SafeArea/Dynamic/Signature/SignatureButton", "SafeArea/Dynamic/Signature/Ready",
                          "SafeArea/Dynamic/PowerUps/Timed", "SafeArea/Dynamic/PowerUps/Shield",
                          "SafeArea/Dynamic/Speed/ZoomiesGlow", "SafeArea/Dynamic/Speed/Dial", "SafeArea/Dynamic/Speed/Needle",
-                         "SafeArea/Dynamic/Speed/Value", "SafeArea/Dynamic/Speed/Zoomies", "SafeArea/Static/Kmh"
+                         "SafeArea/Dynamic/Speed/Value", "SafeArea/Dynamic/Speed/Zoomies", "SafeArea/Static/Kmh",
+                         "SafeArea/Dynamic/TapControls/Buttons/Left", "SafeArea/Dynamic/TapControls/Buttons/Right",
+                         "SafeArea/Dynamic/TapControls/Buttons/Jump", "SafeArea/Dynamic/TapControls/Buttons/Slide"
                      })
             {
                 Transform part = root.transform.Find(partPath);
@@ -90,6 +98,82 @@ namespace EdgePals.EditorTools.UI
             EdgePals.EditorTools.Visuals.EdgePalsVisualsContent.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
+        }
+
+        // -----------------------------------------------------------------
+        // P15: screen flash, tap controls, coach
+        // -----------------------------------------------------------------
+
+        private static HudWidget Flash(HudFactory f, Transform dyn)
+        {
+            var w = Widget<ScreenFlashWidget>(dyn, "ScreenFlash");
+            RectTransform flashRect = HudFactory.Stretch(w.transform, "Flash");
+            Image flash = flashRect.gameObject.AddComponent<Image>();
+            flash.color = new Color(1f, 1f, 1f, 0f);
+            flash.raycastTarget = false;
+            flash.enabled = false;
+
+            RectTransform band = HudFactory.Rect(w.transform, "Sweep", HudFactory.Centre, Vector2.zero, new Vector2(900f, 1400f));
+            Image sweep = band.gameObject.AddComponent<Image>();
+            sweep.sprite = f.Theme.glow;
+            sweep.color = new Color(1f, 1f, 1f, 0f);
+            sweep.raycastTarget = false;
+            sweep.enabled = false;
+
+            w.EditorSetup(flash, sweep);
+            return w;
+        }
+
+        /// <summary>
+        /// Arrows left and right above the speedometer (left thumb), jump and slide above the
+        /// power-ups (right thumb). 180 px discs: well over the 120 px minimum touch size.
+        /// </summary>
+        private static HudWidget TapControls(HudFactory f, Transform dyn)
+        {
+            var w = Widget<TapControlsWidget>(dyn, "TapControls");
+            RectTransform buttons = HudFactory.Stretch(w.transform, "Buttons");
+            HudButton left = Arrow(f, buttons, "Left", HudFactory.BottomLeft, new Vector2(150f, 470f), 90f, f.Theme.sky);
+            HudButton right = Arrow(f, buttons, "Right", HudFactory.BottomLeft, new Vector2(360f, 470f), -90f, f.Theme.sky);
+            HudButton jump = Arrow(f, buttons, "Jump", HudFactory.BottomRight, new Vector2(-180f, 520f), 0f, f.Theme.mint);
+            HudButton slide = Arrow(f, buttons, "Slide", HudFactory.BottomRight, new Vector2(-400f, 520f), 180f, f.Theme.coral);
+            buttons.gameObject.SetActive(false);
+            w.EditorSetup(buttons.gameObject, left, right, jump, slide);
+            return w;
+        }
+
+        private static HudButton Arrow(HudFactory f, Transform parent, string name, Vector2 anchor, Vector2 position, float degrees, Color color)
+        {
+            HudButton button = f.RoundButton(parent, name, f.Theme.arrow, anchor, position, 180f, color, out RectTransform art);
+            art.Find("Icon").localRotation = Quaternion.Euler(0f, 0f, degrees);
+            return button;
+        }
+
+        private static HudWidget Coach(HudFactory f, Transform dyn, RectTransform signatureButton)
+        {
+            var w = Widget<CoachWidget>(dyn, "Coach");
+
+            Image panel = f.Image(w.transform, "Caption", f.Theme.panel, HudFactory.Top, new Vector2(0f, -300f), new Vector2(1100f, 150f),
+                new Color(1f, 0.97f, 0.9f, 0.95f));
+            TMP_Text caption = f.Text(panel.transform, "Text", "Swipe to change lane!", HudFactory.Centre, Vector2.zero,
+                new Vector2(1040f, 130f), 64f, TextAlignmentOptions.Center, f.Theme.darkText);
+            caption.fontSharedMaterial = f.Theme.font != null ? f.Theme.font.material : caption.fontSharedMaterial;
+            caption.textWrappingMode = TextWrappingModes.Normal;
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 40f;
+            caption.fontSizeMax = 64f;
+            panel.gameObject.SetActive(false);
+
+            Image hand = f.Image(w.transform, "GhostHand", f.Theme.hand, HudFactory.Centre, new Vector2(0f, -140f), new Vector2(230f, 230f));
+            CanvasGroup handGroup = f.Group(hand.gameObject);
+            hand.gameObject.SetActive(false);
+
+            HudButton skip = f.RoundButton(w.transform, "Skip", f.Theme.play, HudFactory.TopRight, new Vector2(-100f, -270f), 140f,
+                f.Theme.coral, out RectTransform _);
+            TMP_Text skipText = f.Text(skip.transform, "Label", "Skip", HudFactory.Centre, new Vector2(0f, -100f), new Vector2(220f, 60f), 44f);
+            skip.gameObject.SetActive(false);
+
+            w.EditorSetup(panel.gameObject, caption, hand.rectTransform, handGroup, signatureButton, skip, skipText);
+            return w;
         }
 
         private static T Widget<T>(Transform parent, string name) where T : HudWidget

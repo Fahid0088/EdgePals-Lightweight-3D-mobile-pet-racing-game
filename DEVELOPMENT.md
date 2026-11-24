@@ -2104,9 +2104,86 @@ differs; Adaptive beats Cloud-Only; weights shift node shares; honest labels. Pl
 `EdgePlayModeTests`: places, hits and every AI action identical with the layer off, off again
 and on (finish times only differ by editor frame timing, ~25 ms, the same off vs off).
 
-## 25. What is deliberately not included yet
+## 25. P15 - juice, Puppy School (tutorial) and accessibility
 
-The tutorial (P15) and real Urdu text.
+### Puppy School
+
+`Scripts/Onboarding/TutorialDirector` coaches one short Meadow race with no rivals
+(`Data/Tracks/Track_PuppySchool`, 9 segments, 290 m, ~27-32 s of running; the seed is searched by
+**Tools > EdgePals > Onboarding > Build Puppy School** so the first rows need a jump, a slide and a
+lane change). It reads the obstacle rows ahead (the same rows the AI reads). The first time each
+move is needed it slows the game to 30% and shows the ghost hand (`CoachWidget`). When the obstacle
+is right ahead, the game drops to 6% and waits for the child.
+- While a lesson is showing, only that move is let through (`RunnerController.CommandFilter`), so a
+  wrong swipe cannot jump into an arch. A jump or slide is held back until its real timing.
+- When a jump or slide still to learn is one lane over, the coach first says "Swipe this way!".
+- Lessons, in order of appearance: change lane, jump, slide, coins, Zoomies (granted), the
+  signature move (charged, "Tap your star move!"), finish.
+- Skip button: counts as done and returns to the menu. There are no rewards and no results
+  screen; the session ends at the finish.
+
+**When the tutorial starts:**
+- **First launch:** `MenuRoot` starts Puppy School by itself when the save says it was never done.
+  This is off in batch mode so automated tests are not sent into it;
+  `MenuRoot.AutoStartTutorialOverride` forces it either way.
+- **Settings:** the **Puppy School** tile replays it.
+
+**Onboarding after the tutorial:**
+- **First real race** (offline, not Endless): Easy rivals and `RaceManager.CatchUpBoost = 2`. Rivals
+  ahead ease off twice as much and the help starts at half the gap. Only the rivals are touched,
+  never the child's pet.
+- **First-time power-up hints** (`PowerUpHints`): one short caption the first time each power-up is
+  picked up, remembered in the save.
+
+**Save v4:** adds `tutorialDone`, `firstRealRaceDone` and `seenHintIds`. Players who raced before v4
+are migrated as done, so they never see the tutorial.
+
+### Juice (all pooled, tier-aware, no per-frame garbage)
+
+| Where | What |
+|---|---|
+| Pet (`RunnerAnimationController`) | anticipation squash at take-off, stretch in the air, landing squash and dust (existing), lean into lane changes and ear/tail overshoot (existing), a happy hop every 5-coin streak, an "oops" spin on a stumble, a finish-line leap (then the existing victory dance) |
+| Coins | magnetic snap over the last metre in the child's lane (visual only, never changes what is collected), sparkle burst, fly-to-counter arc and pop (existing), rolling counter, pitch rising with the streak (+4% a coin, up to +40%) |
+| Camera (`RaceCameraFollow`) | FOV punch when a power-up or signature starts; photo-finish slow motion (0.3 s at 35%, only when a rival is within 2 m at the line, offline only; the race clock is game time so results are unchanged) |
+| World (`RaceJuice`, `PropWobbler`) | confetti at checkpoints and the finish, butterflies fluttering up from the verge (Medium/High), roadside props wobbling as the pet passes (Medium/High), gateway colour sweep across the screen plus a "whoosh" |
+| UI | button squish (existing), flash on Perfect / near miss (`ScreenFlashWidget`, halved on Low), score and coin counters roll, popups (existing) |
+
+`RaceJuice` uses one shared world-space particle system (one draw call, 128 particles max, counts
+×0.5 on Low and ×1.5 on High), fed with `ParticleSystem.EmitParams` (a struct).
+
+### Accessibility (Settings, PlayerPrefs)
+
+- **Calm (Reduce Motion):** no landing shake, no lane-change camera roll, no punch, no slow motion,
+  no screen flash, no podium swing, and the gateway sweep becomes a gentle tint.
+- **Big HUD:** the HUD canvas is 1.2× (reference resolution ÷ 1.2), so everything stays anchored.
+- **Tap buttons:** large ◀ ▶ (left thumb) and ▲ ▼ (right thumb) buttons (`TapControlsWidget`). They
+  act on finger-down through the same gate as a swipe, mirror with Left hand, and pulse in Puppy
+  School for the move being taught. Swipes keep working alongside them.
+- **Left hand:** existing.
+- The podium on the Results screen swings gently so the camera seems to orbit it (off with Calm).
+
+### Tests
+
+EditMode `OnboardingP15Tests`:
+- the three settings persist and reset;
+- save v3 to v4 migration (veterans skip the tutorial);
+- hints are shown once;
+- the tutorial session flags;
+- the Puppy School track validates, teaches every move in its first rows, lasts 18-45 s and is
+  not a Single Race track.
+
+PlayMode `OnboardingPlayModeTests`:
+- a simulated first-time child who only copies the ghost hand (0.4 s reaction) finishes every
+  lesson. The game slows to 30% or less, each move raises its event in the same frame, time
+  returns to normal, the tutorial is marked done and the session ends without a results screen;
+- tap buttons jump, slide and change lane; Big HUD scales the HUD; Calm removes the camera punch
+  and the flash (and the punch works with Calm off);
+- juice at one effect event per frame allocates nothing over the race's own baseline.
+
+## 26. What is deliberately not included yet
+
+Real Urdu text. The FPS of the Low tier on the Vivo Y20 itself is measured in P16 (no Android
+module installed yet).
 
 The Edge layer (P14) stays strictly separated into three parts:
 the **real game**, the **simulated edge environment**, and the **experiment data**.

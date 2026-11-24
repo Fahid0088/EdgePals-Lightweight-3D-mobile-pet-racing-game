@@ -321,14 +321,19 @@ namespace EdgePals.EditorTools.UI
                 ("Language", m.Menu.globe, "English", t.coral, true),
                 ("Graphics", t.sparkle, "hud.graphics.auto", t.coinColor, true),
                 ("LeftHanded", m.Menu.hand, "menu.lefthanded.off", t.lavender, true),
+                ("ReduceMotion", t.pause, "menu.reducemotion.off", t.mint, true),
+                ("LargeHud", m.Menu.info, "menu.largehud.off", t.coral, true),
+                ("TapControls", m.Menu.gestures[0], "menu.tapcontrols.off", t.sky, true),
+                ("Tutorial", m.Menu.goldenPaw, "menu.tutorial", t.coinColor, false),
                 ("HowTo", m.Menu.question, "menu.howto", t.sky, false),
                 ("Credits", m.Menu.info, "menu.credits", t.mint, false),
                 ("Parents", m.Menu.parent, "menu.parents", t.coral, false)
             };
             for (int i = 0; i < tiles.Length; i++)
             {
-                var position = new Vector2(-580f + (i % 3) * 580f, 190f - (i / 3) * 200f);
-                m.Tile(grid, tiles[i].name, tiles[i].icon, tiles[i].key, HudFactory.Centre, position, new Vector2(540f, 170f), tiles[i].colour,
+                // P15: four columns, so the accessibility tiles fit with large touch targets.
+                var position = new Vector2(-690f + (i % 4) * 460f, 230f - (i / 4) * 175f);
+                m.Tile(grid, tiles[i].name, tiles[i].icon, tiles[i].key, HudFactory.Centre, position, new Vector2(430f, 155f), tiles[i].colour,
                     false, !tiles[i].dynamic);
             }
 
