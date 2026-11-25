@@ -2275,6 +2275,12 @@ USB with `adb forward`).
   during play; `hitchList` gives the time into the visit and length of the first 8 frames over
   50 ms.
 
+**Input check:** start a development build with `-inputDebug` (Windows argument, or the Android
+`unity` extra). Every mouse, pen or touch press then logs `[input]` lines: pointer position,
+EventSystem and input module, the displays, and what each GraphicRaycaster hits. Use it when a
+button does not react. `PointerPlayModeTests` checks every main menu button is reachable by a
+real pointer.
+
 **Install size:** `Tools > EdgePals > Build > Android Release APK (size check, debug key)` builds
 `Builds/Android/EdgePals-release-check.apk`, a release build signed with the debug key. Use it
 only to measure size (report in `Builds/Reports/android_release_check_apk_size.txt`) or to

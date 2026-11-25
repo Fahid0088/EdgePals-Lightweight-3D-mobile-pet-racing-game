@@ -83,6 +83,11 @@ namespace EdgePals.Core
                 PerfProbe.Create(transform);
                 EdgePals.Session.PerfAutoRun.Create(transform);
             }
+
+            if (InputProbe.Requested)
+            {
+                InputProbe.Create(transform);
+            }
 #endif
 
             IsReady = true;

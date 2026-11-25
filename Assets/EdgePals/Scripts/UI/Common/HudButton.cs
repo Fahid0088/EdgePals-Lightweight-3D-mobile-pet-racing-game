@@ -71,6 +71,7 @@ namespace EdgePals.UI
         {
             visual = art;
             fadeGroup = group;
+            AllowRaycasts(group);
         }
 
         private void Awake()
@@ -80,6 +81,21 @@ namespace EdgePals.UI
             if (visual == null)
             {
                 visual = _rect;
+            }
+
+            // The fade group sits on the button itself. With blocksRaycasts off (how the UI
+            // builders made it until P16) the button's own touch area can never be hit by a real
+            // finger or mouse, so make sure it is on. Disabled buttons still ignore presses
+            // through `interactable`.
+            AllowRaycasts(fadeGroup);
+        }
+
+        private static void AllowRaycasts(CanvasGroup group)
+        {
+            if (group != null)
+            {
+                group.blocksRaycasts = true;
+                group.interactable = true;
             }
         }
 
