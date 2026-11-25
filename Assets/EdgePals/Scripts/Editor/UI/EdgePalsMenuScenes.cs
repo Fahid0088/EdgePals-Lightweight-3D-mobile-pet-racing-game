@@ -55,13 +55,28 @@ namespace EdgePals.EditorTools.UI
                     string[] cells = line.Split('|');
                     if (cells.Length > 4)
                     {
-                        text.Append("- ").Append(cells[1].Trim()).Append(" by ").Append(cells[2].Trim()).Append(" (").Append(cells[4].Trim())
-                            .Append(")\n");
+                        // P17: rows whose author cell says "as listed" name each author in the pack cell.
+                        string author = cells[2].Trim();
+                        text.Append("- ").Append(cells[1].Trim());
+                        if (!author.StartsWith("as listed"))
+                        {
+                            text.Append(" by ").Append(author);
+                        }
+
+                        text.Append(" (").Append(cells[4].Trim()).Append(")\n");
                     }
                 }
             }
 
-            text.Append("\nPets, worlds, icons and music-free fun: made for EdgePals.\n");
+            // P17: the SIL Open Font License asks for each font's copyright notice and licence
+            // to travel with the game. Both fonts are inside the build.
+            text.Append("\nFonts\n")
+                .Append("- Fredoka: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One).\n")
+                .Append("- Liberation Sans: Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, ")
+                .Append("Tinos and Cousine. Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.\n")
+                .Append("Both fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).\n")
+                .Append("\nMade with Unity. Pets, worlds, icons and game design: made for EdgePals.\n")
+                .Append("Thank you to every artist who shares their work for free.\n");
             File.WriteAllText(CreditsPath, text.ToString());
             AssetDatabase.ImportAsset(CreditsPath, ImportAssetOptions.ForceSynchronousImport);
             return AssetDatabase.LoadAssetAtPath<TextAsset>(CreditsPath);
@@ -89,10 +104,23 @@ namespace EdgePals.EditorTools.UI
                 RectTransform back = HudFactory.Stretch(root.transform, "Sky");
                 Image sky = back.gameObject.AddComponent<Image>();
                 sky.color = SkyBlue;
-                RectTransform logo = HudFactory.Rect(root.transform, "Logo", HudFactory.Centre, new Vector2(0f, 120f), new Vector2(1000f, 260f));
-                f.Image(logo, "Paw", f.Theme.coin, HudFactory.Centre, new Vector2(-400f, 0f), new Vector2(200f, 200f));
-                f.Text(logo, "Name", "EdgePals", HudFactory.Centre, new Vector2(90f, 0f), new Vector2(780f, 240f), 190f, TextAlignmentOptions.Center,
-                    f.Theme.coinColor);
+                Sprite logoArt = EdgePals.EditorTools.Build.EdgePalsAppIcons.LogoSprite();
+                RectTransform logo;
+                if (logoArt != null)
+                {
+                    // P17: the logo artwork; the loading overlay bounces this rect.
+                    float logoHeight = 380f;
+                    float logoWidth = logoHeight * logoArt.rect.width / logoArt.rect.height;
+                    logo = HudFactory.Rect(root.transform, "Logo", HudFactory.Centre, new Vector2(0f, 150f), new Vector2(logoWidth, logoHeight));
+                    f.Image(logo, "Art", logoArt, HudFactory.Centre, Vector2.zero, new Vector2(logoWidth, logoHeight));
+                }
+                else
+                {
+                    logo = HudFactory.Rect(root.transform, "Logo", HudFactory.Centre, new Vector2(0f, 120f), new Vector2(1000f, 260f));
+                    f.Image(logo, "Paw", f.Theme.coin, HudFactory.Centre, new Vector2(-400f, 0f), new Vector2(200f, 200f));
+                    f.Text(logo, "Name", "EdgePals", HudFactory.Centre, new Vector2(90f, 0f), new Vector2(780f, 240f), 190f, TextAlignmentOptions.Center,
+                        f.Theme.coinColor);
+                }
                 RectTransform bar = HudFactory.Rect(root.transform, "Bar", HudFactory.Centre, new Vector2(0f, -220f), new Vector2(900f, 60f));
                 f.Image(bar, "Track", f.Theme.panel, HudFactory.Centre, Vector2.zero, new Vector2(900f, 60f), new Color(1f, 1f, 1f, 0.9f));
                 Image fill = f.Image(bar, "Fill", f.Theme.panel, HudFactory.Centre, Vector2.zero, new Vector2(880f, 40f), f.Theme.mint);

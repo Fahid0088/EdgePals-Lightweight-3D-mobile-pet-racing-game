@@ -70,6 +70,7 @@ namespace EdgePals.Core
             FramePacer.Apply(SceneManager.GetActiveScene().name, _deviceTierService.CurrentTier);
             FrameRateGuard.Create(transform);
             ShaderWarmup.Run(config.ShaderWarmup);
+            ReleaseFeatures.Configure(config.OnlineInReleaseBuilds);
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             // P16: per-scene FPS / memory / load-time report in development builds (and in the
             // editor with -perfProbe). Compiled out of release builds.

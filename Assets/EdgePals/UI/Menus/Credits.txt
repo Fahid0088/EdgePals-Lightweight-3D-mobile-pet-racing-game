@@ -13,6 +13,12 @@
 - Desert Loop by iamoneabe (CC0 1.0)
 - Tropical Loop by wipics (CC0 1.0)
 - Jump by ThePixel (CC0 1.0)
-- Pet voices: Dog barking mono (Brandon Morris, submitted by HaelDB; CC0, also OGA-BY 3.0), Cat Purr & Meow (Kerzoven), Meowing Cat Made in LabChirp (Traceletz), Squeak toy sounds (bart) by as listed (CC0 1.0)
+- Pet voices: Dog barking mono (Brandon Morris, submitted by HaelDB; CC0, also OGA-BY 3.0), Cat Purr & Meow (Kerzoven), Meowing Cat Made in LabChirp (Traceletz), Squeak toy sounds (bart) (CC0 1.0)
 
-Pets, worlds, icons and music-free fun: made for EdgePals.
+Fonts
+- Fredoka: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One).
+- Liberation Sans: Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine. Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.
+Both fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+
+Made with Unity. Pets, worlds, icons and game design: made for EdgePals.
+Thank you to every artist who shares their work for free.

@@ -1,4 +1,5 @@
 using EdgePals.Core;
+using UnityEngine;
 
 namespace EdgePals.UI
 {
@@ -39,6 +40,34 @@ namespace EdgePals.UI
             Button("Grid/Parents", () => Router.Push("parentgate"));
             Button("Back", () => Router.Back());
             Ctx.Strings.LanguageChanged += Refresh;
+
+            // P17: a release build with one finished language has nothing to switch to.
+            if (Ctx.Strings.OfferedLanguageCount <= 1 && _language != null)
+            {
+                RemoveFromGrid(_language.transform);
+                _language = null;
+            }
+        }
+
+        /// <summary>Hides a tile and moves every later tile in the grid back one place, so no gap is left.</summary>
+        private static void RemoveFromGrid(Transform tile)
+        {
+            Transform grid = tile.parent;
+            int index = tile.GetSiblingIndex();
+            Vector2 slot = ((RectTransform)tile).anchoredPosition;
+            tile.gameObject.SetActive(false);
+            for (int i = index + 1; i < grid.childCount; i++)
+            {
+                var next = grid.GetChild(i) as RectTransform;
+                if (next == null || !next.gameObject.activeSelf)
+                {
+                    continue;
+                }
+
+                Vector2 nextSlot = next.anchoredPosition;
+                next.anchoredPosition = slot;
+                slot = nextSlot;
+            }
         }
 
         private void OnDestroy()

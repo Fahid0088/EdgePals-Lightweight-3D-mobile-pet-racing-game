@@ -69,6 +69,14 @@ namespace EdgePals.Data
         [SerializeField]
         private bool keepScreenAwake = true;
 
+        [Header("Release (P17)")]
+        [Tooltip("Online play (Friends) in RELEASE builds. Off for the v1.0 children's release: Unity Relay sees " +
+                 "each player's internet address, so the release game stays data-free. The Editor and development " +
+                 "builds always keep online play. Turning this on also needs the privacy policy and the Play data " +
+                 "safety form updated (see _TempPlanning/Release).")]
+        [SerializeField]
+        private bool onlineInReleaseBuilds;
+
         [Header("Save")]
         [Tooltip("File name inside Application.persistentDataPath. Changing this orphans existing saves.")]
         [SerializeField]
@@ -85,6 +93,8 @@ namespace EdgePals.Data
         public int LowTierFrameRate => lowTierFrameRate;
 
         public ShaderVariantCollection ShaderWarmup => shaderWarmup;
+
+        public bool OnlineInReleaseBuilds => onlineInReleaseBuilds;
 
 #if UNITY_EDITOR
         public void EditorSetShaderWarmup(ShaderVariantCollection collection)

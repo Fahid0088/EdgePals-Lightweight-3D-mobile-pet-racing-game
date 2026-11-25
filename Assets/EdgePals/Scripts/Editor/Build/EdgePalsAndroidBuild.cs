@@ -29,6 +29,7 @@ namespace EdgePals.EditorTools.Build
     /// </summary>
     public static class EdgePalsAndroidBuild
     {
+        public const string PackageName = "com.edgepals.game";
         public const string DevApkPath = "Builds/Android/EdgePals-dev.apk";
         public const string ReleaseAabPath = "Builds/Android/EdgePals-release.aab";
         public const string ReleaseCheckApkPath = "Builds/Android/EdgePals-release-check.apk";
@@ -64,6 +65,9 @@ namespace EdgePals.EditorTools.Build
             {
                 GraphicsSettings.defaultRenderPipeline = pipeline;
             }
+
+            // P17: the version code always follows the version name (1.0.0 -> 10000).
+            PlayerSettings.Android.bundleVersionCode = EdgePalsRelease.VersionCodeFor(PlayerSettings.bundleVersion);
 
             EdgePalsPhysicsSetup.Configure();
             AssetDatabase.SaveAssets();
@@ -129,6 +133,12 @@ namespace EdgePals.EditorTools.Build
             }
 
             ConfigureAndroid();
+            if ((options & BuildOptions.Development) == 0)
+            {
+                // P17: release builds never send diagnostics or analytics from children's phones.
+                EdgePalsRelease.DisablePlayerDataCollection();
+            }
+
             EdgePalsShaderWarmupBuilder.Build();
             EdgePalsShaderStripper.ResetCounts();
             EditorUserBuildSettings.buildAppBundle = appBundle;

@@ -45,6 +45,27 @@ namespace EdgePals.UI
         public bool RightToLeft => rightToLeft;
         public IReadOnlyList<LocalizedEntry> Entries => entries;
 
+        /// <summary>
+        /// P17: true while any line is still an untranslated placeholder ("TODO(ur): ..."). Release
+        /// builds do not offer such a language; the Editor and development builds still do, so
+        /// translators can see what is missing.
+        /// </summary>
+        public bool HasPlaceholders
+        {
+            get
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    if (entries[i].text != null && entries[i].text.StartsWith("TODO(", System.StringComparison.Ordinal))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
 #if UNITY_EDITOR
         public void EditorSet(string code, List<LocalizedEntry> all)
         {

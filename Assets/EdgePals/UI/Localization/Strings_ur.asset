@@ -295,9 +295,14 @@ MonoBehaviour:
   - key: menu.parent.online.off
     text: 'TODO(ur): Online play: Off'
   - key: menu.parent.privacy
-    text: 'TODO(ur): EdgePals has no chat, no ads and no purchases. It does not collect
-      names or personal data. Online play (coming soon) uses made-up nicknames and
-      friendly emotes only, and stays off until you switch it on here.'
+    text: 'TODO(ur): EdgePals has no ads, no purchases, no chat and no online play.
+      It does not collect any personal data: progress is saved only on this device,
+      and nothing is sent anywhere. Reset progress here deletes it.'
+  - key: menu.parent.privacy.online
+    text: 'TODO(ur): EdgePals has no ads, no purchases and no chat. Progress is saved
+      only on this device. Online play stays off until you switch it on here. When
+      on, it uses a random player id, made-up nicknames and preset emotes only, and
+      connects through Unity''s servers, which see the device''s internet address.'
   - key: menu.parent.reset
     text: 'TODO(ur): Reset progress'
   - key: menu.parent.reset.ask
@@ -361,7 +366,8 @@ MonoBehaviour:
   - key: net.mode.local
     text: 'TODO(ur): Test mode: this computer or the same Wi-Fi'
   - key: net.safety
-    text: 'TODO(ur): No chatting, no names - just pets, waves and hearts'
+    text: 'TODO(ur): Play safe online: never tell anyone your name, school or where
+      you live. Just pets, waves and hearts!'
   - key: net.parent.needed
     text: 'TODO(ur): Ask a grown-up to switch on online play in the parent area'
   - key: net.error.host

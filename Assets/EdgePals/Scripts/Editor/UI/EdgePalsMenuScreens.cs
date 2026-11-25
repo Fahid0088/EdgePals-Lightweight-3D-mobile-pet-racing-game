@@ -77,9 +77,20 @@ namespace EdgePals.EditorTools.UI
             HudTheme t = m.Theme;
             var screen = Screen<MainMenuScreen>("main");
             Transform root = screen.transform;
-            m.H.Image(root, "LogoPaw", t.coin, HudFactory.TopLeft, new Vector2(110f, -110f), new Vector2(130f, 130f));
-            m.Label(root, "Logo", "menu.title", HudFactory.TopLeft, new Vector2(470f, -110f), new Vector2(620f, 160f), 128f,
-                TextAlignmentOptions.Left, t.coinColor);
+            Sprite logo = EdgePals.EditorTools.Build.EdgePalsAppIcons.LogoSprite();
+            if (logo != null)
+            {
+                // P17: the game's logo artwork (wordmark with Biscuit), about 2:1.
+                float height = 250f;
+                float width = height * logo.rect.width / logo.rect.height;
+                m.H.Image(root, "Logo", logo, HudFactory.TopLeft, new Vector2(30f + width * 0.5f, -20f - height * 0.5f), new Vector2(width, height));
+            }
+            else
+            {
+                m.H.Image(root, "LogoPaw", t.coin, HudFactory.TopLeft, new Vector2(110f, -110f), new Vector2(130f, 130f));
+                m.Label(root, "Logo", "menu.title", HudFactory.TopLeft, new Vector2(470f, -110f), new Vector2(620f, 160f), 128f,
+                    TextAlignmentOptions.Left, t.coinColor);
+            }
             m.Currency(root, 190f);
 
             RectTransform buttons = HudFactory.Stretch(root, "Buttons");

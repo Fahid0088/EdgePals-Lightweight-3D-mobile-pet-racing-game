@@ -65,7 +65,12 @@ namespace EdgePals.UI
                 return false;
             }
 
-            LocalizationTable table = _set.Find(languageCode) ?? _set.Fallback;
+            LocalizationTable table = _set.Find(languageCode);
+            if (table == null || !IsOffered(table))
+            {
+                table = _set.Fallback;
+            }
+
             if (table == null)
             {
                 return false;
@@ -87,16 +92,56 @@ namespace EdgePals.UI
                 return LanguageCode;
             }
 
-            for (int i = 0; i < _set.Tables.Count; i++)
+            int count = _set.Tables.Count;
+            for (int i = 0; i < count; i++)
             {
                 if (_set.Tables[i] != null && _set.Tables[i].LanguageCode == LanguageCode)
                 {
-                    LocalizationTable next = _set.Tables[(i + 1) % _set.Tables.Count];
-                    return next != null ? next.LanguageCode : LanguageCode;
+                    // P17: skip languages that are not offered in this build (untranslated placeholders).
+                    for (int step = 1; step < count; step++)
+                    {
+                        LocalizationTable next = _set.Tables[(i + step) % count];
+                        if (next != null && IsOffered(next))
+                        {
+                            return next.LanguageCode;
+                        }
+                    }
+
+                    return LanguageCode;
                 }
             }
 
             return _set.Tables[0].LanguageCode;
+        }
+
+        /// <summary>How many languages a player can pick in this build (the Language button hides at 1).</summary>
+        public int OfferedLanguageCount
+        {
+            get
+            {
+                int offered = 0;
+                if (_set != null)
+                {
+                    for (int i = 0; i < _set.Tables.Count; i++)
+                    {
+                        if (_set.Tables[i] != null && IsOffered(_set.Tables[i]))
+                        {
+                            offered++;
+                        }
+                    }
+                }
+
+                return offered;
+            }
+        }
+
+        /// <summary>
+        /// P17: release builds offer only finished languages; the Editor and development builds offer
+        /// every table, so untranslated lines can be checked in place.
+        /// </summary>
+        public static bool IsOffered(LocalizationTable table)
+        {
+            return table != null && (UnityEngine.Debug.isDebugBuild || !table.HasPlaceholders);
         }
 
         public string LanguageName(string languageCode)

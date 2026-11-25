@@ -213,8 +213,13 @@ namespace EdgePals.EditorTools.UI
             Add("menu.parent.online.on", "Online play: On");
             Add("menu.parent.online.off", "Online play: Off");
             Add("menu.parent.privacy",
-                "EdgePals has no chat, no ads and no purchases. It does not collect names or personal data. " +
-                "Online play (coming soon) uses made-up nicknames and friendly emotes only, and stays off until you switch it on here.");
+                "EdgePals has no ads, no purchases, no chat and no online play. It does not collect any personal data: " +
+                "progress is saved only on this device, and nothing is sent anywhere. Reset progress here deletes it.");
+            Add("menu.parent.privacy.online",
+                "EdgePals has no ads, no purchases and no chat. Progress is saved only on this device. " +
+                "Online play stays off until you switch it on here. When on, it uses a random player id, made-up " +
+                "nicknames and preset emotes only, and connects through Unity's servers, which see the device's " +
+                "internet address.");
             Add("menu.parent.reset", "Reset progress");
             Add("menu.parent.reset.ask", "Delete all coins, pets and items?");
             Add("menu.results", "Results");
@@ -248,7 +253,8 @@ namespace EdgePals.EditorTools.UI
             Add("net.connecting", "Connecting...");
             Add("net.mode.online", "Race with friends anywhere");
             Add("net.mode.local", "Test mode: this computer or the same Wi-Fi");
-            Add("net.safety", "No chatting, no names - just pets, waves and hearts");
+            // P17: Families policy asks for an online-safety reminder before children play together.
+            Add("net.safety", "Play safe online: never tell anyone your name, school or where you live. Just pets, waves and hearts!");
             Add("net.parent.needed", "Ask a grown-up to switch on online play in the parent area");
             Add("net.error.host", "Could not make a room. Try again soon!");
             Add("net.error.join", "Could not find that room. Check the code!");

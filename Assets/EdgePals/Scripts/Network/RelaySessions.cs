@@ -41,6 +41,13 @@ namespace EdgePals.Network
                 return false;
             }
 
+            // P17: the children's release never starts Unity Gaming Services (no data leaves the phone).
+            if (!EdgePals.Core.ReleaseFeatures.OnlinePlay)
+            {
+                GameLog.Info("Online play is not part of this build.");
+                return false;
+            }
+
             try
             {
                 if (UnityServices.State != ServicesInitializationState.Initialized)

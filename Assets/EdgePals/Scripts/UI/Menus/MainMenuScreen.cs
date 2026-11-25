@@ -40,6 +40,37 @@ namespace EdgePals.UI
             Button("Buttons/Stickers", Stickers);
             Button("Buttons/Trophies", Trophies);
             Button("Buttons/Settings", Settings);
+            if (!EdgePals.Core.ReleaseFeatures.OnlinePlay)
+            {
+                HideFriends();
+            }
+        }
+
+        /// <summary>
+        /// P17: the children's release has no online play. Friends is hidden and the buttons
+        /// after it in the bottom row each take the place of the one before, so no gap is left.
+        /// </summary>
+        private void HideFriends()
+        {
+            string[] row = { "Buttons/Friends", "Buttons/Wardrobe", "Buttons/Stickers", "Buttons/Trophies" };
+            var slots = new Vector2[row.Length];
+            var items = new RectTransform[row.Length];
+            for (int i = 0; i < row.Length; i++)
+            {
+                items[i] = transform.Find(row[i]) as RectTransform;
+                if (items[i] == null)
+                {
+                    return;
+                }
+
+                slots[i] = items[i].anchoredPosition;
+            }
+
+            items[0].gameObject.SetActive(false);
+            for (int i = 1; i < row.Length; i++)
+            {
+                items[i].anchoredPosition = slots[i - 1];
+            }
         }
 
         protected override void OnShow(object argument)
@@ -103,6 +134,11 @@ namespace EdgePals.UI
 
         public void Friends()
         {
+            if (!EdgePals.Core.ReleaseFeatures.OnlinePlay)
+            {
+                return;
+            }
+
             if (!Ctx.Profile.OnlineAllowed)
             {
                 // Online play is off until a parent switches it on in the parent area.

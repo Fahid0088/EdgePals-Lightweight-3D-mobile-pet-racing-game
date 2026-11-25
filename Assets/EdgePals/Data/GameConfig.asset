@@ -24,4 +24,5 @@ MonoBehaviour:
   shaderWarmup: {fileID: 20000000, guid: 80773e618ec244e4d979732c9f6b6cda, type: 2}
   disableVSync: 1
   keepScreenAwake: 1
+  onlineInReleaseBuilds: 0
   saveFileName: edgepals_save.json

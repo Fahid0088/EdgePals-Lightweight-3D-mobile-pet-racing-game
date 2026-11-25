@@ -2303,10 +2303,82 @@ EditMode `PerformanceP16Tests`:
 PlayMode `PerformancePlayModeTests`: in Race01 every pet is on Racer and every obstacle and coin
 on TrackTrigger, and they still meet (bumps and pickups happen).
 
-## 27. What is deliberately not included yet
+## 27. P17 - Release preparation (Google Play, Families)
 
-Real Urdu text. The FPS of the Low tier on the Vivo Y20 itself is measured in P16 (no Android
-module installed yet).
+### What differs in a release build
+
+`Core/ReleaseFeatures.cs` decides it. `Debug.isDebugBuild` is true in the Editor and development
+builds, which keep everything. In a **release** (non-development) build:
+
+- **No online play.** The Friends button is hidden and the bottom row closes up. The parent area
+  hides its online switch and shows the data-free privacy text. `RelaySessions.SignInAsync`
+  refuses, so Unity Gaming Services are never started. Turn it back on with
+  `GameConfig > Online In Release Builds` only after updating the privacy policy and the Play
+  data safety form (Relay sees IP addresses).
+- **Only finished languages.** A string table with any `TODO(` placeholder line is not offered
+  (`LocalizationService.IsOffered`). A saved unfinished language falls back to English. With one
+  language left, the Settings Language tile is hidden and the later tiles move up.
+- **Developer tools are compiled out** (`#if UNITY_EDITOR || DEVELOPMENT_BUILD`): the F1 overlay,
+  the perf probe and auto-run, the input probe and the live edge session.
+- **No player data collection.** Every release Android build switches off Engine Diagnostics
+  (on by default since Unity 6.2), Cloud Diagnostics, Analytics, Performance Reporting, Ads and
+  IAP in `ProjectSettings/UnityConnectSettings.asset`.
+
+### Release identity
+
+**Tools > EdgePals > Release > Prepare Release (name, version, icons, credits)**
+(batch: `-executeMethod EdgePals.EditorTools.Build.EdgePalsRelease.Prepare`):
+
+- name "EdgePals" on the phone (the Play title "EdgePals: Pet Racers" is set in Play Console),
+  company "EdgePals", package `com.edgepals.game`;
+- version 1.0.0. The **version code always follows the version name** (`major*10000 +
+  minor*100 + patch`: 1.0.0 -> 10000, 1.0.1 -> 10001) and is set again on every Android build,
+  so raise the patch for each Play upload;
+- app icons (`EdgePalsAppIcons`, CPU only, no package) from the owner's art in
+  `Assets/EdgePals/Art/Logo/`: `Logo_Icon.png` (full-bleed square; its original black rounded
+  corners were filled with its sky blue) and `Logo_Wordmark.png` (the logo with Biscuit,
+  transparent). Adaptive background (432 px, the icon in the middle 70% so the launcher's
+  visible two thirds show all of it) with an empty foreground, round and legacy (192 px) in
+  `Assets/EdgePals/Art/AppIcon/`; the 512 px Play icon and the 1024x500 feature graphic (the
+  logo over a meadow) in `_TempPlanning/Release/`. Without the logo files it falls back to
+  Biscuit's HUD sprite. To change the art, replace the two files and run Prepare Release again;
+- the menus are rebuilt (`EdgePalsMenuContent.BuildAll`): the logo replaces the text title on
+  the main menu and the loading screen;
+- Unity splash off (allowed for every licence in Unity 6): the game's loading screen comes first;
+- strings and credits rebuilt. Credits list every row of `Assets/ThirdParty/LICENSES.md` plus the
+  Fredoka and Liberation Sans copyright lines the SIL Open Font License asks for.
+
+### Release documents (`_TempPlanning/Release/`, not in git)
+
+| File | What it is |
+|---|---|
+| `PolicyChecklist.md` | Every Families policy item, marked and justified, with source links |
+| `PrivacyPolicy.md` | Plain-language privacy policy to host (fill in the `[...]` fields) |
+| `StoreListing.md` | Title, descriptions, graphics, screenshot plan, promo video, content rating and data safety answers |
+| `QAChecklist.md` | Final test pass on the release build (modes, saves, interruptions, settings) |
+| `ReleaseSteps.md` | Upload key, environment variables, building the AAB, Play Console, internal testing, pre-launch report |
+
+### Edge experiments in the release project
+
+The experiment runner is editor-only and untouched by the release work:
+**Tools > EdgePals > Edge > Run Experiment**, or batch
+`-executeMethod EdgePals.EditorTools.EdgeExperimentRunner.Run -experiment default`.
+Results go to `persistentDataPath/Experiments/<timestamp>_<name>/` and are copied to
+`_TempPlanning/ExperimentResults/` (tasks.csv, summary.csv, summary.txt, config.json). The
+release game contains the simulated edge task generator (it is part of the runtime assembly)
+but never sends anything: the edge environment is simulated in-process.
+
+### Tests
+
+EditMode `ReleaseP17Tests`: version code scheme; identity; online play available in the
+Editor; no data collection switch on; icons generated and assigned (adaptive layers, 512 px
+store icon); credits list every licences row and the font notices; privacy and online-safety
+wording.
+
+## 28. What is deliberately not included yet
+
+Real Urdu text (the table is placeholders, so release builds offer English only). Online play
+in the Google Play release (development builds only; see section 27).
 
 The Edge layer (P14) stays strictly separated into three parts:
 the **real game**, the **simulated edge environment**, and the **experiment data**.

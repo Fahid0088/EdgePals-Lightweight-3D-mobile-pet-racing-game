@@ -1254,8 +1254,8 @@ CanvasGroup:
   m_GameObject: {fileID: 7539591053387795921}
   m_Enabled: 1
   m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!1 &7606085261160602241
 GameObject:

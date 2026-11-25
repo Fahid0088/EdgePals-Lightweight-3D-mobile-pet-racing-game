@@ -13,8 +13,30 @@ namespace EdgePals.UI
         protected override void OnAttach()
         {
             _online = Button("Online", ToggleOnline);
-            Button("Reset", AskReset);
+            HudButton reset = Button("Reset", AskReset);
             Button("Back", () => Router.Back());
+
+            // P17: a build with online play shows its own privacy note (Unity's servers see the
+            // device's internet address while online). The release has no online switch at all.
+            var privacy = transform.Find("Privacy")?.GetComponent<LocalizedText>();
+            if (EdgePals.Core.ReleaseFeatures.OnlinePlay)
+            {
+                if (privacy != null)
+                {
+                    privacy.Key = "menu.parent.privacy.online";
+                }
+            }
+            else if (_online != null)
+            {
+                if (reset != null)
+                {
+                    ((UnityEngine.RectTransform)reset.transform).anchoredPosition =
+                        ((UnityEngine.RectTransform)_online.transform).anchoredPosition;
+                }
+
+                _online.gameObject.SetActive(false);
+                _online = null;
+            }
         }
 
         protected override void OnShow(object argument)
@@ -29,6 +51,11 @@ namespace EdgePals.UI
 
         public void ToggleOnline()
         {
+            if (!EdgePals.Core.ReleaseFeatures.OnlinePlay)
+            {
+                return;
+            }
+
             Ctx.Profile.OnlineAllowed = !Ctx.Profile.OnlineAllowed;
             Refresh();
         }
